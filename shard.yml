@@ -1,0 +1,13 @@
+name: aws-sdk
+version: 0.0.1
+
+authors:
+  - Gabriel Silveira <gabriel.silveira@poli.ufrj.br>
+
+crystal: ">= 1.21.0"
+
+development_dependencies:
+  ameba:
+    github: crystal-ameba/ameba
+
+license: MIT OR 0BSD
