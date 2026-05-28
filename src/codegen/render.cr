@@ -1,0 +1,18 @@
+# Umbrella for the Renderer-bound `render/*.cr` pieces. `render/doc.cr` has no
+# Smithy-model dependency and is required separately by `generate.cr`.
+require "base64"
+require "./render/state"
+require "./render/naming"
+require "./render/expressions"
+require "./render/service"
+require "./render/signing_name"
+require "./render/client"
+require "./render/waiter_path"
+require "./render/op_ctx_path"
+require "./render/event_stream_info"
+require "./render/operation"
+require "./render/structure"
+require "./render/shape_member"
+require "./render/enum"
+require "./render/shape_union"
+require "./render/orchestrator"
