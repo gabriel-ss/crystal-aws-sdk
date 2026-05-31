@@ -1,0 +1,2955 @@
+{
+    "smithy": "2.0",
+    "metadata": {
+        "suppressions": [
+            {
+                "id": "UnreferencedShape",
+                "namespace": "aws.protocoltests.config",
+                "reason": "These shapes are intended to be used to validate vendorParams in\nprotocol tests, so they naturally will not be connected to a service.\n"
+            },
+            {
+                "id": "DeprecatedTrait",
+                "namespace": "*",
+                "reason": "Some of the AWS protocols make use of deprecated traits, and some are\nthemselves deprecated traits. As this package is intended to test those\nprotocols, the warnings should be suppressed."
+            }
+        ],
+        "validators": [
+            {
+                "configuration": {
+                    "selector": "operation :not(< service)"
+                },
+                "id": "UnboundTestOperation",
+                "message": "This operation in the AWS protocol tests is not bound to a service.",
+                "name": "EmitEachSelector",
+                "namespaces": [
+                    "aws.protocoltests.json10",
+                    "aws.protocoltests.json",
+                    "aws.protocoltests.query",
+                    "aws.protocoltests.ec2",
+                    "aws.protocoltests.restjson.validation",
+                    "aws.protocoltests.restjson",
+                    "aws.protocoltests.restxml",
+                    "aws.protocoltests.restxml.xmlns",
+                    "com.amazonaws.apigateway",
+                    "com.amazonaws.glacier",
+                    "com.amazonaws.machinelearning",
+                    "com.amazonaws.s3"
+                ],
+                "severity": "WARNING"
+            }
+        ]
+    },
+    "shapes": {
+        "aws.api#ArnNamespace": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "A string representing a service's ARN namespace.",
+                "smithy.api#pattern": "^[a-z0-9.\\-]{1,63}$",
+                "smithy.api#private": {}
+            }
+        },
+        "aws.api#CloudFormationName": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "A string representing a CloudFormation service name.",
+                "smithy.api#pattern": "^[A-Z][A-Za-z0-9]+$",
+                "smithy.api#private": {}
+            }
+        },
+        "aws.api#CloudWatchMetricNamespace": {
+            "type": "string",
+            "traits": {
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 255
+                },
+                "smithy.api#pattern": "^[^:].*$",
+                "smithy.api#private": {}
+            }
+        },
+        "aws.api#ResourceDelimiter": {
+            "type": "enum",
+            "members": {
+                "FORWARD_SLASH": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "The `/` character.",
+                        "smithy.api#enumValue": "/"
+                    }
+                },
+                "COLON": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "The `:` character.",
+                        "smithy.api#enumValue": ":"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "The possible delimiters for an ARN resource segment.",
+                "smithy.api#private": {}
+            }
+        },
+        "aws.api#TagOperationReference": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "Points to an operation designated for a tagging APi",
+                "smithy.api#idRef": {
+                    "failWhenMissing": true,
+                    "selector": "resource > operation"
+                }
+            }
+        },
+        "aws.api#TaggableApiConfig": {
+            "type": "structure",
+            "members": {
+                "tagApi": {
+                    "target": "aws.api#TagOperationReference",
+                    "traits": {
+                        "smithy.api#documentation": "The `tagApi` property is a string value that references a non-instance\nor create operation that creates or updates tags on the resource.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "untagApi": {
+                    "target": "aws.api#TagOperationReference",
+                    "traits": {
+                        "smithy.api#documentation": "The `untagApi` property is a string value that references a non-instance\noperation that removes tags on the resource.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "listTagsApi": {
+                    "target": "aws.api#TagOperationReference",
+                    "traits": {
+                        "smithy.api#documentation": "The `listTagsApi` property is a string value that references a non-\ninstance operation which gets the current tags on the resource.",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Structure representing the configuration of resource specific tagging APIs"
+            }
+        },
+        "aws.api#arn": {
+            "type": "structure",
+            "members": {
+                "template": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Defines the ARN template. The provided string contains URI-template\nstyle label placeholders that contain the name of one of the identifiers\ndefined in the `identifiers` property of the resource. These labels can\nbe substituted at runtime with the actual identifiers of the resource.\nEvery identifier name of the resource MUST have corresponding label of\nthe same name. Note that percent-encoding **is not** performed on these\nplaceholder values; they are to be replaced literally. For relative ARN\ntemplates that have not set `absolute` to `true`, the template string\ncontains only the resource part of the ARN (for example,\n`foo/{MyResourceId}`). Relative ARNs MUST NOT start with \"/\".",
+                        "smithy.api#required": {}
+                    }
+                },
+                "absolute": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Set to true to indicate that the ARN template contains a fully-formed\nARN that does not need to be merged with the service. This type of ARN\nMUST be used when the identifier of a resource is an ARN or is based on\nthe ARN identifier of a parent resource."
+                    }
+                },
+                "noRegion": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Set to true to specify that the ARN does not contain a region. If not\nset, or if set to false, the resolved ARN will contain a placeholder\nfor the region. This can only be set to true if `absolute` is not set\nor is false."
+                    }
+                },
+                "noAccount": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Set to true to specify that the ARN does not contain an account ID. If\nnot set, or if set to false, the resolved ARN will contain a placeholder\nfor the customer account ID. This can only be set to true if absolute\nis not set or is false."
+                    }
+                },
+                "resourceDelimiter": {
+                    "target": "aws.api#ResourceDelimiter",
+                    "traits": {
+                        "smithy.api#documentation": "Defines which character is used to delimit sections of the resource\nsegment of an ARN. This can only be set if absolute is set to true."
+                    }
+                },
+                "reusable": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Set to true to indicate that an ARN may be reused for different\ninstances of a resource."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Specifies an ARN template for the resource.",
+                "smithy.api#externalDocumentation": {
+                    "Reference": "https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html"
+                },
+                "smithy.api#trait": {
+                    "selector": "resource"
+                }
+            }
+        },
+        "aws.api#arnReference": {
+            "type": "structure",
+            "members": {
+                "type": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The AWS CloudFormation resource type contained in the ARN."
+                    }
+                },
+                "resource": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "An absolute shape ID that references the Smithy resource type contained\nin the ARN (e.g., `com.foo#SomeResource`). The targeted resource is not\nrequired to be found in the model, allowing for external shapes to be\nreferenced without needing to take on an additional dependency. If the\nshape is found in the model, it MUST target a resource shape, and the\nresource MUST be found within the closure of the referenced service\nshape."
+                    }
+                },
+                "service": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The Smithy service absolute shape ID that is referenced by the ARN. The\ntargeted service is not required to be found in the model, allowing for\nexternal shapes to be referenced without needing to take on an\nadditional dependency."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Marks a string as containing an ARN.",
+                "smithy.api#trait": {
+                    "selector": "string"
+                }
+            }
+        },
+        "aws.api#awsChunked": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Indicates that the streaming blob supports aws-chunked content encoding.\n\nWhen present, SDKs MUST aws-chunk encode the underlying data stream.\naws-chunked encoding is a series of data blocks followed by a final block\nthat contains metadata about the content transferred (e.g., checksums).",
+                "smithy.api#trait": {
+                    "selector": "blob[trait|streaming]",
+                    "breakingChanges": [
+                        {
+                            "change": "remove"
+                        }
+                    ]
+                }
+            }
+        },
+        "aws.api#clientDiscoveredEndpoint": {
+            "type": "structure",
+            "members": {
+                "required": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "This field denotes whether or not this operation requires the use of a\nspecific endpoint. If this field is false, the standard regional\nendpoint for a service can handle this request. The client will start\nsending requests to the standard regional endpoint while working to\ndiscover a more specific endpoint.",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Indicates that the target operation should use the client's endpoint\ndiscovery logic.",
+                "smithy.api#trait": {
+                    "selector": "operation"
+                }
+            }
+        },
+        "aws.api#clientEndpointDiscovery": {
+            "type": "structure",
+            "members": {
+                "operation": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Indicates the operation that clients should use to discover endpoints\nfor the service.",
+                        "smithy.api#idRef": {
+                            "failWhenMissing": true,
+                            "selector": "operation"
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "error": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Indicates the error that tells clients that the endpoint they are using\nis no longer valid. This error MUST be bound to any operation bound to\nthe service which is marked with the aws.api#clientDiscoveredEndpoint\ntrait.",
+                        "smithy.api#idRef": {
+                            "failWhenMissing": true,
+                            "selector": "structure[trait|error]"
+                        },
+                        "smithy.api#recommended": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Configures endpoint discovery for the service.",
+                "smithy.api#trait": {
+                    "selector": "service"
+                }
+            }
+        },
+        "aws.api#clientEndpointDiscoveryId": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Indicates members of the operation input which should be use to discover\nendpoints.",
+                "smithy.api#trait": {
+                    "selector": "operation[trait|aws.api#clientDiscoveredEndpoint] -[input]->\nstructure > :test(member[trait|required] > string)"
+                }
+            }
+        },
+        "aws.api#controlPlane": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Defines a service, resource, or operation as operating on the control plane.",
+                "smithy.api#trait": {
+                    "selector": ":test(service, resource, operation)",
+                    "conflicts": [
+                        "aws.api#dataPlane"
+                    ]
+                }
+            }
+        },
+        "aws.api#data": {
+            "type": "enum",
+            "members": {
+                "CUSTOMER_CONTENT": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "Customer content means any software (including machine images), data,\ntext, audio, video or images that customers or any customer end user\ntransfers to AWS for processing, storage or hosting by AWS services in\nconnection with the customer’s accounts and any computational results\nthat customers or any customer end user derive from the foregoing\nthrough their use of AWS services.",
+                        "smithy.api#enumValue": "content"
+                    }
+                },
+                "CUSTOMER_ACCOUNT_INFORMATION": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "Account information means information about customers that customers\nprovide to AWS in connection with the creation or administration of\ncustomers’ accounts.",
+                        "smithy.api#enumValue": "account"
+                    }
+                },
+                "SERVICE_ATTRIBUTES": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "Service Attributes means service usage data related to a customer’s\naccount, such as resource identifiers, metadata tags, security and\naccess roles, rules, usage policies, permissions, usage statistics,\nlogging data, and analytics.",
+                        "smithy.api#enumValue": "usage"
+                    }
+                },
+                "TAG_DATA": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "Designates metadata tags applied to AWS resources.",
+                        "smithy.api#enumValue": "tagging"
+                    }
+                },
+                "PERMISSIONS_DATA": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "Designates security and access roles, rules, usage policies, and\npermissions.",
+                        "smithy.api#enumValue": "permissions"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Designates the target as containing data of a known classification level.",
+                "smithy.api#trait": {
+                    "selector": ":test(simpleType, list, structure, union, member)"
+                }
+            }
+        },
+        "aws.api#dataPlane": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Defines a service, resource, or operation as operating on the data plane.",
+                "smithy.api#trait": {
+                    "selector": ":test(service, resource, operation)",
+                    "conflicts": [
+                        "aws.api#controlPlane"
+                    ]
+                }
+            }
+        },
+        "aws.api#service": {
+            "type": "structure",
+            "members": {
+                "sdkId": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The `sdkId` property is a required string value that specifies the AWS\nSDK service ID (e.g., \"API Gateway\"). This value is used for generating\nclient names in SDKs and for linking between services.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "arnNamespace": {
+                    "target": "aws.api#ArnNamespace",
+                    "traits": {
+                        "smithy.api#documentation": "The `arnNamespace` property is a string value that defines the ARN service\nnamespace of the service (e.g., \"apigateway\"). This value is used in\nARNs assigned to resources in the service. If not set, this value\ndefaults to the lowercase name of the service shape."
+                    }
+                },
+                "cloudFormationName": {
+                    "target": "aws.api#CloudFormationName",
+                    "traits": {
+                        "smithy.api#documentation": "The `cloudFormationName` property is a string value that specifies the\nAWS CloudFormation service name (e.g., `ApiGateway`). When not set,\nthis value defaults to the name of the service shape. This value is\npart of the CloudFormation resource type name that is automatically\nassigned to resources in the service (e.g., `AWS::<NAME>::resourceName`)."
+                    }
+                },
+                "cloudTrailEventSource": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The `cloudTrailEventSource` property is a string value that defines the\nAWS customer-facing eventSource property contained in CloudTrail event\nrecords emitted by the service. If not specified, this value defaults\nto the `arnNamespace` plus `.amazonaws.com`."
+                    }
+                },
+                "docId": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The `docId` property is a string value that defines the identifier\nused to implement linking between service and SDK documentation for\nAWS services. If not specified, this value defaults to the `sdkId` in\nlower case plus the service `version` property, separated by dashes."
+                    }
+                },
+                "endpointPrefix": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The `endpointPrefix` property is a string value that identifies which\nendpoint in a given region should be used to connect to the service.\nFor example, most services in the AWS standard partition have endpoints\nwhich follow the format: `{endpointPrefix}.{region}.amazonaws.com`. A\nservice with the endpoint prefix example in the region us-west-2 might\nhave the endpoint example.us-west-2.amazonaws.com.\n\nThis value is not unique across services and is subject to change.\nTherefore, it MUST NOT be used for client naming or for any other\npurpose that requires a static, unique identifier. sdkId should be used\nfor those purposes. Additionally, this value can be used to attempt to\nresolve endpoints."
+                    }
+                },
+                "cloudWatchNamespace": {
+                    "target": "aws.api#CloudWatchMetricNamespace",
+                    "traits": {
+                        "smithy.api#documentation": "The `cloudWatchNamespace` property is a string value that defines the\nAWS customer-facing namespace of most metrics emitted by the service."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "An AWS service is defined using the `aws.api#service` trait. This trait\nprovides information about the service like the name used to generate AWS\nSDK client classes and the namespace used in ARNs.",
+                "smithy.api#trait": {
+                    "selector": "service"
+                }
+            }
+        },
+        "aws.api#tagEnabled": {
+            "type": "structure",
+            "members": {
+                "disableDefaultOperations": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "The `disableDefaultOperations` property is a boolean value that specifies\nif the service does not have the standard tag operations supporting all\nresources on the service. Default value is `false`"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Annotates a service as having tagging on 1 or more resources and associated\nAPIs to perform CRUD operations on those tags",
+                "smithy.api#trait": {
+                    "selector": "service"
+                },
+                "smithy.api#unstable": {}
+            }
+        },
+        "aws.api#taggable": {
+            "type": "structure",
+            "members": {
+                "property": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The `property` property is a string value that identifies which\nresource property represents tags for the resource."
+                    }
+                },
+                "apiConfig": {
+                    "target": "aws.api#TaggableApiConfig",
+                    "traits": {
+                        "smithy.api#documentation": "Specifies configuration for resource specific tagging APIs if the\nresource has them."
+                    }
+                },
+                "disableSystemTags": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Flag indicating if the resource is not able to carry AWS system level.\nUsed by service principals. Default value is `false`"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Indicates a resource supports CRUD operations for tags. Either through\nresource lifecycle or instance operations or tagging operations on the\nservice.",
+                "smithy.api#trait": {
+                    "selector": "resource"
+                },
+                "smithy.api#unstable": {}
+            }
+        },
+        "aws.auth#StringList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            },
+            "traits": {
+                "smithy.api#private": {}
+            }
+        },
+        "aws.auth#cognitoUserPools": {
+            "type": "structure",
+            "members": {
+                "providerArns": {
+                    "target": "aws.auth#StringList",
+                    "traits": {
+                        "smithy.api#documentation": "A list of the Amazon Cognito user pool ARNs. Each element is of this\nformat: `arn:aws:cognito-idp:{region}:{account_id}:userpool/{user_pool_id}`.",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#authDefinition": {},
+                "smithy.api#documentation": "Configures an Amazon Cognito User Pools auth scheme.",
+                "smithy.api#internal": {},
+                "smithy.api#tags": [
+                    "internal"
+                ],
+                "smithy.api#trait": {
+                    "selector": "service"
+                }
+            }
+        },
+        "aws.auth#cognitoUserPoolsScopes": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            },
+            "traits": {
+                "smithy.api#documentation": "Defines the OAuth scopes required to invoke an operation that uses an\nAmazon Cognito User Pools authorizer.",
+                "smithy.api#internal": {},
+                "smithy.api#length": {
+                    "min": 1
+                },
+                "smithy.api#tags": [
+                    "internal"
+                ],
+                "smithy.api#trait": {
+                    "selector": "service[trait|aws.auth#cognitoUserPools] ~> operation"
+                }
+            }
+        },
+        "aws.auth#sigv4": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The signature version 4 service signing name to use in the credential\nscope when signing requests. This value SHOULD match the `arnNamespace`\nproperty of the `aws.api#service` trait if present and the `name`\nproperty of the `aws.api#sigv4a` trait if present.",
+                        "smithy.api#externalDocumentation": {
+                            "Reference": "https://docs.aws.amazon.com/general/latest/gr/sigv4-create-string-to-sign.html"
+                        },
+                        "smithy.api#length": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#authDefinition": {
+                    "traits": [
+                        "aws.auth#unsignedPayload"
+                    ]
+                },
+                "smithy.api#documentation": "[Signature Version 4](https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html)\nis the process to add authentication information to AWS requests sent by HTTP. For\nsecurity, most requests to AWS must be signed with an access key, which consists\nof an access key ID and secret access key. These two keys are commonly referred to\nas your security credentials.",
+                "smithy.api#externalDocumentation": {
+                    "Reference": "https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html"
+                },
+                "smithy.api#trait": {
+                    "selector": "service",
+                    "breakingChanges": [
+                        {
+                            "change": "remove",
+                            "message": "Removing the existing authentication scheme is not backward compatible and can break existing clients' authentication."
+                        }
+                    ]
+                }
+            }
+        },
+        "aws.auth#sigv4a": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The signature version 4a service signing name to use in the credential\nscope when signing requests. This value SHOULD match the `arnNamespace`\nproperty of the `aws.api#service` trait if present and the `name`\nproperty of the `aws.api#sigv4` trait.",
+                        "smithy.api#externalDocumentation": {
+                            "Reference": "https://docs.aws.amazon.com/general/latest/gr/sigv4-create-string-to-sign.html"
+                        },
+                        "smithy.api#length": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#authDefinition": {
+                    "traits": [
+                        "aws.auth#unsignedPayload"
+                    ]
+                },
+                "smithy.api#documentation": "Signature Version 4 Asymmetric (SigV4A), an extension of Signature Version 4 (SigV4), is the\nprocess to add authentication information to AWS requests sent by HTTP. SigV4A is nearly\nidentical to SigV4, but also uses public-private keys and asymmetric cryptographic signatures\nfor every request. Most notably, SigV4A supports signatures for multi-region API requests.",
+                "smithy.api#externalDocumentation": {
+                    "Reference": "https://docs.aws.amazon.com/general/latest/gr/signature-version-4.html",
+                    "Examples": "https://github.com/aws-samples/sigv4a-signing-examples"
+                },
+                "smithy.api#trait": {
+                    "selector": "service[trait|aws.auth#sigv4]",
+                    "breakingChanges": [
+                        {
+                            "change": "remove",
+                            "message": "Removing the existing authentication scheme is not backward compatible and can break existing clients' authentication."
+                        }
+                    ]
+                }
+            }
+        },
+        "aws.auth#unsignedPayload": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Indicates that the request payload of a signed request is not to be used\nas part of the signature.",
+                "smithy.api#trait": {
+                    "selector": "operation"
+                }
+            }
+        },
+        "aws.customizations#s3UnwrappedXmlOutput": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Indicates the response body from S3 is not wrapped in the\naws-restxml-protocol operation-level XML node. Intended to only be used by\nAWS S3.",
+                "smithy.api#trait": {
+                    "selector": "operation"
+                }
+            }
+        },
+        "aws.protocols#ChecksumAlgorithm": {
+            "type": "enum",
+            "members": {
+                "CRC32": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "CRC32",
+                        "smithy.api#enumValue": "CRC32"
+                    }
+                },
+                "CRC32C": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "CRC32C",
+                        "smithy.api#enumValue": "CRC32C"
+                    }
+                },
+                "CRC64NVME": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "CRC64NVME",
+                        "smithy.api#enumValue": "CRC64NVME"
+                    }
+                },
+                "MD5": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "MD5",
+                        "smithy.api#enumValue": "MD5"
+                    }
+                },
+                "SHA1": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "SHA1",
+                        "smithy.api#enumValue": "SHA1"
+                    }
+                },
+                "SHA256": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "SHA256",
+                        "smithy.api#enumValue": "SHA256"
+                    }
+                },
+                "SHA512": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "SHA512",
+                        "smithy.api#enumValue": "SHA512"
+                    }
+                },
+                "XXHASH64": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "XXHASH64",
+                        "smithy.api#enumValue": "XXHASH64"
+                    }
+                },
+                "XXHASH3": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "XXHASH3",
+                        "smithy.api#enumValue": "XXHASH3"
+                    }
+                },
+                "XXHASH128": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#documentation": "XXHASH128",
+                        "smithy.api#enumValue": "XXHASH128"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#private": {}
+            }
+        },
+        "aws.protocols#ChecksumAlgorithmSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocols#ChecksumAlgorithm"
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 1
+                },
+                "smithy.api#private": {},
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocols#HttpConfiguration": {
+            "type": "structure",
+            "members": {
+                "http": {
+                    "target": "aws.protocols#StringList",
+                    "traits": {
+                        "smithy.api#documentation": "The priority ordered list of supported HTTP protocol versions."
+                    }
+                },
+                "eventStreamHttp": {
+                    "target": "aws.protocols#StringList",
+                    "traits": {
+                        "smithy.api#documentation": "The priority ordered list of supported HTTP protocol versions that\nare required when using event streams with the service. If not set,\nthis value defaults to the value of the `http` member. Any entry in\n`eventStreamHttp` MUST also appear in `http`."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Contains HTTP protocol configuration for HTTP-based protocols.",
+                "smithy.api#mixin": {
+                    "localTraits": [
+                        "smithy.api#private"
+                    ]
+                },
+                "smithy.api#private": {}
+            }
+        },
+        "aws.protocols#StringList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            },
+            "traits": {
+                "smithy.api#private": {}
+            }
+        },
+        "aws.protocols#awsJson1_0": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "aws.protocols#HttpConfiguration"
+                }
+            ],
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "An RPC-based protocol that sends JSON payloads. This protocol does not use\nHTTP binding traits.",
+                "smithy.api#protocolDefinition": {
+                    "traits": [
+                        "smithy.api#timestampFormat",
+                        "smithy.api#cors",
+                        "smithy.api#endpoint",
+                        "smithy.api#hostLabel"
+                    ]
+                },
+                "smithy.api#trait": {
+                    "selector": "service"
+                }
+            }
+        },
+        "aws.protocols#awsJson1_1": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "aws.protocols#HttpConfiguration"
+                }
+            ],
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "An RPC-based protocol that sends JSON payloads. This protocol does not use\nHTTP binding traits.",
+                "smithy.api#protocolDefinition": {
+                    "traits": [
+                        "smithy.api#timestampFormat",
+                        "smithy.api#cors",
+                        "smithy.api#endpoint",
+                        "smithy.api#hostLabel"
+                    ]
+                },
+                "smithy.api#trait": {
+                    "selector": "service"
+                }
+            }
+        },
+        "aws.protocols#awsQuery": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#deprecated": {},
+                "smithy.api#documentation": "An RPC-based protocol that sends 'POST' requests in the body as\n`x-www-form-urlencoded` strings and responses in XML documents. This\nprotocol does not use HTTP binding traits.",
+                "smithy.api#protocolDefinition": {
+                    "traits": [
+                        "smithy.api#timestampFormat",
+                        "smithy.api#cors",
+                        "smithy.api#endpoint",
+                        "smithy.api#hostLabel",
+                        "aws.protocols#awsQueryError",
+                        "smithy.api#xmlAttribute",
+                        "smithy.api#xmlFlattened",
+                        "smithy.api#xmlName",
+                        "smithy.api#xmlNamespace"
+                    ]
+                },
+                "smithy.api#trait": {
+                    "selector": "service [trait|xmlNamespace]"
+                },
+                "smithy.api#traitValidators": {
+                    "UnsupportedProtocolDocument": {
+                        "selector": "~> member :test(> document)",
+                        "message": "Document types are not supported with awsQuery"
+                    }
+                }
+            }
+        },
+        "aws.protocols#awsQueryCompatible": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Enable backward compatibility when migrating from awsQuery to the awsJson\nprotocol or Smithy RPC v2 CBOR.",
+                "smithy.api#trait": {
+                    "selector": "service :test([trait|aws.protocols#awsJson1_0], [trait|smithy.protocols#rpcv2Cbor])"
+                }
+            }
+        },
+        "aws.protocols#awsQueryError": {
+            "type": "structure",
+            "members": {
+                "code": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The value used to distinguish this error shape during serialization.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "httpResponseCode": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "The HTTP response code used on a response containing this error shape.",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Provides the value in the 'Code' distinguishing field and HTTP response\ncode for an operation error.",
+                "smithy.api#trait": {
+                    "selector": "structure [trait|error]",
+                    "breakingChanges": [
+                        {
+                            "change": "any"
+                        }
+                    ]
+                }
+            }
+        },
+        "aws.protocols#ec2Query": {
+            "type": "structure",
+            "members": {},
+            "traits": {
+                "smithy.api#deprecated": {},
+                "smithy.api#documentation": "An RPC-based protocol that sends 'POST' requests in the body as Amazon EC2\nformatted `x-www-form-urlencoded` strings and responses in XML documents.\nThis protocol does not use HTTP binding traits.",
+                "smithy.api#protocolDefinition": {
+                    "traits": [
+                        "smithy.api#timestampFormat",
+                        "smithy.api#cors",
+                        "smithy.api#endpoint",
+                        "smithy.api#hostLabel",
+                        "aws.protocols#ec2QueryName",
+                        "smithy.api#xmlAttribute",
+                        "smithy.api#xmlFlattened",
+                        "smithy.api#xmlName",
+                        "smithy.api#xmlNamespace"
+                    ]
+                },
+                "smithy.api#trait": {
+                    "selector": "service [trait|xmlNamespace]"
+                },
+                "smithy.api#traitValidators": {
+                    "UnsupportedProtocolDocument": {
+                        "selector": "~> member :test(> document)",
+                        "message": "Document types are not supported with ec2Query"
+                    }
+                }
+            }
+        },
+        "aws.protocols#ec2QueryName": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "Indicates the serialized name of a structure member when that structure is\nserialized for the input of an EC2 operation.",
+                "smithy.api#pattern": "^[a-zA-Z_][a-zA-Z_0-9-]*$",
+                "smithy.api#trait": {
+                    "selector": "structure > member"
+                }
+            }
+        },
+        "aws.protocols#httpChecksum": {
+            "type": "structure",
+            "members": {
+                "requestAlgorithmMember": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Defines a top-level operation input member that is used to configure\nrequest checksum behavior."
+                    }
+                },
+                "requestChecksumRequired": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Indicates an operation requires a checksum in its HTTP request."
+                    }
+                },
+                "requestValidationModeMember": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Defines a top-level operation input member used to opt-in to response\nchecksum validation."
+                    }
+                },
+                "responseAlgorithms": {
+                    "target": "aws.protocols#ChecksumAlgorithmSet",
+                    "traits": {
+                        "smithy.api#documentation": "Defines the checksum algorithms clients should look for when performing\nHTTP response checksum validation."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Indicates that an operation supports checksum validation.",
+                "smithy.api#trait": {
+                    "selector": "operation",
+                    "breakingChanges": [
+                        {
+                            "change": "remove",
+                            "severity": "DANGER",
+                            "message": "Removing the trait removes the ability for clients to do request or response checksums. The service MUST continue to support old clients by supporting the `httpChecksum` trait."
+                        },
+                        {
+                            "change": "remove",
+                            "path": "/requestAlgorithmMember",
+                            "severity": "DANGER",
+                            "message": "`requestAlgorithmMember` was removed, so newly generated clients will no longer be able to pick the request checksum algorithms The service MUST continue to support old clients by supporting `requestAlgorithmMember`."
+                        },
+                        {
+                            "change": "remove",
+                            "path": "/requestValidationModeMember",
+                            "severity": "DANGER",
+                            "message": "`requestValidationModeMember` was removed, so newly generated clients will no longer validate response checksums. The service MUST continue to support old clients by supporting `requestValidationModeMember`."
+                        },
+                        {
+                            "change": "remove",
+                            "path": "/responseAlgorithms/member",
+                            "severity": "DANGER",
+                            "message": "Members of `responseAlgorithms` were removed, so newly generated clients will no longer validate response checksums for the removed algorithms. The service MUST continue to support old clients by supporting removed compression algorithms."
+                        }
+                    ]
+                },
+                "smithy.api#unstable": {}
+            }
+        },
+        "aws.protocols#restJson1": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "aws.protocols#HttpConfiguration"
+                }
+            ],
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "A RESTful protocol that sends JSON in structured payloads.",
+                "smithy.api#protocolDefinition": {
+                    "traits": [
+                        "smithy.api#timestampFormat",
+                        "smithy.api#cors",
+                        "smithy.api#endpoint",
+                        "smithy.api#hostLabel",
+                        "smithy.api#http",
+                        "smithy.api#httpError",
+                        "smithy.api#httpHeader",
+                        "smithy.api#httpLabel",
+                        "smithy.api#httpPayload",
+                        "smithy.api#httpPrefixHeaders",
+                        "smithy.api#httpQuery",
+                        "smithy.api#httpQueryParams",
+                        "smithy.api#httpResponseCode",
+                        "aws.protocols#httpChecksum",
+                        "smithy.api#httpChecksumRequired",
+                        "smithy.api#jsonName"
+                    ]
+                },
+                "smithy.api#trait": {
+                    "selector": "service"
+                }
+            }
+        },
+        "aws.protocols#restXml": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "aws.protocols#HttpConfiguration"
+                }
+            ],
+            "members": {
+                "noErrorWrapping": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#deprecated": {},
+                        "smithy.api#documentation": "Disables the serialization wrapping of error properties in an 'Error'\nXML element."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#deprecated": {},
+                "smithy.api#documentation": "A RESTful protocol that sends XML in structured payloads.",
+                "smithy.api#protocolDefinition": {
+                    "traits": [
+                        "smithy.api#timestampFormat",
+                        "smithy.api#cors",
+                        "smithy.api#endpoint",
+                        "smithy.api#hostLabel",
+                        "smithy.api#http",
+                        "smithy.api#httpError",
+                        "smithy.api#httpHeader",
+                        "smithy.api#httpLabel",
+                        "smithy.api#httpPayload",
+                        "smithy.api#httpPrefixHeaders",
+                        "smithy.api#httpQuery",
+                        "smithy.api#httpQueryParams",
+                        "smithy.api#httpResponseCode",
+                        "aws.protocols#httpChecksum",
+                        "smithy.api#httpChecksumRequired",
+                        "smithy.api#xmlAttribute",
+                        "smithy.api#xmlFlattened",
+                        "smithy.api#xmlName",
+                        "smithy.api#xmlNamespace"
+                    ]
+                },
+                "smithy.api#trait": {
+                    "selector": "service"
+                },
+                "smithy.api#traitValidators": {
+                    "UnsupportedProtocolDocument": {
+                        "selector": "~> member :test(> document)",
+                        "message": "Document types are not supported with restXml"
+                    }
+                }
+            }
+        },
+        "aws.protocoltests.config#AwsConfig": {
+            "type": "structure",
+            "members": {
+                "clockTime": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "This is the time that should be set during the course of the test.\nThis is important for things like signing where the clock time impacts\nthe result."
+                    }
+                },
+                "scopedConfig": {
+                    "target": "aws.protocoltests.config#ScopedConfig"
+                }
+            }
+        },
+        "aws.protocoltests.config#ClientConfig": {
+            "type": "structure",
+            "members": {
+                "aws_access_key_id": {
+                    "target": "smithy.api#String"
+                },
+                "aws_secret_access_key": {
+                    "target": "smithy.api#String"
+                },
+                "aws_session_token": {
+                    "target": "smithy.api#String"
+                },
+                "region": {
+                    "target": "smithy.api#String"
+                },
+                "s3": {
+                    "target": "aws.protocoltests.config#S3Config"
+                },
+                "retry_config": {
+                    "target": "aws.protocoltests.config#RetryConfig"
+                },
+                "aws_profile": {
+                    "target": "smithy.api#String"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Configuration that is set on the constructed client."
+            }
+        },
+        "aws.protocoltests.config#ConfigFile": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String",
+                "traits": {
+                    "smithy.api#documentation": "The top level key in a config file is the \"profile\", which is a string.\nIf a profile is not explicitly set, then implementations should check the\nprofile named \"default\"."
+                }
+            },
+            "value": {
+                "target": "aws.protocoltests.config#FileConfigSettings",
+                "traits": {
+                    "smithy.api#documentation": "The value is a collection of settings."
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A shape representing a parsed config file, which is a map of profile names\nto configuration sets."
+            }
+        },
+        "aws.protocoltests.config#EnvironmentConfig": {
+            "type": "structure",
+            "members": {
+                "AWS_ACCESS_KEY_ID": {
+                    "target": "smithy.api#String"
+                },
+                "AWS_SECRET_ACCESS_KEY": {
+                    "target": "smithy.api#String"
+                },
+                "AWS_DEFAULT_REGION": {
+                    "target": "smithy.api#String"
+                },
+                "AWS_RETRY_MODE": {
+                    "target": "aws.protocoltests.config#RetryMode"
+                },
+                "AWS_SESSION_TOKEN": {
+                    "target": "smithy.api#String"
+                },
+                "AWS_PROFILE": {
+                    "target": "smithy.api#String"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Config settings that can be set as environment variables."
+            }
+        },
+        "aws.protocoltests.config#ErrorCodeParams": {
+            "type": "structure",
+            "members": {
+                "code": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The error code exposed to the customer.\n\nIf the SDK exposes the error code to customers, this value MUST be\nasserted to match the exposed error code.\n\nThis is modifiable by the awsQueryError trait. For services with\nawsQueryCompatible, it will be exposed in the `x-amzn-query-error`\nheader which takes the form `Code;Fault`. This value represents\nthe `Code` portion.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "The query error type exposed to the customer.\n\nIf the SDK exposes the query error type to customers, this value MUST be\nasserted to match the exposed query error type.\n\nThis is modifiable by the awsQueryError trait. For services with\nawsQueryCompatible, it will be exposed in the `x-amzn-query-error`\nheader which takes the form `Code;Fault`. This value represents\nthe `Fault` portion."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Vendor params to use when making assertions about error code or query\nerror type."
+            }
+        },
+        "aws.protocoltests.config#FileConfigSettings": {
+            "type": "structure",
+            "members": {
+                "aws_access_key_id": {
+                    "target": "smithy.api#String"
+                },
+                "aws_secret_access_key": {
+                    "target": "smithy.api#String"
+                },
+                "aws_session_token": {
+                    "target": "smithy.api#String"
+                },
+                "region": {
+                    "target": "smithy.api#String"
+                },
+                "s3": {
+                    "target": "aws.protocoltests.config#S3Config"
+                },
+                "retry_mode": {
+                    "target": "aws.protocoltests.config#RetryMode"
+                },
+                "max_attempts": {
+                    "target": "smithy.api#Short"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Config settings that can be set in the AWS config / credentials file as\npart of a profile."
+            }
+        },
+        "aws.protocoltests.config#OperationConfig": {
+            "type": "structure",
+            "members": {
+                "s3": {
+                    "target": "aws.protocoltests.config#S3Config"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Configuration that is set for the scope of a single operation."
+            }
+        },
+        "aws.protocoltests.config#RetryConfig": {
+            "type": "structure",
+            "members": {
+                "mode": {
+                    "target": "aws.protocoltests.config#RetryMode"
+                },
+                "max_attempts": {
+                    "target": "smithy.api#Short"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Configuration specific to retries."
+            }
+        },
+        "aws.protocoltests.config#RetryMode": {
+            "type": "enum",
+            "members": {
+                "LEGACY": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "legacy"
+                    }
+                },
+                "STANDARD": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "standard"
+                    }
+                },
+                "ADAPTIVE": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "adaptive"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Controls the strategy used for retries."
+            }
+        },
+        "aws.protocoltests.config#S3AddressingStyle": {
+            "type": "enum",
+            "members": {
+                "AUTO": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "auto"
+                    }
+                },
+                "PATH": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "path"
+                    }
+                },
+                "VIRTUAL": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "virtual"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Controls the S3 addressing bucket style."
+            }
+        },
+        "aws.protocoltests.config#S3Config": {
+            "type": "structure",
+            "members": {
+                "addressing_style": {
+                    "target": "aws.protocoltests.config#S3AddressingStyle"
+                },
+                "use_accelerate_endpoint": {
+                    "target": "smithy.api#Boolean"
+                },
+                "use_dualstack_endpoint": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Configuration specific to S3."
+            }
+        },
+        "aws.protocoltests.config#ScopedConfig": {
+            "type": "structure",
+            "members": {
+                "environment": {
+                    "target": "aws.protocoltests.config#EnvironmentConfig"
+                },
+                "configFile": {
+                    "target": "aws.protocoltests.config#ConfigFile"
+                },
+                "credentialsFile": {
+                    "target": "aws.protocoltests.config#ConfigFile"
+                },
+                "client": {
+                    "target": "aws.protocoltests.config#ClientConfig"
+                },
+                "operation": {
+                    "target": "aws.protocoltests.config#OperationConfig"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Config settings that are scoped to different sources, such as environment\nvariables or the AWS config file."
+            }
+        },
+        "aws.protocoltests.shared#BlobList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Blob"
+            }
+        },
+        "aws.protocoltests.shared#BlobSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Blob"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#BooleanList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Boolean"
+            }
+        },
+        "aws.protocoltests.shared#BooleanSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Boolean"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#ByteList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Byte"
+            }
+        },
+        "aws.protocoltests.shared#ByteSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Byte"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#DateTime": {
+            "type": "timestamp",
+            "traits": {
+                "smithy.api#timestampFormat": "date-time"
+            }
+        },
+        "aws.protocoltests.shared#DateTimeList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#DateTime"
+            }
+        },
+        "aws.protocoltests.shared#DateTimeSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#DateTime"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#DoubleList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Double"
+            }
+        },
+        "aws.protocoltests.shared#EpochSeconds": {
+            "type": "timestamp",
+            "traits": {
+                "smithy.api#timestampFormat": "epoch-seconds"
+            }
+        },
+        "aws.protocoltests.shared#FloatList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Float"
+            }
+        },
+        "aws.protocoltests.shared#FooEnum": {
+            "type": "enum",
+            "members": {
+                "FOO": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Foo"
+                    }
+                },
+                "BAZ": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Baz"
+                    }
+                },
+                "BAR": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Bar"
+                    }
+                },
+                "ONE": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "1"
+                    }
+                },
+                "ZERO": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "0"
+                    }
+                }
+            }
+        },
+        "aws.protocoltests.shared#FooEnumList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#FooEnum"
+            }
+        },
+        "aws.protocoltests.shared#FooEnumMap": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "aws.protocoltests.shared#FooEnum"
+            }
+        },
+        "aws.protocoltests.shared#FooEnumSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#FooEnum"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#FooUnion": {
+            "type": "union",
+            "members": {
+                "string": {
+                    "target": "smithy.api#String"
+                },
+                "integer": {
+                    "target": "smithy.api#Integer"
+                }
+            }
+        },
+        "aws.protocoltests.shared#GreetingList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#GreetingStruct"
+            }
+        },
+        "aws.protocoltests.shared#GreetingStruct": {
+            "type": "structure",
+            "members": {
+                "hi": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.shared#HttpDate": {
+            "type": "timestamp",
+            "traits": {
+                "smithy.api#timestampFormat": "http-date"
+            }
+        },
+        "aws.protocoltests.shared#HttpDateSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#HttpDate"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#IntegerEnum": {
+            "type": "intEnum",
+            "members": {
+                "A": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": 1
+                    }
+                },
+                "B": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": 2
+                    }
+                },
+                "C": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": 3
+                    }
+                }
+            }
+        },
+        "aws.protocoltests.shared#IntegerEnumList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#IntegerEnum"
+            }
+        },
+        "aws.protocoltests.shared#IntegerEnumMap": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "aws.protocoltests.shared#IntegerEnum"
+            }
+        },
+        "aws.protocoltests.shared#IntegerEnumSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#IntegerEnum"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#IntegerList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Integer"
+            }
+        },
+        "aws.protocoltests.shared#IntegerSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Integer"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#JpegBlob": {
+            "type": "blob",
+            "traits": {
+                "smithy.api#mediaType": "image/jpeg"
+            }
+        },
+        "aws.protocoltests.shared#ListSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#StringList"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#LongList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Long"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#LongSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Long"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#NestedStringList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#StringList"
+            },
+            "traits": {
+                "smithy.api#documentation": "A list of lists of strings."
+            }
+        },
+        "aws.protocoltests.shared#ShortList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Short"
+            }
+        },
+        "aws.protocoltests.shared#ShortSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Short"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#SparseShortList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Short"
+            },
+            "traits": {
+                "smithy.api#sparse": {}
+            }
+        },
+        "aws.protocoltests.shared#SparseStringList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            },
+            "traits": {
+                "smithy.api#sparse": {}
+            }
+        },
+        "aws.protocoltests.shared#SparseStringMap": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "smithy.api#String"
+            },
+            "traits": {
+                "smithy.api#sparse": {}
+            }
+        },
+        "aws.protocoltests.shared#StringList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            }
+        },
+        "aws.protocoltests.shared#StringListMap": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "aws.protocoltests.shared#StringList"
+            }
+        },
+        "aws.protocoltests.shared#StringMap": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "smithy.api#String"
+            }
+        },
+        "aws.protocoltests.shared#StringSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#StructureSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#GreetingStruct"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#TextPlainBlob": {
+            "type": "blob",
+            "traits": {
+                "smithy.api#mediaType": "text/plain"
+            }
+        },
+        "aws.protocoltests.shared#TimestampList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Timestamp"
+            }
+        },
+        "aws.protocoltests.shared#TimestampSet": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#Timestamp"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.shared#UnionSet": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.shared#FooUnion"
+            },
+            "traits": {
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "aws.protocoltests.unionstress#AggregateVariants": {
+            "type": "union",
+            "members": {
+                "stringListV": {
+                    "target": "aws.protocoltests.unionstress#StringList"
+                },
+                "structListV": {
+                    "target": "aws.protocoltests.unionstress#StructList"
+                },
+                "unionListV": {
+                    "target": "aws.protocoltests.unionstress#NestedScalarList"
+                },
+                "stringMapV": {
+                    "target": "aws.protocoltests.unionstress#StringMap"
+                },
+                "structMapV": {
+                    "target": "aws.protocoltests.unionstress#StructMap"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#CasingNames": {
+            "type": "union",
+            "members": {
+                "lakeFormation": {
+                    "target": "smithy.api#String"
+                },
+                "s3AccessGrants": {
+                    "target": "smithy.api#String"
+                },
+                "IAMRoleArn": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#ColorEnum": {
+            "type": "enum",
+            "members": {
+                "RED": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "RED"
+                    }
+                },
+                "GREEN": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "GREEN"
+                    }
+                },
+                "BLUE": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "BLUE"
+                    }
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#EchoAggregateVariants": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoAggregateVariantsRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoAggregateVariantsResponse"
+            },
+            "traits": {
+                "smithy.test#httpRequestTests": [
+                    {
+                        "id": "JsonAggregateStringList",
+                        "documentation": "List<String> variant",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"stringListV\":[\"a\",\"b\",\"c\"]}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "stringListV": [
+                                    "a",
+                                    "b",
+                                    "c"
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "id": "JsonAggregateUnionList",
+                        "documentation": "List<Union> variant — the recent codegen fix",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"unionListV\":[{\"stringV\":\"a\"},{\"intV\":7}]}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "unionListV": [
+                                    {
+                                        "stringV": "a"
+                                    },
+                                    {
+                                        "intV": 7
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
+                        "id": "JsonAggregateStructMap",
+                        "documentation": "Map<String, Struct> variant",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"structMapV\":{\"k1\":{\"name\":\"x\",\"count\":1}}}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "structMapV": {
+                                    "k1": {
+                                        "name": "x",
+                                        "count": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "smithy.test#httpResponseTests": [
+                    {
+                        "id": "JsonAggregateUnionListResponse",
+                        "documentation": "List<Union> — response parse",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "code": 200,
+                        "body": "{\"value\":{\"unionListV\":[{\"stringV\":\"a\"},{\"intV\":7}]}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "unionListV": [
+                                    {
+                                        "stringV": "a"
+                                    },
+                                    {
+                                        "intV": 7
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "aws.protocoltests.unionstress#EchoAggregateVariantsRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#AggregateVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoAggregateVariantsResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#AggregateVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoCasingNames": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoCasingNamesRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoCasingNamesResponse"
+            },
+            "traits": {
+                "smithy.test#httpRequestTests": [
+                    {
+                        "id": "JsonCasingLakeFormation",
+                        "documentation": "Variant `lakeFormation` — wire tag preserves casing",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"lakeFormation\":\"v\"}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "lakeFormation": "v"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "aws.protocoltests.unionstress#EchoCasingNamesRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#CasingNames"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoCasingNamesResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#CasingNames"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoEnumVariants": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoEnumVariantsRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoEnumVariantsResponse"
+            }
+        },
+        "aws.protocoltests.unionstress#EchoEnumVariantsRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#EnumVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoEnumVariantsResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#EnumVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoManyVariants": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoManyVariantsRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoManyVariantsResponse"
+            }
+        },
+        "aws.protocoltests.unionstress#EchoManyVariantsRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#ManyVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoManyVariantsResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#ManyVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoMutualA": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoMutualARequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoMutualAResponse"
+            }
+        },
+        "aws.protocoltests.unionstress#EchoMutualARequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#MutualA"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoMutualAResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#MutualA"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoNestedVariants": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoNestedVariantsRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoNestedVariantsResponse"
+            }
+        },
+        "aws.protocoltests.unionstress#EchoNestedVariantsRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#NestedVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoNestedVariantsResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#NestedVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoRecursiveUnion": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoRecursiveUnionRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoRecursiveUnionResponse"
+            },
+            "traits": {
+                "smithy.test#httpRequestTests": [
+                    {
+                        "id": "JsonRecursive3Deep",
+                        "documentation": "3-level recursive union",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"nested\":{\"nested\":{\"leaf\":7}}}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "nested": {
+                                    "nested": {
+                                        "leaf": 7
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "aws.protocoltests.unionstress#EchoRecursiveUnionRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#RecursiveUnion"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoRecursiveUnionResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#RecursiveUnion"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoRenamedVariants": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoRenamedVariantsRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoRenamedVariantsResponse"
+            }
+        },
+        "aws.protocoltests.unionstress#EchoRenamedVariantsRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#RenamedVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoRenamedVariantsResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#RenamedVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoScalarVariants": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoScalarVariantsRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoScalarVariantsResponse"
+            },
+            "traits": {
+                "smithy.test#httpRequestTests": [
+                    {
+                        "id": "JsonScalarString",
+                        "documentation": "string variant in awsJson1_1",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"stringV\":\"hello\"}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "stringV": "hello"
+                            }
+                        }
+                    },
+                    {
+                        "id": "JsonScalarInt",
+                        "documentation": "int variant in awsJson1_1",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"intV\":42}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "intV": 42
+                            }
+                        }
+                    },
+                    {
+                        "id": "JsonScalarBool",
+                        "documentation": "bool variant in awsJson1_1",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"boolV\":true}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "boolV": true
+                            }
+                        }
+                    }
+                ],
+                "smithy.test#httpResponseTests": [
+                    {
+                        "id": "JsonScalarStringResponse",
+                        "documentation": "string variant — response parse",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "code": 200,
+                        "body": "{\"value\":{\"stringV\":\"hello\"}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "stringV": "hello"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "aws.protocoltests.unionstress#EchoScalarVariantsRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#ScalarVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoScalarVariantsResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#ScalarVariants"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoShadowedNames": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoShadowedNamesRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoShadowedNamesResponse"
+            },
+            "traits": {
+                "smithy.test#httpRequestTests": [
+                    {
+                        "id": "JsonShadowedTagVariant",
+                        "documentation": "Variant `tag` targeting shape `Tag` — name shadow",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"tag\":{\"key\":\"k\",\"value\":\"v\"}}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "tag": {
+                                    "key": "k",
+                                    "value": "v"
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "aws.protocoltests.unionstress#EchoShadowedNamesRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#ShadowedNames"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoShadowedNamesResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#ShadowedNames"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoSingleVariant": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoSingleVariantRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoSingleVariantResponse"
+            },
+            "traits": {
+                "smithy.test#httpRequestTests": [
+                    {
+                        "id": "JsonSingleVariantOnly",
+                        "documentation": "Degenerate single-variant union",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"only\":\"x\"}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "only": "x"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "aws.protocoltests.unionstress#EchoSingleVariantRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#SingleVariant"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoSingleVariantResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#SingleVariant"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoTreeUnion": {
+            "type": "operation",
+            "input": {
+                "target": "aws.protocoltests.unionstress#EchoTreeUnionRequest"
+            },
+            "output": {
+                "target": "aws.protocoltests.unionstress#EchoTreeUnionResponse"
+            },
+            "traits": {
+                "smithy.test#httpRequestTests": [
+                    {
+                        "id": "JsonTreeLeaf",
+                        "documentation": "Tree leaf only",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"leaf\":42}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "leaf": 42
+                            }
+                        }
+                    },
+                    {
+                        "id": "JsonTreeBranchOfLeaves",
+                        "documentation": "Tree with three leaf children (List<Union> recursion)",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "method": "POST",
+                        "uri": "/",
+                        "body": "{\"value\":{\"branch\":{\"children\":[{\"leaf\":1},{\"leaf\":2},{\"leaf\":3}]}}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "branch": {
+                                    "children": [
+                                        {
+                                            "leaf": 1
+                                        },
+                                        {
+                                            "leaf": 2
+                                        },
+                                        {
+                                            "leaf": 3
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                ],
+                "smithy.test#httpResponseTests": [
+                    {
+                        "id": "JsonTreeBranchResponse",
+                        "documentation": "Tree branch — response parse",
+                        "protocol": "aws.protocols#awsJson1_1",
+                        "code": 200,
+                        "body": "{\"value\":{\"branch\":{\"children\":[{\"leaf\":1},{\"leaf\":2}]}}}",
+                        "bodyMediaType": "application/json",
+                        "headers": {
+                            "Content-Type": "application/x-amz-json-1.1"
+                        },
+                        "params": {
+                            "value": {
+                                "branch": {
+                                    "children": [
+                                        {
+                                            "leaf": 1
+                                        },
+                                        {
+                                            "leaf": 2
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "aws.protocoltests.unionstress#EchoTreeUnionRequest": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#TreeUnion"
+                }
+            },
+            "traits": {
+                "smithy.api#input": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EchoTreeUnionResponse": {
+            "type": "structure",
+            "members": {
+                "value": {
+                    "target": "aws.protocoltests.unionstress#TreeUnion"
+                }
+            },
+            "traits": {
+                "smithy.api#output": {}
+            }
+        },
+        "aws.protocoltests.unionstress#EnumVariants": {
+            "type": "union",
+            "members": {
+                "colorV": {
+                    "target": "aws.protocoltests.unionstress#ColorEnum"
+                },
+                "priorityV": {
+                    "target": "aws.protocoltests.unionstress#PriorityIntEnum"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#ManyVariants": {
+            "type": "union",
+            "members": {
+                "v01": {
+                    "target": "smithy.api#String"
+                },
+                "v02": {
+                    "target": "smithy.api#String"
+                },
+                "v03": {
+                    "target": "smithy.api#String"
+                },
+                "v04": {
+                    "target": "smithy.api#String"
+                },
+                "v05": {
+                    "target": "smithy.api#String"
+                },
+                "v06": {
+                    "target": "smithy.api#String"
+                },
+                "v07": {
+                    "target": "smithy.api#String"
+                },
+                "v08": {
+                    "target": "smithy.api#String"
+                },
+                "v09": {
+                    "target": "smithy.api#String"
+                },
+                "v10": {
+                    "target": "smithy.api#String"
+                },
+                "v11": {
+                    "target": "smithy.api#String"
+                },
+                "v12": {
+                    "target": "smithy.api#String"
+                },
+                "v13": {
+                    "target": "smithy.api#String"
+                },
+                "v14": {
+                    "target": "smithy.api#String"
+                },
+                "v15": {
+                    "target": "smithy.api#String"
+                },
+                "v16": {
+                    "target": "smithy.api#String"
+                },
+                "v17": {
+                    "target": "smithy.api#String"
+                },
+                "v18": {
+                    "target": "smithy.api#String"
+                },
+                "v19": {
+                    "target": "smithy.api#String"
+                },
+                "v20": {
+                    "target": "smithy.api#String"
+                },
+                "v21": {
+                    "target": "smithy.api#String"
+                },
+                "v22": {
+                    "target": "smithy.api#String"
+                },
+                "v23": {
+                    "target": "smithy.api#String"
+                },
+                "v24": {
+                    "target": "smithy.api#String"
+                },
+                "v25": {
+                    "target": "smithy.api#String"
+                },
+                "v26": {
+                    "target": "smithy.api#String"
+                },
+                "v27": {
+                    "target": "smithy.api#String"
+                },
+                "v28": {
+                    "target": "smithy.api#String"
+                },
+                "v29": {
+                    "target": "smithy.api#String"
+                },
+                "v30": {
+                    "target": "smithy.api#String"
+                },
+                "v31": {
+                    "target": "smithy.api#String"
+                },
+                "v32": {
+                    "target": "smithy.api#String"
+                },
+                "v33": {
+                    "target": "smithy.api#String"
+                },
+                "v34": {
+                    "target": "smithy.api#String"
+                },
+                "v35": {
+                    "target": "smithy.api#String"
+                },
+                "v36": {
+                    "target": "smithy.api#String"
+                },
+                "v37": {
+                    "target": "smithy.api#String"
+                },
+                "v38": {
+                    "target": "smithy.api#String"
+                },
+                "v39": {
+                    "target": "smithy.api#String"
+                },
+                "v40": {
+                    "target": "smithy.api#String"
+                },
+                "v41": {
+                    "target": "smithy.api#String"
+                },
+                "v42": {
+                    "target": "smithy.api#String"
+                },
+                "v43": {
+                    "target": "smithy.api#String"
+                },
+                "v44": {
+                    "target": "smithy.api#String"
+                },
+                "v45": {
+                    "target": "smithy.api#String"
+                },
+                "v46": {
+                    "target": "smithy.api#String"
+                },
+                "v47": {
+                    "target": "smithy.api#String"
+                },
+                "v48": {
+                    "target": "smithy.api#String"
+                },
+                "v49": {
+                    "target": "smithy.api#String"
+                },
+                "v50": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#MutualA": {
+            "type": "union",
+            "members": {
+                "goB": {
+                    "target": "aws.protocoltests.unionstress#MutualB"
+                },
+                "terminal": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#MutualB": {
+            "type": "union",
+            "members": {
+                "goA": {
+                    "target": "aws.protocoltests.unionstress#MutualA"
+                },
+                "terminal": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#NestedScalarList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.unionstress#ScalarVariants"
+            }
+        },
+        "aws.protocoltests.unionstress#NestedVariants": {
+            "type": "union",
+            "members": {
+                "structV": {
+                    "target": "aws.protocoltests.unionstress#SimpleStruct"
+                },
+                "innerUnionV": {
+                    "target": "aws.protocoltests.unionstress#ScalarVariants"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#PriorityIntEnum": {
+            "type": "intEnum",
+            "members": {
+                "LOW": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": 1
+                    }
+                },
+                "HIGH": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": 2
+                    }
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#RecursiveUnion": {
+            "type": "union",
+            "members": {
+                "leaf": {
+                    "target": "smithy.api#Integer"
+                },
+                "nested": {
+                    "target": "aws.protocoltests.unionstress#RecursiveUnion"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#RenamedVariants": {
+            "type": "union",
+            "members": {
+                "defaultV": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#jsonName": "customJsonTag"
+                    }
+                },
+                "xmlNamedV": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#xmlName": "CustomXmlTag"
+                    }
+                },
+                "flatListV": {
+                    "target": "aws.protocoltests.unionstress#StringList",
+                    "traits": {
+                        "smithy.api#xmlFlattened": {}
+                    }
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#ScalarVariants": {
+            "type": "union",
+            "members": {
+                "stringV": {
+                    "target": "smithy.api#String"
+                },
+                "intV": {
+                    "target": "smithy.api#Integer"
+                },
+                "longV": {
+                    "target": "smithy.api#Long"
+                },
+                "shortV": {
+                    "target": "smithy.api#Short"
+                },
+                "byteV": {
+                    "target": "smithy.api#Byte"
+                },
+                "floatV": {
+                    "target": "smithy.api#Float"
+                },
+                "doubleV": {
+                    "target": "smithy.api#Double"
+                },
+                "boolV": {
+                    "target": "smithy.api#Boolean"
+                },
+                "bytesV": {
+                    "target": "smithy.api#Blob"
+                },
+                "timeV": {
+                    "target": "smithy.api#Timestamp"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#ShadowedNames": {
+            "type": "union",
+            "members": {
+                "tag": {
+                    "target": "aws.protocoltests.unionstress#Tag"
+                },
+                "other": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#SimpleStruct": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String"
+                },
+                "count": {
+                    "target": "smithy.api#Integer"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#SingleVariant": {
+            "type": "union",
+            "members": {
+                "only": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#StringList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            }
+        },
+        "aws.protocoltests.unionstress#StringMap": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "smithy.api#String"
+            }
+        },
+        "aws.protocoltests.unionstress#StructList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.unionstress#SimpleStruct"
+            }
+        },
+        "aws.protocoltests.unionstress#StructMap": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "aws.protocoltests.unionstress#SimpleStruct"
+            }
+        },
+        "aws.protocoltests.unionstress#Tag": {
+            "type": "structure",
+            "members": {
+                "key": {
+                    "target": "smithy.api#String"
+                },
+                "value": {
+                    "target": "smithy.api#String"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#TreeBranch": {
+            "type": "structure",
+            "members": {
+                "children": {
+                    "target": "aws.protocoltests.unionstress#TreeUnionList"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#TreeUnion": {
+            "type": "union",
+            "members": {
+                "leaf": {
+                    "target": "smithy.api#Integer"
+                },
+                "branch": {
+                    "target": "aws.protocoltests.unionstress#TreeBranch"
+                }
+            }
+        },
+        "aws.protocoltests.unionstress#TreeUnionList": {
+            "type": "list",
+            "member": {
+                "target": "aws.protocoltests.unionstress#TreeUnion"
+            }
+        },
+        "aws.protocoltests.unionstress#UnionStressJson": {
+            "type": "service",
+            "version": "2024-01-01",
+            "operations": [
+                {
+                    "target": "aws.protocoltests.unionstress#EchoAggregateVariants"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoCasingNames"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoEnumVariants"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoManyVariants"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoMutualA"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoNestedVariants"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoRecursiveUnion"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoRenamedVariants"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoScalarVariants"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoShadowedNames"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoSingleVariant"
+                },
+                {
+                    "target": "aws.protocoltests.unionstress#EchoTreeUnion"
+                }
+            ],
+            "traits": {
+                "aws.api#service": {
+                    "sdkId": "UnionStress JSON"
+                },
+                "aws.auth#sigv4": {
+                    "name": "unionstress"
+                },
+                "aws.protocols#awsJson1_1": {},
+                "smithy.api#title": "Union Stress JSON Test Service"
+            }
+        },
+        "smithy.framework#ValidationException": {
+            "type": "structure",
+            "members": {
+                "message": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "A summary of the validation failure.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "fieldList": {
+                    "target": "smithy.framework#ValidationExceptionFieldList",
+                    "traits": {
+                        "smithy.api#documentation": "A list of specific failures encountered while validating the input.\nA member can appear in this list more than once if it failed to satisfy multiple constraints."
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A standard error for input validation failures.\nThis should be thrown by services when a member of the input structure\nfalls outside of the modeled or documented constraints.",
+                "smithy.api#error": "client"
+            }
+        },
+        "smithy.framework#ValidationExceptionField": {
+            "type": "structure",
+            "members": {
+                "path": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "A JSONPointer expression to the structure member whose value failed to satisfy the modeled constraints.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "message": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "A detailed description of the validation failure.",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Describes one specific validation failure for an input member."
+            }
+        },
+        "smithy.framework#ValidationExceptionFieldList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.framework#ValidationExceptionField"
+            }
+        }
+    }
+}
