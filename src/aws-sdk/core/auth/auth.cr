@@ -1,0 +1,10 @@
+require "ini"
+require "json"
+require "xml"
+require "http/client"
+# `../errors` must precede `./common`, which subclasses `AWS::ServiceError`.
+require "../errors"
+require "../region_resolver"
+require "./common"
+require "../sigv4_signer"
+require "./*"
