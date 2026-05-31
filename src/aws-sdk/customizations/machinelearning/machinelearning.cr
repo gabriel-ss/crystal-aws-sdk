@@ -1,0 +1,1 @@
+require "./predict_endpoint"
