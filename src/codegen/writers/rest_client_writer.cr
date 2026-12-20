@@ -24,12 +24,21 @@ abstract class AWS::Codegen::Render::RestClient
         emit_streaming_operation(io, name, operation, buffered: true) do
           emit_buffered_payload(io, operation)
         end
+      elsif call = rest_operation_call(name, operation)
+        # The macro also emits the request parts helper.
+        io << call << "\n\n"
+        next
       else
         emit_buffered_operation(io, name, operation)
       end
       ClientWriterShared.emit_request_parts_helper(io, name, operation, module_name: @module_name)
     end
     ClientWriterShared.emit_footer(io, operations)
+  end
+
+  # Only restJson1 has a macro form.
+  private def rest_operation_call(operation_name : String, operation) : String?
+    nil
   end
 
   private def trait_kwargs(name, operation, *, streaming = false) : Array(String)

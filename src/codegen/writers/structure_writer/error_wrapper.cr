@@ -101,4 +101,59 @@ class AWS::Codegen::Render::Structure
         member.name.downcase == "exceptionmessage"
     end
   end
+
+  # Whether this error is emitted in macro form (`AWS::Core::ShapeDSL`
+  # payload + `json_error` / `query_error`; restXml stays expanded).
+  # Members outside the body must be header, prefix-header or status
+  # bindings; XML body members need a shape-runtime reader.
+  private def error_dsl_eligible? : Bool
+    return false if @protocol.rest_xml?
+    error_payload_members.all? do |member|
+      next false if member.event_stream_iterator?
+      if !member.json_serializable?
+        next false unless member.http_header || member.http_prefix_headers || member.http_response_code?
+        next false if http_binding_kwargs(member).nil?
+      elsif query_protocol?
+        next false if xml_read_kwargs(member).nil?
+      end
+      true
+    end
+  end
+
+  private def write_error_dsl(io : IO) : Nil
+    members = error_payload_members
+    query = query_protocol?
+    payload_name = "#{@shape_name}Payload"
+    http = members.any? { |member| !member.json_serializable? }
+
+    io << "require \"../core/macros/shape_dsl\"\n"
+    io << "require \"../core/macros/error_dsl\"\n"
+    io << "module AWS::" << @module_name << "\n"
+    has_payload = !query || !members.empty?
+    if has_payload
+      io << "  " << (query ? "class" : "struct") << " " << payload_name << "\n"
+      io << "    include ::JSON::Serializable\n" if json_serializable?
+      io << "    include ::AWS::Core::ShapeDSL::Lazy\n"
+      io << "    include ::AWS::Core::ShapeDSL::Http\n" if http
+      io << "    include ::AWS::Core::ShapeDSL::XmlDecoding\n" if query
+      emit_protocol_test_form_include(io)
+      write_dsl_members(io, members)
+      emit_sensitive_inspect(io, members)
+      io << "  end\n\n"
+    end
+
+    io << Doc.format_with_deprecation(@deprecated, @documentation, indent: "  ")
+    io << "  class " << @shape_name << " < ServiceError\n"
+    if query
+      io << "    query_error"
+      io << " " << payload_name if has_payload
+      io << (has_payload ? ", " : " ") << "ec2: true" if @protocol.ec2_query?
+    else
+      io << "    json_error " << payload_name
+      json_error_message_member.try { |m| io << ", message: " << m.accessor_name << ", message_key: " << m.json_name.inspect }
+      io << ", http: true" if http
+    end
+    io << "\n  end\n"
+    io << "end\n\n"
+  end
 end

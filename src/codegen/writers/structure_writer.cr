@@ -4,13 +4,19 @@
 class AWS::Codegen::Render::Structure
   def to_s(io : IO) : Nil
     return write_error(io) if error?
+    dsl = dsl_form?
 
+    io << "require \"../core/macros/shape_dsl\"\n" if dsl
     io << "module AWS::" << @module_name << "\n"
     io << Doc.format_with_deprecation(@deprecated, @documentation, indent: "  ")
     io << "  class " << @shape_name << "\n"
     io << "    include ::AWS::Core::QueryEncodable\n" if query_protocol? && input_reachable?
     io << "    include ::JSON::Serializable\n" if json_serializable?
-    write_members_and_methods(io)
+    if dsl
+      write_dsl_structure(io)
+    else
+      write_expanded_structure(io)
+    end
     emit_sensitive_inspect(io)
     io << "  end\n"
     io << "end\n\n"
@@ -20,7 +26,17 @@ class AWS::Codegen::Render::Structure
     @protocol.aws_query? || @protocol.ec2_query?
   end
 
+  # Whether this structure uses the shape macros and their generic methods.
+  def dsl_form? : Bool
+    case @protocol
+    when .rest_xml?               then false
+    when .aws_query?, .ec2_query? then query_dsl_eligible?
+    else                               json_dsl_eligible?
+    end
+  end
+
   private def write_error(io : IO) : Nil
+    return write_error_dsl(io) if error_dsl_eligible?
     case @protocol
     when .rest_xml?               then write_rest_xml_error_wrapper(io)
     when .aws_query?, .ec2_query? then write_query_error_wrapper(io)
@@ -28,7 +44,23 @@ class AWS::Codegen::Render::Structure
     end
   end
 
-  private def write_members_and_methods(io : IO) : Nil
+  private def write_dsl_structure(io : IO) : Nil
+    if query_protocol?
+      emit_protocol_test_form_include(io)
+      io << "    include ::AWS::Core::ShapeDSL::Lazy\n"
+      io << "    include ::AWS::Core::ShapeDSL::QueryEncoding\n" if input_reachable?
+      io << "    include ::AWS::Core::ShapeDSL::XmlDecoding\n" if output_reachable?
+    else
+      io << "    include ::AWS::Core::ShapeDSL::Lazy\n"
+      io << "    include ::AWS::Core::ShapeDSL::Http\n" if @protocol.rest_json1? && (input_reachable? || has_response_metadata?)
+      emit_protocol_test_form_include(io)
+    end
+    write_dsl_members(io, @shape_members)
+    write_idempotency_tokens(io)
+    write_context_params(io)
+  end
+
+  private def write_expanded_structure(io : IO) : Nil
     emit_protocol_test_form_include(io)
     write_properties(io, @shape_members)
     emit_response_checksum_algorithm_field(io) unless query_protocol?

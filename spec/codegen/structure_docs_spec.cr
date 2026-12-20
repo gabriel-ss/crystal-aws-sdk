@@ -1,7 +1,10 @@
 require "../spec_helper"
 require "./support"
 
-private def render_documented_input(protocol : String)
+# An XML attribute forces the expanded Query writer, so we can compare both
+# forms of the same input without relying on any particular AWS model.
+private def render_documented_input(protocol : String, xml_attribute : Bool = false)
+  attribute = xml_attribute ? %("smithy.api#xmlAttribute": {},) : ""
   model = <<-JSON
     {
       "example#Example": {
@@ -16,6 +19,7 @@ private def render_documented_input(protocol : String)
         "members": {
           "Name": {"target": "smithy.api#String", "traits": {
             "smithy.api#documentation": "Name to display.",
+            #{attribute}
             "smithy.api#required": {}
           }},
           "Token": {"target": "smithy.api#String", "traits": {
@@ -30,9 +34,13 @@ private def render_documented_input(protocol : String)
 end
 
 describe "generated field documentation" do
-  it "keeps field documentation and method spacing consistent across protocols" do
-    %w[awsQuery restJson1 restXml].each do |protocol|
-      source = render_documented_input(protocol)
+  it "keeps field documentation and method spacing consistent across protocols and forms" do
+    query = render_documented_input("awsQuery")
+    expanded = render_documented_input("awsQuery", xml_attribute: true)
+    query.should contain("member name :")
+    expanded.should contain("@name :")
+
+    [query, expanded, render_documented_input("restJson1"), render_documented_input("restXml")].each do |source|
       source.should contain("\n\n    # **Required.**\n    # Name to display.\n")
       source.should contain("\n\n    # Request token.\n")
       source.should contain("\n\n    def refresh_idempotency_tokens! : Nil\n")

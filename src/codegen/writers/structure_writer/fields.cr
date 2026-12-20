@@ -18,7 +18,7 @@ class AWS::Codegen::Render::Structure
     query_protocol? ? member.query_name : member.json_name
   end
 
-  # Keep the docs with their declaration.
+  # Keep the docs with their declaration in both macro and expanded forms.
   private def write_member_doc(io : IO, member : AWS::Codegen::Render::ShapeMember) : Nil
     io << "\n"
     io << "    # **Required.**\n" if member.modeled_required?
@@ -27,6 +27,45 @@ class AWS::Codegen::Render::Structure
       io << http_prefix_headers_note(member, indent: "    ")
     elsif member.http_header == "x-amz-copy-source"
       io << copy_source_passthrough_note(indent: "    ")
+    end
+  end
+
+  private def write_dsl_members(io : IO, members) : Nil
+    # Ordinary Query structures only use JSON converters in protocol tests.
+    emit_converters = !query_protocol? || error? || protocol_test_service?
+    members.each do |member|
+      key = member_key(member)
+      write_member_doc(io, member)
+      io << "    member " << member.property_name << " : " << member.rendered_type << ", " << key.inspect
+      default = constructor_param_default(member)
+      io << ", default: " << default unless default == "nil"
+      member.converter.try { |converter| io << ", converter: " << converter } if emit_converters
+      write_json_exclusion(io, member)
+      io << ", accessor: " << member.property_name << "_v" if pseudo_method_collision?(member.property_name)
+      io << ", test_key: " << member.name.inspect if protocol_test_service? && member.name != key
+      write_dsl_bindings(io, member)
+      io << "\n"
+    end
+    io << "\n    define_shape_methods\n"
+  end
+
+  private def write_dsl_bindings(io : IO, member) : Nil
+    if error?
+      io << http_binding_kwargs(member) unless member.json_serializable?
+      io << ",\n      " << xml_read_kwargs(member) if query_protocol?
+      return
+    end
+
+    required = member.modeled_required?
+    io << ", required: true" if required
+    io << ", skip_validate: true" if required && @module_name == "Glacier" && member.name == "accountId" && !query_protocol?
+    io << ", host_label: true" if member.host_label?
+    io << ", nonblank: true" if required && member.context_param_name && member.rendered_type == "::String"
+    if query_protocol?
+      io << ",\n      " << query_encode_kwargs(member) if input_reachable?
+      io << ",\n      " << xml_read_kwargs(member) if output_reachable?
+    else
+      io << http_binding_kwargs(member)
     end
   end
 

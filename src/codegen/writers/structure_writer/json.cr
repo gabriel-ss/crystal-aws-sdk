@@ -1,5 +1,75 @@
 # JSON protocol bindings, response constructors and error wrapper.
 class AWS::Codegen::Render::Structure
+  private def json_dsl_eligible? : Bool
+    return false if error? || has_event_stream_payload? || response_checksum_validating_output? || has_streaming_payload?
+    return false if @shape_members.any?(&.event_stream_iterator?)
+    @shape_members.all? { |m| !http_binding_kwargs(m).nil? }
+  end
+
+  # The `member` keyword describing where `member` travels on a REST
+  # wire (`, http: {...}`, or "" when the body carries it), or nil for
+  # a binding the shape runtime doesn't cover.
+  private def http_binding_kwargs(member : AWS::Codegen::Render::ShapeMember) : String?
+    return "" unless @protocol.rest_json1?
+    args = [] of String
+    if member.http_payload?
+      kind = payload_kind(member)
+      return if kind.nil?
+      args << "location: :payload" << "payload: :#{kind}"
+      if member.is_required?
+        args << "payload_required: true"
+        args << "member_name: #{member.name.inspect}" if {"structure", "union", "document"}.includes?(kind)
+      end
+      args << "union_module: #{"AWS::#{@module_name}::#{@renderer.canonicalize_name(member.target_name)}".inspect}" if kind == "union"
+    elsif member.http_response_code?
+      args << "location: :status"
+    elsif header = member.http_header
+      args << "location: :header" << "wire: #{header.inspect}"
+      member.timestamp_format.try { |f| args << "format: #{f.inspect}" }
+      if member.list?
+        args << "list: true"
+        member.list_member_timestamp_format.try { |f| args << "list_format: #{f.inspect}" }
+      end
+      args << "base64: true" if member.media_type
+    elsif prefix = member.http_prefix_headers
+      args << "location: :prefix_headers" << "wire: #{prefix.inspect}"
+      args << "list_values: true" if member.prefix_headers_list_values?
+    elsif query = member.http_query_param
+      args << "location: :query" << "wire: #{query.inspect}"
+      member.timestamp_format.try { |f| args << "format: #{f.inspect}" }
+      if member.list?
+        args << "list: true"
+        member.list_member_timestamp_format.try { |f| args << "list_format: #{f.inspect}" }
+      end
+    elsif member.http_query_params?
+      args << "location: :query_params"
+      args << "list_values: true" if member.http_query_params_list_values?
+    elsif member.http_uri_param?
+      args << "location: :label" << "wire: #{member.name.inspect}"
+      member.timestamp_format.try { |f| args << "format: #{f.inspect}" }
+      args << %(label_default: "-") if @module_name == "Glacier" && member.name == "accountId"
+    end
+    args.empty? ? "" : ", http: {#{args.join(", ")}}"
+  end
+
+  private def payload_kind(member : AWS::Codegen::Render::ShapeMember) : String?
+    case member.target_shape
+    when AWS::Codegen::ServiceAPI::Shape::Blob       then member.streaming? ? "stream" : "blob"
+    when AWS::Codegen::ServiceAPI::Shape::StringLike then "string"
+    when AWS::Codegen::ServiceAPI::Shape::Enum       then "enum"
+    when AWS::Codegen::ServiceAPI::Shape::Structure  then "structure"
+    when AWS::Codegen::ServiceAPI::Shape::ShapeUnion then "union"
+    when AWS::Codegen::ServiceAPI::Shape::Document   then "document"
+    else
+      case member.rendered_type
+      when "::Bytes"         then "blob"
+      when "::IO"            then "stream"
+      when "::String"        then "string"
+      when "::AWS::Document" then "document"
+      end
+    end
+  end
+
   private def write_rest_json_methods(io : IO) : Nil
     # Event-stream responses use `from_event_stream_response` instead of
     # `from_response`, which would try to parse the binary stream. Output shapes
@@ -13,7 +83,7 @@ class AWS::Codegen::Render::Structure
     write_from_streaming_response(io) if has_streaming_payload?
   end
 
-  # JSON error: payload struct plus exception wrapper.
+  # Expanded-form JSON error: payload struct plus exception wrapper.
   private def write_json_error_wrapper(io : IO)
     payload_name = "#{@shape_name}Payload"
 

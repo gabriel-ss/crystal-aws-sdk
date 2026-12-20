@@ -13,7 +13,10 @@ describe "DynamoDB operationContextParams — typed codegen lowering" do
   it "emits typed accessor chains, never a wire-body re-parse" do
     src = ::File.read("src/aws-sdk/dynamodb/client.cr")
     OP_CTX_OPS.each do |op_name|
-      exec_line = src[/^      response = exec\(#{op_name.inspect},[^\n]*/m]
+      # The op's `json_operation` call, up to the next blank line.
+      call = src[/^    json_operation \w+, #{op_name.inspect},.*?\n\n/m]?
+      call.should_not be_nil, "no json_operation call found for #{op_name}"
+      exec_line = call.not_nil!
 
       exec_line.should contain("endpoint_params: (__ep = ::AWS::DynamoDB::Client::EndpointParams.new"),
         "expected typed EndpointParams merge for #{op_name}"

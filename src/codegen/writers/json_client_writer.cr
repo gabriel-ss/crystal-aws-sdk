@@ -62,6 +62,11 @@ class AWS::Codegen::Render::JSONClient
         emit_event_stream_operation(io, operation_name, operation)
         next
       end
+      if dsl = json_operation_call(operation_name, operation)
+        Doc.emit_docs_with_deprecation(io, operation.deprecated, operation.documentation, indent: "    ")
+        io << dsl << "\n\n"
+        next
+      end
       method_args = operation.unit_input? ? "" : "input : #{operation.input_type}"
       # awsJson Unit-input operations send `{}`, not an empty body.
       body_expr = operation.unit_input? ? %("{}") : "input.to_json"
@@ -129,6 +134,25 @@ class AWS::Codegen::Render::JSONClient
     io << "        discovery_operation: #{op.inspect},\n"
     io << "      )\n"
     io << "    end\n\n"
+  end
+
+  # The `json_operation` macro call for an operation on the common
+  # path, or nil when its response decoding doesn't match what the
+  # macro emits (the caller then writes the method out in full).
+  private def json_operation_call(operation_name : String, operation) : String?
+    output_type = nil
+    unless operation.return_expression.empty?
+      output_type = Render.qualify_in_module(operation.return_type, @module_name)
+      expected = "#{operation.return_type}.from_json(body.empty? ? \"{}\" : body).tap(&.correct_required_defaults!)"
+      return unless operation.return_expression == expected
+    end
+    String.build do |io|
+      io << "    json_operation " << operation_name.underscore << ", " << operation_name.inspect << ", "
+      io << (operation.unit_input? ? "nil" : Render.qualify_in_module(operation.input_type, @module_name)) << ", "
+      io << (output_type || "nil")
+      io << ", return_type: " << operation.return_type if output_type.nil?
+      ClientWriterShared.emit_operation_macro_kwargs(io, operation, trait_kwargs(operation_name, operation), @module_name)
+    end
   end
 
   private def trait_kwargs(operation_name, operation) : Array(String)

@@ -10,7 +10,18 @@ require "../../src/aws-sdk/restjsonprotocol"
 require "../../src/aws-sdk/restxmlprotocol"
 
 # Modeled error wrappers, shared by all protocol writers: a constructor
-# taking every ServiceError kwarg, and `raw_body` on modeled and catch-all errors.
+# taking every ServiceError kwarg, `raw_body` on modeled and catch-all errors,
+# and `__var_`-prefixed locals in the payload `from_xml`.
+
+private class ReaderNamedErrorPayload
+  include ::JSON::Serializable
+  include ::AWS::Core::ShapeDSL::Lazy
+  include ::AWS::Core::ShapeDSL::XmlDecoding
+
+  member reader : ::String, "Reader", xml_read: {name: "Reader", kind: :read_text}
+
+  define_shape_methods
+end
 
 describe "modeled-error wrapper surface" do
   it "restJson modeled error carries raw_body and parses the payload" do
@@ -76,6 +87,13 @@ describe "modeled-error wrapper surface" do
     payload = AWS::RestJsonProtocol::InvalidGreetingPayload.new(message: "modeled")
     err = AWS::RestJsonProtocol::InvalidGreeting.new(payload, message: "envelope")
     err.message.should eq("modeled")
+  end
+
+  it "decodes an error payload member named after the XML reader" do
+    # `from_xml` keeps each member's value in a `__var_`-prefixed local,
+    # so a member named `Reader` doesn't shadow its `reader` parameter.
+    payload = AWS::Core::XML.parse_root("<Error><Reader>r</Reader></Error>") { |reader| ReaderNamedErrorPayload.from_xml(reader) }
+    payload.reader.should eq("r")
   end
 end
 

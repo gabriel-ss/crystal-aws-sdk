@@ -200,7 +200,7 @@ describe "a paginated input token named like an Object method" do
     source.should contain("def hash=(value : ::String?)\n    @hash = value\n")
   end
 
-  it "has `_v` accessors over the raw ivar" do
+  it "has `_v` accessors over the raw ivar in the expanded form" do
     source = AWS::Codegen::Render::Structure.new(renderer, "example#ListThingsInput").to_s
     source.should contain("def hash_v : ::String?\n      @hash\n")
     source.should contain("def hash_v=(value : ::String?)\n      @hash = value\n")

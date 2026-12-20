@@ -76,6 +76,43 @@ private module AWS::JSONClient
     end
   end
 
+  # Declarative form of a generated awsJson operation: the method, its
+  # error-code dispatch and its keyword overload. `errors` entries are
+  # either a bare error class (wire code = class name) or a
+  # `{ErrorClass, "code", ...}` tuple. `input` / `output` are nil for
+  # Unit; `return_type` covers the Unit-output case.
+  macro json_operation(name, wire_name, input, output, errors = nil, traits = nil, endpoint_params = nil, static_endpoint_params = nil, host_prefix = nil, idempotency_token = false, return_type = nil)
+    def {{ name.id }}({% if input %}input : {{ input }}{% end %}) : {{ output || return_type }}
+      {% if input %}
+        {% if idempotency_token %}
+          input.refresh_idempotency_tokens!
+        {% end %}
+        input.validate! if @config.validate_input?
+      {% end %}
+      response = exec({{ wire_name }}, {% if input %}input.to_json{% else %}"{}"{% end %}{% if traits %}, traits: AWS::Middleware::OperationTraits.new({{ traits.double_splat }}){% end %}, endpoint_params: {{ endpoint_params || "EndpointParams.new".id }}, static_endpoint_params: {{ static_endpoint_params || "EndpointParams.new".id }}{% if host_prefix %}, host_prefix: {{ host_prefix }}{% end %})
+      body = response.body
+      return {% if output %}{{ output }}.from_json(body.empty? ? "{}" : body).tap(&.correct_required_defaults!){% end %} if response.success?
+      {% if errors %}
+        case get_error_model(response, body)
+        {% for e in errors %}
+          {% if e.is_a?(TupleLiteral) %}
+            when {{ e[1..-1].splat }} then raise {{ e[0] }}.from_response(response, body)
+          {% else %}
+            when {{ e.names.last.stringify }} then raise {{ e }}.from_response(response, body)
+          {% end %}
+        {% end %}
+        else raise ServiceError.from_response(response, body)
+        end
+      {% else %}
+        raise ServiceError.from_response(response, body)
+      {% end %}
+    end
+
+    {% if input %}
+      define_kwargs_overload({{ name.symbolize }}, {{ input }}, {{ output || return_type }})
+    {% end %}
+  end
+
   private def make_headers(command)
     headers = HTTP::Headers{
       "X-Amz-Target" => "#{@target_prefix}.#{command}",

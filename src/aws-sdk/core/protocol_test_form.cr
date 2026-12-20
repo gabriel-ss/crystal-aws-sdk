@@ -3,7 +3,8 @@ require "json"
 # Lifts a generated structure into the `::JSON::Any` form the
 # protocol-test runner compares with a test's `params`. Walks every ivar,
 # including those `to_json` skips (`ignore_serialize: true` HTTP bindings).
-# Keys come from `TestKey`, then `JSON::Field`, then the ivar name.
+# Keys come from `TestKey`, then `JSON::Field`, then `ShapeField`, then
+# the ivar name.
 module AWS::Core::ProtocolTestForm
   # Protocol-test `params` are keyed by Smithy member name, not the wire
   # name `@jsonName` / `@xmlName` may set. Codegen emits this annotation
@@ -20,10 +21,13 @@ module AWS::Core::ProtocolTestForm
         {% for ivar in @type.instance_vars %}
           {% test_ann = ivar.annotation(::AWS::Core::ProtocolTestForm::TestKey) %}
           {% json_ann = ivar.annotation(::JSON::Field) %}
+          {% field_ann = ivar.annotation(::AWS::Core::ShapeField) %}
           {% key = if test_ann && test_ann[:name]
                      test_ann[:name]
                    elsif json_ann && json_ann[:key]
                      json_ann[:key]
+                   elsif field_ann && field_ann[:key]
+                     field_ann[:key]
                    else
                      ivar.name.stringify
                    end %}

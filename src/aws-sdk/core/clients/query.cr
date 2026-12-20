@@ -51,6 +51,82 @@ module AWS::QueryClient
     response
   end
 
+  # Declarative form of a generated awsQuery / ec2Query operation: the
+  # method, its keyword overload, and the GET-form `_<name>_request_parts`
+  # helper the presigner uses. `errors` entries are a bare error class
+  # (wire code = class name) or `{ErrorClass, "code", ...}`.
+  macro query_operation(name, wire_name, input, output, ec2 = false, errors = nil, traits = nil, endpoint_params = nil, static_endpoint_params = nil, host_prefix = nil, idempotency_token = false, return_type = nil)
+    def {{ name.id }}({% if input %}input : {{ input }}{% end %}) : {{ output || return_type }}
+      {% if input %}
+        {% if idempotency_token %}
+          input.refresh_idempotency_tokens!
+        {% end %}
+        input.validate! if @config.validate_input?
+      {% end %}
+      params = URI::Params.new
+      {% if input %}
+        AWS::Core::QueryEncoder.encode(input, params, %w[])
+      {% end %}
+      response = exec({{ wire_name }}, params{% if traits %}, traits: AWS::Middleware::OperationTraits.new({{ traits.double_splat }}){% end %}, endpoint_params: {{ endpoint_params || "EndpointParams.new".id }}, static_endpoint_params: {{ static_endpoint_params || "EndpointParams.new".id }}{% if host_prefix %}, host_prefix: {{ host_prefix }}{% end %})
+      body = response.body
+
+      unless response.success?
+        err = AWS::QueryClient.{{ (ec2 ? "parse_ec2_error_envelope" : "parse_error_envelope").id }}(body)
+        {% if errors %}
+          case err.code
+          {% for e in errors %}
+            {% if e.is_a?(TupleLiteral) %}
+              when {{ e[1..-1].splat }} then raise {{ e[0] }}.from_response(body, err, response.status_code)
+            {% else %}
+              when {{ e.names.last.stringify }} then raise {{ e }}.from_response(body, err, response.status_code)
+            {% end %}
+          {% end %}
+          else raise ServiceError.from_envelope(err, response.status_code, body)
+          end
+        {% else %}
+          raise ServiceError.from_envelope(err, response.status_code, body)
+        {% end %}
+      end
+
+      {% if output %}
+        parse_response(body, {{ output }}, {{ wire_name + (ec2 ? "Response" : "Result") }}).tap(&.correct_required_defaults!)
+      {% end %}
+    end
+
+    {% if input %}
+      define_kwargs_overload({{ name.symbolize }}, {{ input }}, {{ output || return_type }})
+    {% end %}
+
+    protected def _{{ name.id }}_request_parts({% if input %}input : {{ input }}{% end %}) : ::AWS::PreparedRequest({{ @type }}::EndpointParams)
+      {% if input %}
+        {% if idempotency_token %}
+          input.refresh_idempotency_tokens!
+        {% end %}
+        input.validate! if @config.validate_input?
+      {% end %}
+      params = ::URI::Params.new
+      {% if input %}
+        AWS::Core::QueryEncoder.encode(input, params, %w[])
+      {% end %}
+      params["Action"] = {{ wire_name }}
+      params["Version"] = @service_version
+      ::AWS::PreparedRequest({{ @type }}::EndpointParams).new(
+        http_method: "GET",
+        operation_name: {{ wire_name }},
+        path: "/",
+        headers: ::HTTP::Headers.new,
+        params: params,
+        endpoint_params: {{ endpoint_params || "EndpointParams.new".id }},
+        {% if static_endpoint_params %}
+          static_endpoint_params: {{ static_endpoint_params }},
+        {% end %}
+        {% if host_prefix %}
+          host_prefix: {{ host_prefix }},
+        {% end %}
+      )
+    end
+  end
+
   # Parses an awsQuery success body: advances the reader to the
   # `result_node` element and decodes it with the generated `from_xml`.
   # A body without that element decodes from the start of the document.

@@ -85,6 +85,36 @@ module AWS::Codegen::Render::ClientWriterShared
     io << ", host_prefix: " << expression
   end
 
+  # The keyword arguments shared by the declarative operation macros
+  # (`json_operation`, `rest_operation`): error table, operation traits,
+  # endpoint parameters, host prefix and idempotency-token refresh, each
+  # emitted only when it differs from the macro's default.
+  def self.emit_operation_macro_kwargs(io : IO, operation, traits : Array(String), module_name : String) : Nil
+    if (errors = operation.errors) && !errors.empty?
+      io << ",\n      errors: ["
+      errors.each_with_index do |error, i|
+        io << ", " if i > 0
+        if error.wire_codes == [error.crystal_type]
+          io << error.crystal_type
+        else
+          io << "{" << error.crystal_type << ", " << error.wire_codes.map(&.inspect).join(", ") << "}"
+        end
+      end
+      io << "]"
+    end
+    io << ",\n      traits: {" << traits.join(", ") << "}" unless traits.empty?
+    default_params = "::AWS::#{module_name}::Client::EndpointParams.new"
+    params = endpoint_params_expression_for(operation, module_name: module_name)
+    io << ",\n      endpoint_params: " << params unless params == default_params
+    if (static_params = static_endpoint_params_expression_for(operation, module_name: module_name)) && static_params != default_params
+      io << ",\n      static_endpoint_params: " << static_params
+    end
+    if host_prefix = operation.host_prefix_expression
+      io << ",\n      host_prefix: " << host_prefix
+    end
+    io << ",\n      idempotency_token: true" if !operation.unit_input? && operation.input_has_idempotency_token?
+  end
+
   # Emits `input.validate! if @config.validate_input?` (raises for nil
   # `@required` members) at the top of an operation method. Skipped for
   # Unit-input operations.
@@ -119,7 +149,8 @@ module AWS::Codegen::Render::ClientWriterShared
 
   # Emits `protected def _<op>_request_parts(input) : AWS::PreparedRequest`,
   # which builds the request without sending it, for the presigner
-  # (`enable_presigning_for`). awsJson clients can't be presigned.
+  # (`enable_presigning_for`). Used by the REST writers; query clients get it
+  # from the `query_operation` macro, and awsJson clients can't be presigned.
   def self.emit_request_parts_helper(io : IO, operation_name : String, operation, module_name : String? = nil) : Nil
     method_args = operation.unit_input? ? "" : "input : #{operation.input_type}"
     headers_expr = operation.unit_input? ? "::HTTP::Headers.new" : "input.make_headers"
@@ -153,34 +184,6 @@ module AWS::Codegen::Render::ClientWriterShared
       if ct = operation.content_type
         io << "        content_type: " << ct.inspect << ",\n"
       end
-    end
-    io << "      )\n"
-    io << "    end\n\n"
-  end
-
-  # The same for query clients, which presign as a GET with every parameter in
-  # the query string.
-  def self.emit_query_request_parts_helper(io : IO, operation_name : String, operation, module_name : String) : Nil
-    method_args = operation.unit_input? ? "" : "input : #{operation.input_type}"
-    prepared_type = "::AWS::PreparedRequest(::AWS::#{module_name}::Client::EndpointParams)"
-    io << "    protected def _" << operation_name.underscore << "_request_parts(" << method_args << ") : " << prepared_type << "\n"
-    emit_validate_input(io, operation)
-    io << "      params = ::URI::Params.new\n"
-    io << "      AWS::Core::QueryEncoder.encode(input, params, %w[])\n" unless operation.unit_input?
-    io << "      params[\"Action\"] = " << operation_name.inspect << "\n"
-    io << "      params[\"Version\"] = @service_version\n"
-    io << "      " << prepared_type << ".new(\n"
-    io << "        http_method: \"GET\",\n"
-    io << "        operation_name: " << operation_name.inspect << ",\n"
-    io << "        path: \"/\",\n"
-    io << "        headers: ::HTTP::Headers.new,\n"
-    io << "        params: params,\n"
-    io << "        endpoint_params: " << endpoint_params_expression_for(operation, module_name: module_name) << ",\n"
-    if static_params = static_endpoint_params_expression_for(operation, module_name: module_name)
-      io << "        static_endpoint_params: " << static_params << ",\n"
-    end
-    if expression = operation.host_prefix_expression
-      io << "        host_prefix: " << expression << ",\n"
     end
     io << "      )\n"
     io << "    end\n\n"

@@ -62,7 +62,8 @@ module AWS::Codegen::Render::Naming
     "correct_required_defaults", "to_json", "from_json",
     "from_xml", "from_response", "to_protocol_test_form",
     "context_params",
-    "encode_query_into",
+    # Defined by `AWS::Core::ShapeDSL` and the operation macros.
+    "make_path", "apply_http_response", "encode_query_into",
     "refresh_idempotency_tokens",
     # A member named `initialize` would replace the constructor.
     "initialize",

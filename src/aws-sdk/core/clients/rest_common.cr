@@ -75,4 +75,75 @@ private module AWS::RestCommonClient
       block.call(response)
     end
   end
+
+  # Declarative form of a generated REST operation with a buffered
+  # response: the method, its keyword overload, and the
+  # `_<name>_request_parts` helper the presigner uses. `uri` is the
+  # modeled URI template; `path_shape` (the input shape's name, for the
+  # unset-label error) is given when the template has labels. `decode`
+  # is `:json` (body only) or `:response` (body plus HTTP-bound fields).
+  macro rest_operation(name, wire_name, input, output, method, uri, errors = nil, traits = nil, endpoint_params = nil, static_endpoint_params = nil, host_prefix = nil, idempotency_token = false, return_type = nil, body = nil, content_type = nil, path_shape = nil, path = nil, decode = :json)
+    def {{ name.id }}({% if input %}input : {{ input }}{% end %}) : {{ output || return_type }}
+      {% if input %}
+        {% if idempotency_token %}
+          input.refresh_idempotency_tokens!
+        {% end %}
+        input.validate! if @config.validate_input?
+      {% end %}
+      path = {% if path %}{{ path }}{% elsif path_shape %}input.make_path({{ uri }}, {{ path_shape }}){% else %}{{ uri }}{% end %}
+      headers = {% if input %}input.make_headers{% else %}HTTP::Headers.new{% end %}
+      body = {{ body }}
+      response = exec({{ method }}, path, {{ wire_name }}, headers, body, {% if input %}input.make_params{% else %}URI::Params.new{% end %}, content_type: {{ content_type }}{% if traits %}, traits: AWS::Middleware::OperationTraits.new({{ traits.double_splat }}){% end %}, endpoint_params: {{ endpoint_params || "EndpointParams.new".id }}, static_endpoint_params: {{ static_endpoint_params || "EndpointParams.new".id }}{% if host_prefix %}, host_prefix: {{ host_prefix }}{% end %})
+      body = response.body
+      return {% if output %}{% if decode == :response %}{{ output }}.from_response(response).tap(&.correct_required_defaults!){% else %}{{ output }}.from_json(body.empty? ? "{}" : body).tap(&.correct_required_defaults!){% end %}{% end %} if response.success?
+      {% if errors %}
+        case get_error_model(response, body)
+        {% for e in errors %}
+          {% if e.is_a?(TupleLiteral) %}
+            when {{ e[1..-1].splat }} then raise {{ e[0] }}.from_response(response, body)
+          {% else %}
+            when {{ e.names.last.stringify }} then raise {{ e }}.from_response(response, body)
+          {% end %}
+        {% end %}
+        else raise ServiceError.from_response(response, body)
+        end
+      {% else %}
+        raise ServiceError.from_response(response, body)
+      {% end %}
+    end
+
+    {% if input %}
+      define_kwargs_overload({{ name.symbolize }}, {{ input }}, {{ output || return_type }})
+    {% end %}
+
+    protected def _{{ name.id }}_request_parts({% if input %}input : {{ input }}{% end %}) : ::AWS::PreparedRequest({{ @type }}::EndpointParams)
+      {% if input %}
+        {% if idempotency_token %}
+          input.refresh_idempotency_tokens!
+        {% end %}
+        input.validate! if @config.validate_input?
+      {% end %}
+      path = {% if path %}{{ path }}{% elsif path_shape %}input.make_path({{ uri }}, {{ path_shape }}){% else %}{{ uri }}{% end %}
+      ::AWS::PreparedRequest({{ @type }}::EndpointParams).new(
+        http_method: {{ method }},
+        operation_name: {{ wire_name }},
+        path: path,
+        headers: {% if input %}input.make_headers{% else %}::HTTP::Headers.new{% end %},
+        params: {% if input %}(input.make_params || ::URI::Params.new){% else %}::URI::Params.new{% end %},
+        endpoint_params: {{ endpoint_params || "EndpointParams.new".id }},
+        {% if static_endpoint_params %}
+          static_endpoint_params: {{ static_endpoint_params }},
+        {% end %}
+        {% if host_prefix %}
+          host_prefix: {{ host_prefix }},
+        {% end %}
+        {% if input %}
+          body: {{ body }},
+          {% if content_type %}
+            content_type: {{ content_type }},
+          {% end %}
+        {% end %}
+      )
+    end
+  end
 end

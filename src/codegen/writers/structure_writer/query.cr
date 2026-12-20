@@ -2,6 +2,76 @@
 # `encode_query_into` and the `<ErrorResponse>` error wrapper. XML response
 # parsing (`write_struct_from_xml`) is shared with restXml.
 class AWS::Codegen::Render::Structure
+  private def query_dsl_eligible? : Bool
+    return false if error? || has_event_stream_payload?
+    @shape_members.none? { |m| m.xml_attribute? || m.event_stream_iterator? || (output_reachable? && xml_read_kwargs(m).nil?) }
+  end
+
+  # `member` keywords for how an awsQuery / ec2Query output member is
+  # read from XML: the reader the generated code would call, encoded so
+  # the shape runtime re-emits the same expression; nil when only a
+  # whole expanded structure reproduces it.
+  private def xml_read_kwargs(member : AWS::Codegen::Render::ShapeMember) : String?
+    name = %(name: #{member.xml_response_name.inspect})
+    target = member.target_shape
+    if member.flattened?
+      return unless target.is_a?(ServiceAPI::Shape::List)
+      kind = xml_read_kind(target.member)
+      return kind && "xml_read: {#{name}, flattened: true, elem: #{kind}}"
+    end
+    if kind = xml_read_kind(member.shape_ref)
+      return "xml_read: {#{name}, kind: #{kind}}"
+    end
+    if target.is_a?(ServiceAPI::Shape::List) && !target.sparse? && (elem_kind = xml_read_kind(target.member))
+      return "xml_read: {#{name}, kind: :list, elem: #{elem_kind}}"
+    end
+    expr = member.from_xml_expression
+    # Inside the shape, `include ::AWS::Core::ShapeDSL` makes the DSL's modules
+    # win constant lookup, so an expression naming a service shape of the same
+    # name would resolve wrongly. Such members keep the expanded form.
+    return if expr.matches?(SHAPE_DSL_CONSTANT_REFERENCE)
+    "xml_read: {#{name}, kind: :expr, expr: #{expr}}"
+  end
+
+  # The modules `AWS::Core::ShapeDSL` defines, as an unqualified constant reference.
+  SHAPE_DSL_CONSTANT_REFERENCE = /(?<![:\w])(?:Http|Lazy|XmlDecoding|QueryEncoding)\b/
+
+  # How the shape runtime reads one XML value of `target`: an
+  # `AWS::Core::XML` reader (`:read_text`, ...), `:enum` or `:struct`;
+  # nil when the member keeps its generated reader expression.
+  private def xml_read_kind(target : ServiceAPI::Target) : String?
+    if reader = @renderer.xml_scalar_reader(target.target, target.traits.try(&.timestamp_format))
+      return ":#{reader}"
+    end
+    case @shapes[target.target]?
+    when ServiceAPI::Shape::Enum      then ":enum"
+    when ServiceAPI::Shape::Structure then ":struct"
+    end
+  end
+
+  private def query_encode_kwargs(member : AWS::Codegen::Render::ShapeMember) : String
+    args = [%(key: #{member.query_name.inspect})]
+    flattened = member.flattened? || @protocol.ec2_query?
+    if member.list?
+      args << "kind: :list"
+      member.list_member_xml_name.try { |n| args << "member_name: #{n.inspect}" }
+      args << "flattened: true" if flattened
+      member.list_member_timestamp_format.try { |f| args << "format: #{f.inspect}" }
+    elsif member.map?
+      args << "kind: :map"
+      member.map_key_xml_name.try { |n| args << "key_name: #{n.inspect}" }
+      member.map_value_xml_name.try { |n| args << "value_name: #{n.inspect}" }
+      args << "flattened: true" if flattened
+      member.map_value_timestamp_format.try { |f| args << "value_format: #{f.inspect}" }
+    elsif member.target_shape.is_a?(ServiceAPI::Shape::Structure) || member.target_shape.is_a?(ServiceAPI::Shape::ShapeUnion)
+      args << "kind: :nested"
+    else
+      args << "kind: :scalar"
+      member.timestamp_format.try { |f| args << "format: #{f.inspect}" }
+    end
+    "query: {#{args.join(", ")}}"
+  end
+
   # awsQuery error: per
   # https://smithy.io/2.0/aws/protocols/aws-query-protocol.html#operation-error-serialization
   # the body is `<ErrorResponse><Error><Type/><Code/><Message/>…</Error><RequestId/></ErrorResponse>`.
