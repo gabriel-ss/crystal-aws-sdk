@@ -1,10 +1,12 @@
 require "./field_accessors"
 require "../codecs/http_payload"
 require "../codecs/xml_cursor"
+require "../codecs/cbor_values"
 
 module AWS::Core
   # Per-field metadata of the macro form, read back by the generic
-  # validation methods (`ShapeDSL::Lazy`). `member` emits it when a reader
+  # shape methods: validation flags (`ShapeDSL::Lazy`) and the member's
+  # wire key (`ShapeDSL::CborCoding`). `member` emits it when a reader
   # needs it, always with `key`.
   annotation ShapeField
   end
@@ -43,8 +45,8 @@ module AWS::Core
     macro member(decl, key, default = nil, converter = nil, ignore = false, ignore_serialize = false, accessor = nil, test_key = nil, required = false, host_label = false, nonblank = false, skip_validate = false, http = nil, query = nil, xml_read = nil)
       {% AWS_SHAPE_FIELDS << {decl.var, decl.type, default, required, host_label, nonblank, skip_validate} %}
       # Each annotation only where something reads it: `JSON::Field`
-      # for `JSON::Serializable`, `ShapeField` for validation
-      # flags. The type's `include` lines come
+      # for `JSON::Serializable`, `ShapeField` for validation flags and
+      # for `CborCoding`'s member keys. The type's `include` lines come
       # before its members, so `@type` already reflects them.
       {% if @type < ::JSON::Serializable %}
         @[::JSON::Field(key: {{ key }}{% if ignore %}, ignore: true{% elsif ignore_serialize %}, ignore_serialize: true{% end %}{% if converter %}, converter: {{ converter }}{% end %})]
@@ -52,7 +54,7 @@ module AWS::Core
       {% if test_key %}
         @[::AWS::Core::ProtocolTestForm::TestKey(name: {{ test_key }})]
       {% end %}
-      {% if required || host_label || nonblank %}
+      {% if required || host_label || nonblank || @type < ::AWS::Core::ShapeDSL::CborCoding %}
         @[::AWS::Core::ShapeField(key: {{ key }}, required: {{ required }}, host_label: {{ host_label }}, nonblank: {{ nonblank }}, skip_validate: {{ skip_validate }})]
       {% end %}
       {% if http %}
@@ -468,6 +470,93 @@ module AWS::Core
             {% end %}
           {% end %}
         {% end %}
+      end
+    end
+
+    # Smithy RPC v2 CBOR bodies: a structure is a map from member name
+    # (each member's `ShapeField` key) to value, null members left
+    # out. Arranged like `XmlDecoding`: the hook only defines
+    # `from_cbor`, the decoding is an `initialize` overload parsed once.
+    module CborCoding
+      macro included
+        def self.from_cbor(decoder : ::AWS::Core::CBOR::Decoder) : self
+          instance = allocate
+          instance.initialize(__cbor_decoder: decoder)
+          ::GC.add_finalizer(instance) if instance.responds_to?(:finalize)
+          instance
+        end
+
+        def self.from_cbor(body : ::String | ::Bytes) : self
+          from_cbor(::AWS::Core::CBOR::Decoder.new(body))
+        end
+      end
+
+      def initialize(*, __cbor_decoder decoder : ::AWS::Core::CBOR::Decoder)
+        {% begin %}
+          {% fields = [] of Nil %}
+          {% for ivar in @type.instance_vars %}
+            {% ann = ivar.annotation(::AWS::Core::ShapeField) %}
+            {% if ann %}
+              {% types = ivar.type.union_types.reject(&.nilable?) %}
+              {% fields << {ivar: ivar, key: ann[:key], read: types.size == 1 ? types.first : ivar.type} %}
+            {% end %}
+          {% end %}
+          {% for f in fields %}
+            __var_{{ f[:ivar].name }} : {{ f[:ivar].type }} = nil
+          {% end %}
+          decoder.read_map do |__key|
+            next if decoder.null?
+            {% for f in fields %}
+              if __key == {{ f[:key] }}
+                __var_{{ f[:ivar].name }} = ::AWS::Core::CBOR.read_value(decoder, {{ f[:read] }})
+                next
+              end
+            {% end %}
+            decoder.skip
+          end
+          {% for ivar in @type.instance_vars %}
+            {% if fields.any? { |f| f[:ivar].name == ivar.name } %}
+              {% if ivar.has_default_value? && !ivar.default_value.is_a?(NilLiteral) %}
+                @{{ ivar.name }} = __var_{{ ivar.name }}.nil? ? ({{ ivar.default_value }}) : __var_{{ ivar.name }}
+              {% else %}
+                @{{ ivar.name }} = __var_{{ ivar.name }}
+              {% end %}
+            {% elsif ivar.has_default_value? %}
+              @{{ ivar.name }} = {{ ivar.default_value }}
+            {% else %}
+              @{{ ivar.name }} = nil
+            {% end %}
+          {% end %}
+        {% end %}
+      end
+
+      def to_cbor(encoder : ::AWS::Core::CBOR::Encoder) : ::Nil
+        {% begin %}
+          {% fields = [] of Nil %}
+          {% for ivar in @type.instance_vars %}
+            {% ann = ivar.annotation(::AWS::Core::ShapeField) %}
+            {% if ann %}
+              {% fields << {ivar: ivar, key: ann[:key]} %}
+            {% end %}
+          {% end %}
+          __size = 0
+          {% for f in fields %}
+            __size += 1 unless @{{ f[:ivar].name }}.nil?
+          {% end %}
+          encoder.write_map_start(__size)
+          {% for f in fields %}
+            unless (__value = @{{ f[:ivar].name }}).nil?
+              encoder.write({{ f[:key] }})
+              ::AWS::Core::CBOR.write_value(encoder, __value)
+            end
+          {% end %}
+        {% end %}
+      end
+
+      def to_cbor : ::Bytes
+        io = ::IO::Memory.new
+        to_cbor(::AWS::Core::CBOR::Encoder.new(io))
+        io.to_slice
       end
     end
 

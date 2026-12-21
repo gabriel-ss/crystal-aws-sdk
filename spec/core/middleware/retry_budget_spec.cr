@@ -366,6 +366,20 @@ describe AWS::RetryMiddleware do
       limiter.update_calls.all? { |t| t == true }.should be_true
     end
 
+    it "signals throttling for a 5xx whose RPC v2 CBOR body carries a throttling __type" do
+      limiter = CountingLimiter.new
+      io = IO::Memory.new
+      encoder = AWS::Core::CBOR::Encoder.new(io)
+      encoder.write_map_start(1)
+      encoder.write("__type")
+      encoder.write("com.amazonaws.example#ThrottlingException")
+      headers = HTTP::Headers{"smithy-protocol" => "rpc-v2-cbor", "Content-Type" => "application/cbor"}
+      adaptive_retry(max_retries: 1, limiter: limiter).call(fixture_context, ->(_ctx : AWS::Middleware::Context) {
+        HTTP::Client::Response.new(HTTP::Status.new(503), headers: headers, body: String.new(io.to_slice))
+      })
+      limiter.update_calls.should eq([true, true])
+    end
+
     it "calls update(throttling: false) on success" do
       limiter = CountingLimiter.new
       middleware = adaptive_retry(limiter: limiter)

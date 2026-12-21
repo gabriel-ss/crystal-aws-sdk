@@ -88,6 +88,21 @@ class AWS::Codegen::Render::ShapeUnion
         io << "\n      end\n"
       end
 
+      # RPC v2 CBOR: a variant is a one-entry map from its tag to its
+      # value; a Unit variant's value is an empty map.
+      if @protocol.rpc_v2_cbor?
+        tag = @members.find! { |found_member, _, _, _, _, _| found_member == member }[2]
+        io << "\n      def to_cbor(encoder : ::AWS::Core::CBOR::Encoder) : ::Nil\n"
+        io << "        encoder.write_map_start(1)\n"
+        io << "        encoder.write(" << tag.inspect << ")\n"
+        if type == "::Nil"
+          io << "        encoder.write_map_start(0)\n"
+        else
+          io << "        ::AWS::Core::CBOR.write_value(encoder, value)\n"
+        end
+        io << "      end\n"
+      end
+
       # `{tag: <payload>}`, for the protocol-test runner; emitted only for
       # protocol-test services.
       if @renderer.protocol_test_service?
@@ -138,6 +153,7 @@ class AWS::Codegen::Render::ShapeUnion
     # Query requests use `encode_query_into`, so only `from_xml` is needed.
     emit_xml_methods(io) if @protocol.rest_xml?
     emit_xml_reader(io) if @protocol.aws_query? || @protocol.ec2_query?
+    emit_cbor_reader(io) if @protocol.rpc_v2_cbor?
 
     io << "end\n\n"
   end
@@ -205,6 +221,12 @@ class AWS::Codegen::Render::ShapeUnion
       io << "      raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new\n"
       io << "    end\n"
     end
+    if @protocol.rpc_v2_cbor?
+      io << "\n    def to_cbor(encoder : ::AWS::Core::CBOR::Encoder) : ::Nil\n"
+      io << "      ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call(self.class.name))\n"
+      io << "      raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new\n"
+      io << "    end\n"
+    end
     if @renderer.protocol_test_service?
       io << "\n    def to_protocol_test_form : ::JSON::Any\n"
       io << "      raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new\n"
@@ -220,6 +242,38 @@ class AWS::Codegen::Render::ShapeUnion
   private def json_methods? : Bool
     @protocol.aws_json1_0? || @protocol.aws_json1_1? || @protocol.rest_json1? ||
       @renderer.protocol_test_service?
+  end
+
+  # Module-level RPC v2 CBOR reader: the same rules as `from_json`
+  # (null members and an unrecognized `__type` ignored, exactly one
+  # member set), with an unknown tag read as `Unknown`.
+  private def emit_cbor_reader(io : IO) : Nil
+    io << "  def self.from_cbor(decoder : ::AWS::Core::CBOR::Decoder) : Type\n"
+    io << "    value : Type? = nil\n"
+    io << "    decoder.read_map do |union_tag|\n"
+    io << "      next if decoder.null?\n"
+    io << "      if union_tag == \"__type\"\n"
+    io << "        decoder.skip\n"
+    io << "        next\n"
+    io << "      end\n"
+    io << "      parsed = case union_tag\n"
+    @members.each do |member, type, tag, _, _, _, _|
+      io << "               when " << tag.inspect << " then "
+      if type == "::Nil"
+        io << "(decoder.skip; Variants::" << member << ".new(nil))\n"
+      else
+        io << "Variants::" << member << ".new(::AWS::Core::CBOR.read_value(decoder, " << absolute_type(type) << "))\n"
+      end
+    end
+    io << "               else (decoder.skip; Unknown.new)\n"
+    io << "               end\n"
+    io << "      unless value.nil?\n"
+    io << "        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(" << @shape_name.inspect << ", \"multiple non-null members on the wire (second key: \#{union_tag.inspect})\")\n"
+    io << "      end\n"
+    io << "      value = parsed\n"
+    io << "    end\n"
+    io << "    value || raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(" << @shape_name.inspect << ", \"no non-null member on the wire (Smithy requires exactly one)\")\n"
+    io << "  end\n\n"
   end
 
   # Module-level `from_json` / `to_json`, also used as the `JSON::Field`

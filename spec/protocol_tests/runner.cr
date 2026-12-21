@@ -3,6 +3,7 @@ require "spec"
 require "http/client"
 require "uri"
 require "base64"
+require "../../src/aws-sdk/core/codecs/cbor"
 require "../support/stub_http"
 
 # Helpers for the generated protocol-test specs. Response tests check that the
@@ -223,6 +224,8 @@ module ProtocolTestRunner
       expected_json = ::JSON.parse(expected_body)
       assert_subset(actual_json, expected_json)
       assert_subset(expected_json, actual_json)
+    when "application/cbor"
+      assert_cbor_bodies_match(actual_body, expected_body)
     when "application/xml"
       assert_xml_bodies_match(actual_body, expected_body)
     when "application/x-www-form-urlencoded"
@@ -233,6 +236,32 @@ module ProtocolTestRunner
       raise Mismatch.new("body: byte-mismatch (#{actual_body.bytesize} vs #{expected_body.bytesize})") unless actual_body == expected_body
     else
       raise Mismatch.new("body: literal mismatch") unless actual_body == expected_body
+    end
+  end
+
+  # RPC v2 CBOR fixture bodies are base64. Bodies match when they
+  # decode to the same data: CBOR lets an encoder pick integer or float
+  # widths and map order, so the bytes needn't match.
+  private def assert_cbor_bodies_match(actual : ::String, expected_base64 : ::String)
+    actual_value = ::AWS::Core::CBOR::Decoder.new(actual).read_any
+    expected_value = ::AWS::Core::CBOR::Decoder.new(::Base64.decode(expected_base64)).read_any
+    return if cbor_equal?(actual_value, expected_value)
+    raise Mismatch.new("cbor body:\n  expected: #{expected_value.inspect}\n  actual:   #{actual_value.inspect}")
+  end
+
+  private def cbor_equal?(a : ::AWS::Core::CBOR::Any, b : ::AWS::Core::CBOR::Any) : Bool
+    case a
+    when ::Int64, ::UInt64, ::Float64
+      return false unless b.is_a?(::Int64 | ::UInt64 | ::Float64)
+      x = a.to_f64
+      y = b.to_f64
+      (x.nan? && y.nan?) || x == y
+    when ::Array
+      b.is_a?(::Array) && a.size == b.size && a.zip(b).all? { |x, y| cbor_equal?(x, y) }
+    when ::Hash
+      b.is_a?(::Hash) && a.size == b.size && a.all? { |k, v| b.has_key?(k) && cbor_equal?(v, b[k]) }
+    else
+      a == b
     end
   end
 

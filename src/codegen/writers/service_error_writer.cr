@@ -9,11 +9,12 @@ class AWS::Codegen::Render::ServiceErrorWriter
   def to_s(io : IO) : Nil
     io << "require \"../core/errors\"\n"
     io << "require \"../core/codecs/restxml_error_dispatch\"\n" if @protocol.rest_xml?
+    io << "require \"../core/codecs/cbor_errors\"\n" if @protocol.rpc_v2_cbor?
     # Error code: `X-Amzn-Errortype` header, then the body's `__type`/`code`.
-    io << "require \"../core/codecs/error_code_extractor\"\n" unless @protocol.aws_query? || @protocol.ec2_query? || @protocol.rest_xml?
+    io << "require \"../core/codecs/error_code_extractor\"\n" unless @protocol.aws_query? || @protocol.ec2_query? || @protocol.rest_xml? || @protocol.rpc_v2_cbor?
     # `JsonErrorMessage.extract` backfills modeled message fields from the
     # generic `message` / `Message` / `errorMessage` aliases.
-    io << "require \"../core/codecs/json_error_message\"\n" unless @protocol.aws_query? || @protocol.ec2_query? || @protocol.rest_xml?
+    io << "require \"../core/codecs/json_error_message\"\n" unless @protocol.aws_query? || @protocol.ec2_query? || @protocol.rest_xml? || @protocol.rpc_v2_cbor?
     io << "\n"
     io << "module AWS::" << @module_name << "\n"
     io << "  # Catch-all for any error not explicitly modeled in the Smithy spec\n"
@@ -30,6 +31,19 @@ class AWS::Codegen::Render::ServiceErrorWriter
       io << "        aws_request_id: env.request_id,\n"
       io << "        http_status_code: status_code,\n"
       io << "        raw_body: raw_body,\n"
+      io << "      )\n"
+      io << "    end\n"
+    elsif @protocol.rpc_v2_cbor?
+      # Code from the body's `__type` (or the query-compatible header);
+      # the HTTP status stands in when the body isn't a CBOR map.
+      io << "    def self.from_response(response : ::HTTP::Client::Response, body : ::String) : self\n"
+      io << "      message = ::AWS::Core::CBOR.error_fields(body)[:message]\n"
+      io << "      message ||= \"HTTP \#{response.status_code} \#{response.status.description}\"\n"
+      io << "      new(message,\n"
+      io << "        aws_error_code: ::AWS::Core::CBOR.error_code(response, body),\n"
+      io << "        aws_request_id: response.headers[\"x-amzn-requestid\"]? || response.headers[\"x-amz-request-id\"]?,\n"
+      io << "        http_status_code: response.status_code,\n"
+      io << "        raw_body: body,\n"
       io << "      )\n"
       io << "    end\n"
     elsif @protocol.rest_xml?

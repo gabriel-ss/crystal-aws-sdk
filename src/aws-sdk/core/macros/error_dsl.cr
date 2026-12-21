@@ -2,6 +2,7 @@ require "../errors"
 require "../codecs/error_code_extractor"
 require "../codecs/error_payload"
 require "../codecs/json_error_message"
+require "../codecs/cbor_errors"
 
 module AWS
   # Declarative form of a generated modeled-error class: one call in
@@ -41,6 +42,24 @@ module AWS
         {% end %}
         new(payload,
           aws_error_code: ::AWS::Core::ErrorCodeExtractor.from_response(response, body),
+          aws_request_id: response.headers["x-amzn-requestid"]? || response.headers["x-amz-request-id"]?,
+          http_status_code: response.status_code,
+          raw_body: body,
+        )
+      end
+
+      define_error_initialize({{ payload }}, {{ message }})
+    end
+
+    # A Smithy RPC v2 CBOR error: its payload is the decoded body, its
+    # code the body's `__type` (or, query-compatible, the
+    # `x-amzn-query-error` code).
+    macro cbor_error(payload, message = nil)
+      getter payload : {{ payload }}
+
+      def self.from_response(response : ::HTTP::Client::Response, body : String) : self
+        new(::AWS::Core::CBOR.error_payload({{ payload }}, body),
+          aws_error_code: ::AWS::Core::CBOR.error_code(response, body),
           aws_request_id: response.headers["x-amzn-requestid"]? || response.headers["x-amz-request-id"]?,
           http_status_code: response.status_code,
           raw_body: body,

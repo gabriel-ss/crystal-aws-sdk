@@ -85,6 +85,7 @@ class AWS::Codegen::Render::Structure
 
   # Expanded-form JSON error: payload struct plus exception wrapper.
   private def write_json_error_wrapper(io : IO)
+    raise "RPC v2 CBOR error #{@shape_name} (#{@module_name}) needs the expanded form, which has no CBOR coding" if @protocol.rpc_v2_cbor?
     payload_name = "#{@shape_name}Payload"
 
     io << "module AWS::" << @module_name << "\n"

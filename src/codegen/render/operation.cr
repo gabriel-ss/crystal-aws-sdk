@@ -118,6 +118,9 @@ module AWS::Codegen::Render
     # The input's `@httpPayload` targets a `@streaming union`, which needs
     # HTTP/2 bidirectional streaming (unsupported by `HTTP::Client`).
     getter? bidirectional : Bool
+    # The input has an event-stream member, payload-bound or not (RPC v2 CBOR
+    # has no payload binding, so `bidirectional?` misses it).
+    getter? event_stream_input : Bool = false
     # One per `@waitable` entry.
     getter waiters : Array(Waiter)
     # `smithy.api#Unit` input: the method takes no `input`, but a request is
@@ -201,6 +204,7 @@ module AWS::Codegen::Render
       @streaming_payload = payload.try { |target| Render.streaming_target?(target, shapes) } || false
       @requires_length = payload.try { |target| Render.requires_length_target?(target, shapes) } || false
       @bidirectional = payload.try { |target| event_stream?(target) } || false
+      @event_stream_input = input.try(&.members.any? { |_, member| event_stream?(member) }) || false
       @event_stream_output = detect_event_stream_output(output_members, shapes)
       @streaming_output_payload = raw_stream_accessor(output_members) unless @event_stream_output
       @streaming_output = !@streaming_output_payload.nil?

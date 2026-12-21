@@ -63,9 +63,6 @@ module AWS::Codegen
     end
   end
 
-  # https://smithy.io/2.0/additional-specs/protocols/smithy-rpc-v2-cbor.html
-  RPC_V2_CBOR = "smithy.protocols#rpcv2Cbor"
-
   # Why the AWS models can't be read, or nil when they can or the selection
   # is only protocol-test bundles. Without them (an uninitialized
   # api-models-aws submodule) `clean` would delete every generated service.
@@ -96,16 +93,12 @@ module AWS::Codegen
       next if service_entry.nil?
 
       # A service whose wire protocol the `Protocol` enum doesn't cover is
-      # skipped with a warning, or with a note when it speaks only RPC v2 CBOR.
+      # skipped with a warning.
       traits = service_entry.last.as(ServiceAPI::Shape::Service).traits
       begin
         traits.protocol
       rescue ex : Enumerable::NotFoundError
-        if traits.json_unmapped.has_key?(RPC_V2_CBOR)
-          STDERR.puts "[codegen] note: skipping #{spec_path}: the service speaks only RPC v2 CBOR, which isn't supported yet"
-        else
-          AWS::Codegen.warn "skipping #{spec_path}: no supported wire protocol on service (#{ex.message})"
-        end
+        AWS::Codegen.warn "skipping #{spec_path}: no supported wire protocol on service (#{ex.message})"
         next
       end
 

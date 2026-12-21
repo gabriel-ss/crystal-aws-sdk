@@ -48,6 +48,10 @@ class AWS::Codegen::Render::CompileCheck
         io << "    # SKIPPED: " << operation_name << " — bidirectional event-stream op, HTTP/2 not yet supported.\n"
         next
       end
+      if @protocol.rpc_v2_cbor? && AWS::Codegen::Render::JSONClient.cbor_left_out?(operation)
+        io << "    # SKIPPED: " << operation_name << " — event-stream op, not supported over RPC v2 CBOR yet.\n"
+        next
+      end
       if http2_required?(operation_name)
         io << "    # SKIPPED: " << operation_name << " — HTTP/2-only op, see `JSONClient::HTTP2_REQUIRED_OPS`.\n"
         next

@@ -53,6 +53,20 @@ private def fast_retry(max_retries = 2)
   AWS::RetryMiddleware.new(max_retries: max_retries, base_backoff: 1.microsecond)
 end
 
+# An RPC v2 CBOR error response: `__type` and `message` in a CBOR map.
+private def cbor_error_response(status : Int32, type : String, extra_headers = HTTP::Headers.new) : HTTP::Client::Response
+  io = IO::Memory.new
+  encoder = AWS::Core::CBOR::Encoder.new(io)
+  encoder.write_map_start(2)
+  encoder.write("__type")
+  encoder.write(type)
+  encoder.write("message")
+  encoder.write("slow down")
+  headers = HTTP::Headers{"smithy-protocol" => "rpc-v2-cbor", "Content-Type" => "application/cbor"}
+  headers.merge!(extra_headers)
+  HTTP::Client::Response.new(HTTP::Status.new(status), headers: headers, body: String.new(io.to_slice))
+end
+
 private def fixture_context(body : IO? = nil)
   MiddlewareSpecHelpers.context(method: body ? "POST" : "GET", body: body)
 end
@@ -213,6 +227,33 @@ describe AWS::RetryMiddleware do
 
         calls.should eq(3), "expected retries on #{code}"
       end
+    end
+
+    it "retries on a 4xx whose RPC v2 CBOR body carries a throttling __type" do
+      calls = 0
+      fast_retry(max_retries: 2).call(fixture_context, ->(_ctx : AWS::Middleware::Context) {
+        calls += 1
+        cbor_error_response(400, "com.amazonaws.example#ThrottlingException")
+      })
+      calls.should eq(3)
+    end
+
+    it "ignores X-Amzn-Errortype on an RPC v2 CBOR response, as the protocol requires" do
+      calls = 0
+      fast_retry(max_retries: 2).call(fixture_context, ->(_ctx : AWS::Middleware::Context) {
+        calls += 1
+        cbor_error_response(400, "com.amazonaws.example#ValidationException", HTTP::Headers{"X-Amzn-Errortype" => "ThrottlingException"})
+      })
+      calls.should eq(1)
+    end
+
+    it "takes a query-compatible RPC v2 CBOR error's code from x-amzn-query-error" do
+      calls = 0
+      fast_retry(max_retries: 2).call(fixture_context, ->(_ctx : AWS::Middleware::Context) {
+        calls += 1
+        cbor_error_response(400, "com.amazonaws.example#SomeModeledError", HTTP::Headers{"x-amzn-query-error" => "Throttling;Sender"})
+      })
+      calls.should eq(3)
     end
 
     it "retries on a 4xx whose JSON envelope carries a `code` key (awsQuery JSON variant)" do
@@ -456,6 +497,11 @@ describe AWS::RetryMiddleware do
         headers: ::HTTP::Headers{"X-Amzn-Errortype" => "SlowDown:https://example.com/error.html"},
       )
       AWS::RetryMiddleware.response_retryable?(response).should be_true
+    end
+
+    it "retries a 400 whose RPC v2 CBOR body carries a throttling __type" do
+      AWS::RetryMiddleware.response_retryable?(cbor_error_response(400, "com.amazonaws.example#ThrottlingException")).should be_true
+      AWS::RetryMiddleware.response_retryable?(cbor_error_response(400, "com.amazonaws.example#ValidationException")).should be_false
     end
 
     it "does NOT retry a 400 with a non-transient X-Amzn-Errortype" do

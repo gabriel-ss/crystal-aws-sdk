@@ -20,6 +20,8 @@ class AWS::Codegen::ServiceAPI::Shape::Service < AWS::Codegen::ServiceAPI::Shape
     AwsJson1_1
     RestJson1
     RestXml
+    # Smithy RPC v2 CBOR (`smithy.protocols#rpcv2Cbor`).
+    RpcV2Cbor
   end
 
   getter type : String
@@ -54,14 +56,20 @@ class AWS::Codegen::ServiceAPI::Shape::Service < AWS::Codegen::ServiceAPI::Shape
     getter(signer_version : String) { json_unmapped.keys.find!(&.starts_with? "aws.auth#").lchop "aws.auth#" }
     getter(signer_name : String) { json_unmapped.find!(&.first.starts_with? "aws.auth#").last["name"].as_s }
     # Picks the wire protocol among the `aws.protocols#` keys (SQS also carries
-    # the auxiliary `awsQueryCompatible`).
+    # the auxiliary `awsQueryCompatible`). RPC v2 CBOR wins when offered, as in
+    # Go, botocore, Java and Rust.
     getter protocol : Protocol do
-      key = json_unmapped.keys
-        .select(&.starts_with? "aws.protocols#")
-        .find! { |k| Protocol.parse?(k.lchop("aws.protocols#")) }
-      Protocol.parse(key.lchop("aws.protocols#"))
+      if json_unmapped.has_key?(RPC_V2_CBOR_TRAIT)
+        Protocol::RpcV2Cbor
+      else
+        key = json_unmapped.keys
+          .select(&.starts_with? "aws.protocols#")
+          .find! { |k| Protocol.parse?(k.lchop("aws.protocols#")) }
+        Protocol.parse(key.lchop("aws.protocols#"))
+      end
     end
 
+    RPC_V2_CBOR_TRAIT = "smithy.protocols#rpcv2Cbor"
     # https://smithy.io/2.0/aws/protocols/aws-query-protocol.html#aws-protocols-awsquerycompatible-trait
     # awsJson services migrated from awsQuery (SQS) report the legacy error
     # code in an `x-amzn-query-error` response header.

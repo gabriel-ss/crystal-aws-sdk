@@ -5,6 +5,7 @@ class AWS::Codegen::Render::Structure
   def to_s(io : IO) : Nil
     return write_error(io) if error?
     dsl = dsl_form?
+    return unsupported_cbor_structure(io) if @protocol.rpc_v2_cbor? && !dsl
 
     io << "require \"../core/macros/shape_dsl\"\n" if dsl
     io << "module AWS::" << @module_name << "\n"
@@ -35,6 +36,15 @@ class AWS::Codegen::Render::Structure
     end
   end
 
+  # The CBOR client omits event-stream operations and their input/output shapes.
+  private def unsupported_cbor_structure(io : IO) : Nil
+    if has_event_stream_payload? || @shape_members.any?(&.event_stream_iterator?)
+      io << "# " << @shape_name << " left out: event streams over RPC v2 CBOR aren't supported yet.\n\n"
+    else
+      raise "RPC v2 CBOR structure #{@shape_name} (#{@module_name}) needs the expanded form, which has no CBOR coding"
+    end
+  end
+
   private def write_error(io : IO) : Nil
     return write_error_dsl(io) if error_dsl_eligible?
     case @protocol
@@ -53,6 +63,7 @@ class AWS::Codegen::Render::Structure
     else
       io << "    include ::AWS::Core::ShapeDSL::Lazy\n"
       io << "    include ::AWS::Core::ShapeDSL::Http\n" if @protocol.rest_json1? && (input_reachable? || has_response_metadata?)
+      io << "    include ::AWS::Core::ShapeDSL::CborCoding\n" if @protocol.rpc_v2_cbor?
       emit_protocol_test_form_include(io)
     end
     write_dsl_members(io, @shape_members)
@@ -103,7 +114,8 @@ class AWS::Codegen::Render::Structure
   # Whether a shape includes `JSON::Serializable`: where JSON is the
   # wire format, and on protocol-test services, whose runner seeds
   # inputs with `from_json`. Elsewhere the include would only cost
-  # compile time.
+  # compile time; the `@[JSON::Field]` annotations work without it
+  # (RPC v2 CBOR reads its member keys from them).
   private def json_serializable? : Bool
     @protocol.aws_json1_0? || @protocol.aws_json1_1? || @protocol.rest_json1? || protocol_test_service?
   end

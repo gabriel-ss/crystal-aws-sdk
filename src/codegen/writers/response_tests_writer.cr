@@ -77,6 +77,8 @@ class AWS::Codegen::Render::ResponseTests
       "ProtocolTestRunner.parse_query_response(body, #{type}, #{node.inspect})"
     elsif @protocol.rest_xml? || (@protocol.rest_json1? && AWS::Codegen::Render::Operation.http_response_bound?(shape.members))
       "#{type}.from_response(response)"
+    elsif @protocol.rpc_v2_cbor?
+      "(body.empty? ? #{type}.new : #{type}.from_cbor(body))"
     else
       %(#{type}.from_json(body.empty? ? "{}" : body))
     end
@@ -194,8 +196,13 @@ class AWS::Codegen::Render::ResponseTests
     end
   end
 
-  # The fixture body as the test's `body` local.
+  # The fixture body as the test's `body` local. RPC v2 CBOR fixture
+  # bodies are base64.
   private def emit_body_assignment(io : IO, body_str : String) : Nil
-    io << "    body = " << body_str.inspect << "\n"
+    if @protocol.rpc_v2_cbor?
+      io << "    body = ::String.new(::Base64.decode(" << body_str.inspect << "))\n"
+    else
+      io << "    body = " << body_str.inspect << "\n"
+    end
   end
 end

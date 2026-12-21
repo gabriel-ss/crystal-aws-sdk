@@ -1,7 +1,8 @@
 # Shared fixture discovery and spec scaffolding for request and response tests.
 module AWS::Codegen::Render::ProtocolTestsWriter
-  # Namespace of the vendored protocol-test operations.
-  TARGET_NAMESPACE_PREFIXES = {"aws.protocoltests."}
+  # Namespaces of the vendored protocol-test operations: AWS's, and
+  # Smithy's own (RPC v2 CBOR).
+  TARGET_NAMESPACE_PREFIXES = {"aws.protocoltests.", "smithy.protocoltests."}
   CROSS_SERVICE_PREFIX      = "com.amazonaws."
 
   # Cross-service fixtures (`com.amazonaws.<svc>#Op`) test real-service behavior
@@ -91,6 +92,7 @@ module AWS::Codegen::Render::ProtocolTestsWriter
     when .aws_json1_1? then "aws.protocols#awsJson1_1"
     when .rest_json1?  then "aws.protocols#restJson1"
     when .rest_xml?    then "aws.protocols#restXml"
+    when .rpc_v2_cbor? then "smithy.protocols#rpcv2Cbor"
     else                    ""
     end
   end

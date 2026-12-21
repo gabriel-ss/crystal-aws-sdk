@@ -136,6 +136,7 @@ class AWS::Codegen::Render::Structure
       io << "    include ::AWS::Core::ShapeDSL::Lazy\n"
       io << "    include ::AWS::Core::ShapeDSL::Http\n" if http
       io << "    include ::AWS::Core::ShapeDSL::XmlDecoding\n" if query
+      io << "    include ::AWS::Core::ShapeDSL::CborCoding\n" if @protocol.rpc_v2_cbor?
       emit_protocol_test_form_include(io)
       write_dsl_members(io, members)
       emit_sensitive_inspect(io, members)
@@ -148,6 +149,9 @@ class AWS::Codegen::Render::Structure
       io << "    query_error"
       io << " " << payload_name if has_payload
       io << (has_payload ? ", " : " ") << "ec2: true" if @protocol.ec2_query?
+    elsif @protocol.rpc_v2_cbor?
+      io << "    cbor_error " << payload_name
+      json_error_message_member.try { |m| io << ", message: " << m.accessor_name }
     else
       io << "    json_error " << payload_name
       json_error_message_member.try { |m| io << ", message: " << m.accessor_name << ", message_key: " << m.json_name.inspect }

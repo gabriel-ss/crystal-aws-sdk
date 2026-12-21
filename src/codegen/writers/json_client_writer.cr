@@ -2,6 +2,7 @@ class AWS::Codegen::Render::JSONClient
   include EventStreamWriter
 
   def to_s(io : IO) : Nil
+    return write_cbor_client(io) if cbor?
     io << "require \"../core/clients/json\"\n"
     io << "require \"../core/codecs/http_field\"\n"
     io << "require \"../core/errors\"\n"
@@ -134,6 +135,53 @@ class AWS::Codegen::Render::JSONClient
     io << "        discovery_operation: #{op.inspect},\n"
     io << "      )\n"
     io << "    end\n\n"
+  end
+
+  # Smithy RPC v2 CBOR client: the awsJson client's shape over the
+  # `CborClient` runtime. Every operation is a `cbor_operation`
+  # declaration; event streams and endpoint discovery aren't supported
+  # on this protocol yet, and their operations are left out.
+  private def write_cbor_client(io : IO) : Nil
+    raise "RPC v2 CBOR service #{@module_name} uses endpoint discovery, which the CBOR client doesn't support" if endpoint_discovery?
+    io << "require \"../core/clients/cbor\"\n"
+    io << "require \"../core/errors\"\n"
+    io << "require \"./service_error\"\n\n"
+    io << "module AWS::#{@module_name}\n"
+    io << "  class Client\n"
+    io << "    include CborClient\n\n"
+    io << "    def initialize(config = Config.default)\n"
+    io << "      super(#{@target_prefix.to_s.inspect}, #{@endpoint_prefix.to_s.inspect}, config"
+    io << signing_kwarg
+    io << ", query_compatible: true" if aws_query_compatible?
+    io << sdk_kwargs
+    io << ")\n"
+    io << "    end\n\n"
+
+    emittable_operations = @operations.reject do |operation_name, operation|
+      skip = JSONClient.cbor_left_out?(operation)
+      STDERR.puts "[codegen] note: #{@module_name}.#{operation_name} left out: event streams over RPC v2 CBOR aren't supported yet" if skip
+      skip
+    end
+    TraitKwargs.emit_checksum_constants(io, emittable_operations)
+    TraitKwargs.emit_retry_constants(io, emittable_operations)
+    emittable_operations.each do |operation_name, operation|
+      output_type = operation.return_expression.empty? ? nil : Render.qualify_in_module(operation.return_type, @module_name)
+      Doc.emit_docs_with_deprecation(io, operation.deprecated, operation.documentation, indent: "    ")
+      io << "    cbor_operation " << operation_name.underscore << ", " << operation_name.inspect << ", "
+      io << (operation.unit_input? ? "nil" : Render.qualify_in_module(operation.input_type, @module_name)) << ", "
+      io << (output_type || "nil")
+      io << ", return_type: " << operation.return_type if output_type.nil?
+      ClientWriterShared.emit_operation_macro_kwargs(io, operation, trait_kwargs(operation_name, operation), @module_name)
+      io << "\n\n"
+    end
+    ClientWriterShared.emit_footer(io, emittable_operations)
+  end
+
+  # RPC v2 CBOR operations the client leaves out: event streams in
+  # either direction aren't supported on this protocol yet. The
+  # compile-check writer skips the same operations.
+  def self.cbor_left_out?(operation) : Bool
+    !operation.event_stream_output.nil? || operation.bidirectional? || operation.event_stream_input?
   end
 
   # The `json_operation` macro call for an operation on the common

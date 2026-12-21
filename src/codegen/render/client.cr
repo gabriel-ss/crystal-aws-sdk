@@ -17,9 +17,9 @@ module AWS::Codegen::Render
       @sdk_id = metadata.sdk_id
       @endpoint_prefix = metadata.endpoint_prefix
       # Some protocol fixtures omit endpointPrefix. Only the XML REST and
-      # JSON clients derive one in that case.
+      # JSON/CBOR clients derive one in that case.
       case @renderer.protocol
-      when .rest_xml?, .aws_json1_0?, .aws_json1_1?
+      when .rest_xml?, .aws_json1_0?, .aws_json1_1?, .rpc_v2_cbor?
         @endpoint_prefix ||= metadata.arn_namespace || @sdk_id.downcase.gsub(' ', '-')
       end
       @signing_name = Render.signing_name_for(service.traits.sigv4.try(&.name), @endpoint_prefix.to_s)
@@ -62,6 +62,7 @@ module AWS::Codegen::Render
     getter json_version : String
     getter target_prefix : String
     getter? aws_query_compatible : Bool
+    getter? cbor : Bool
     getter endpoint_discovery_op : String?
 
     def initialize(renderer : Renderer)
@@ -70,6 +71,7 @@ module AWS::Codegen::Render
       @json_version = renderer.protocol.aws_json1_0? ? "1.0" : "1.1"
       @target_prefix = renderer.selected_service_id.split('#').last
       @aws_query_compatible = traits.aws_query_compatible?
+      @cbor = renderer.protocol.rpc_v2_cbor?
       @endpoint_discovery_op = traits.client_endpoint_discovery.try(&.operation.split('#').last)
     end
 

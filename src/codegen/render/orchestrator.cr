@@ -184,6 +184,7 @@ module AWS::Codegen::Render
         when .aws_query?                  then QueryClient.new(self).to_s file
         when .ec2_query?                  then QueryClient.new(self, ec2_query: true).to_s file
         when .aws_json1_0?, .aws_json1_1? then JSONClient.new(self).to_s file
+        when .rpc_v2_cbor?                then JSONClient.new(self).to_s file
         when .rest_json1?                 then RestJSONClient.new(self).to_s file
         when .rest_xml?                   then RestXMLClient.new(self).to_s file
         else                                   raise "Unsupported Protocol"

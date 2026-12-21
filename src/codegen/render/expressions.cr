@@ -226,6 +226,11 @@ module AWS::Codegen::Render
           mapping under `SMITHY_PRELUDE_TYPES` and revisit this guard.
           MSG
       end
+      # https://smithy.io/2.0/additional-specs/protocols/smithy-rpc-v2-cbor.html#shape-serialization:
+      # "Document types are not currently supported in this protocol."
+      if @protocol.rpc_v2_cbor? && (shape_name == "smithy.api#Document" || @shapes[shape_name]?.is_a?(ServiceAPI::Shape::Document))
+        raise "Unsupported Smithy type for RPC v2 CBOR: #{shape_name} in #{@selected_service_id}. The protocol defines no document encoding; decide how to handle the service before generating it."
+      end
       if prelude = SMITHY_PRELUDE_TYPES[shape_name]?
         return prelude
       end

@@ -5,6 +5,7 @@ require "./pipeline"
 require "./retry_token_bucket"
 require "./client_rate_limiter"
 require "../codecs/error_code_extractor"
+require "../codecs/cbor_errors"
 require "../codecs/xml_cursor"
 require "../errors"
 require "../retryable_file_body"
@@ -192,9 +193,11 @@ class AWS::RetryMiddleware < AWS::Middleware::Base
     AWS::ServiceError.throttling_code?(code) || RETRYABLE_AWS_ERROR_CODES.includes?(code) || extra_retryable_codes.includes?(code)
   end
 
-  # Checks the query and error-type headers before parsing the body.
+  # CBOR has its own precedence and ignores X-Amzn-Errortype. For other
+  # protocols, check the query and error-type headers before parsing the body.
   protected def self.extract_aws_error_code(response : HTTP::Client::Response) : String?
     body = response.body
+    return ::AWS::Core::CBOR.error_code(response, body) if cbor_response?(response)
     if code = AWS::Core::ErrorCodeExtractor.from_headers(response.headers)
       return code
     end
@@ -202,6 +205,12 @@ class AWS::RetryMiddleware < AWS::Middleware::Base
     when '{' then AWS::Core::ErrorCodeExtractor.from_json_body(body)
     when '<' then extract_xml_error_code(body)
     end
+  end
+
+  # An RPC v2 CBOR response, by `smithy-protocol` header or content type.
+  protected def self.cbor_response?(response : HTTP::Client::Response) : Bool
+    response.headers["smithy-protocol"]? == "rpc-v2-cbor" ||
+      response.mime_type.try(&.media_type) == "application/cbor"
   end
 
   private def self.extract_xml_error_code(body : String) : String?
