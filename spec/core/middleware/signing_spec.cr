@@ -451,6 +451,23 @@ describe AWS::SigningMiddleware do
       signer.clock_skew.total_seconds.should be_close(420.0, 5.0)
     end
 
+    it "signs SigV4a with the offset it recorded" do
+      signer = fixture_signer
+      date_header = Time::Format::HTTP_DATE.format(::Time.utc + 10.minutes)
+      skewed = ->(_ctx : AWS::Middleware::Context) {
+        HTTP::Client::Response.new(HTTP::Status.new(403), headers: HTTP::Headers{"Date" => date_header},
+          body: %({"__type":"RequestTimeTooSkewed","message":"clock drift"}))
+      }
+      middleware = AWS::SigningMiddleware.new(signer)
+      middleware.call(fixture_context, skewed)
+      context = fixture_context
+      context.auth_scheme_override = "sigv4a"
+      middleware.call(context, noop_next)
+      context.request.headers["Authorization"].should start_with("AWS4-ECDSA-P256-SHA256 ")
+      signed_at = Time.parse_utc(context.request.headers["X-Amz-Date"], "%Y%m%dT%H%M%SZ")
+      (signed_at - ::Time.utc).total_seconds.should be_close(600.0, 5.0)
+    end
+
     it "does NOT record on a non-skew 4xx (untrusted Date header)" do
       # Only skew error codes make the Date header trustworthy (as botocore and
       # Go v2); a middlebox with a wrong clock must not set the offset.

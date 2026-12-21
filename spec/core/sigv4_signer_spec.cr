@@ -1,6 +1,6 @@
 require "../spec_helper"
 require "../../src/aws-sdk/core/sigv4_signer"
-require "../../src/aws-sdk/core/sigv4_signer"
+require "../../src/aws-sdk/core/sigv4a_signer"
 require "../../src/aws-sdk/core/auth"
 
 # SigV4 against AWS's published test suite and documented examples
@@ -371,6 +371,7 @@ describe AWS::Core::SigV4Signer do
       [
         ->(request : ::HTTP::Request) { sigv4.sign(request) },
         ->(request : ::HTTP::Request) { sigv4.sign(request, session_token_header: "x-amz-s3session-token") },
+        ->(request : ::HTTP::Request) { AWS::Core::SigV4aSigner.new(SERVICE, "*", provider).sign(request) },
       ].each do |sign|
         request = ::HTTP::Request.new("GET", "/")
         sign.call(request)

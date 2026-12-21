@@ -281,6 +281,13 @@ module AWS::PooledClient
   private def resolve_endpoint_with_overrides(endpoint_params : T, static_endpoint_params : T, unsigned : Bool = false) : ResolvedEndpointWithOverrides forall T
     resolved = self.class.resolve_endpoint(@config, endpoint_params, static_endpoint_params, unsigned: unsigned)
     auth_scheme, signing_name, signing_region = AWS::EndpointResolver.extract_auth_scheme(resolved.auth_schemes, @config.auth_scheme_preference)
+    # Preferred SigV4a where the endpoint offers only SigV4 (or nothing)
+    # drops the endpoint's SigV4 signing region, as Go does (STS's global
+    # endpoint pins `us-east-1` for SigV4 only).
+    if (auth_scheme.nil? || auth_scheme == "sigv4") && sigv4a_preferred?
+      auth_scheme = "sigv4a"
+      signing_region = nil
+    end
     ResolvedEndpointWithOverrides.new(
       url: resolved.url,
       signing_name: signing_name,
@@ -288,6 +295,22 @@ module AWS::PooledClient
       auth_scheme: auth_scheme,
       headers: resolved.headers,
     )
+  end
+
+  # Whether `auth_scheme_preference` selects SigV4a for this client:
+  # its model declares SigV4a (`SIGV4A_DECLARED`, generated) and the
+  # preference ranks `sigv4a` ahead of `sigv4`.
+  private def sigv4a_preferred? : Bool
+    {% if @type.has_constant?("SIGV4A_DECLARED") %}
+      preference = @config.auth_scheme_preference
+      return false if preference.nil?
+      sigv4a = preference.index("sigv4a")
+      return false if sigv4a.nil?
+      sigv4 = preference.index("sigv4")
+      sigv4.nil? || sigv4a < sigv4
+    {% else %}
+      false
+    {% end %}
   end
 
   # Adds rule-set headers the request does not already carry; each value

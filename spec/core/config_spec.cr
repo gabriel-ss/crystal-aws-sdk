@@ -466,8 +466,8 @@ describe AWS::Config do
     end
 
     it "reads auth_scheme_preference from the profile when the env var is unset" do
-      default_config(profile: "auth_scheme_preference = sigv4, httpBearerAuth")
-        .auth_scheme_preference.should eq(["sigv4", "httpBearerAuth"])
+      default_config(profile: "auth_scheme_preference = sigv4a, httpBearerAuth")
+        .auth_scheme_preference.should eq(["sigv4a", "httpBearerAuth"])
     end
 
     it "env AWS_AUTH_SCHEME_PREFERENCE beats a profile auth_scheme_preference" do
@@ -517,7 +517,8 @@ describe AWS::Config do
         profile_service_endpoint_urls: {"s3" => "https://s3.example"},
         profile_ignore_configured_endpoint_urls: true,
         bearer_token_provider: AWS::Auth::StaticBearerToken.new("bearer-token"),
-        auth_scheme_preference: ["httpBearerAuth"],
+        auth_scheme_preference: ["sigv4a"],
+        sigv4a_signing_region_set: ["*"],
         sso_session_load_failure: AWS::Auth::SSOSessionLoadFailure.new("corp", AWS::Error.new("missing")),
       )
 

@@ -64,6 +64,7 @@ describe AWS::PooledClient do
       StubHTTP.stub(:any, /.*/).to_return(body: "")
       client.head_bucket(bucket: "plain")
       client.head_bucket(bucket: "logs--usw2-az1--x-s3")
+      client.head_bucket(bucket: "arn:aws:s3::123456789012:accesspoint/mfzwi23gnjvgw.mrap")
     end
     [client.inspect, client.pretty_inspect].each(&.should_not(match(/raw-/)))
   end

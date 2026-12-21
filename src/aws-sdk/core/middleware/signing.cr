@@ -1,15 +1,25 @@
 require "../sigv4_signer"
+require "../sigv4a_signer"
 require "../retryable_file_body"
 require "log"
 require "./pipeline"
 
-# Signs each request with SigV4.
+# Signs each request with SigV4 (or SigV4a when the auth scheme says so).
 # Runs inside the retry loop, so every attempt is re-signed with a fresh
 # timestamp and freshly resolved credentials.
 class AWS::SigningMiddleware < AWS::Middleware::Base
   alias Signer = ::AWS::Core::SigV4Signer
 
+  # For requests whose auth scheme is `sigv4a`.
+  @sigv4a_signer : ::AWS::Core::SigV4aSigner
+
   def initialize(@signer : Signer)
+    @sigv4a_signer = ::AWS::Core::SigV4aSigner.new(@signer.service, @signer.region, @signer.credentials_provider)
+  end
+
+  private def sigv4a_signer : ::AWS::Core::SigV4aSigner
+    @sigv4a_signer.clock_skew = @signer.clock_skew
+    @sigv4a_signer
   end
 
   def call(context : AWS::Middleware::Context, next_call : AWS::Middleware::Context -> HTTP::Client::Response) : HTTP::Client::Response
@@ -89,13 +99,23 @@ class AWS::SigningMiddleware < AWS::Middleware::Base
     # Endpoint rule-set overrides; nil falls back to the signer's service and
     # region. `S3ExpressMiddleware` supplies session credentials and the
     # `x-amz-s3session-token` header name.
-    @signer.sign(
-      context.request,
-      service: context.signing_name_override,
-      region: context.signing_region_override,
-      credentials: context.credentials_override,
-      session_token_header: context.session_token_header_override,
-    )
+    if context.auth_scheme_override == "sigv4a"
+      # `signing_region_override` holds the endpoint's region set.
+      sigv4a_signer.sign(
+        context.request,
+        service: context.signing_name_override,
+        region: ::AWS::Core::SigV4aSigner.region_set(context.config, context.signing_region_override),
+        credentials: context.credentials_override,
+      )
+    else
+      @signer.sign(
+        context.request,
+        service: context.signing_name_override,
+        region: context.signing_region_override,
+        credentials: context.credentials_override,
+        session_token_header: context.session_token_header_override,
+      )
+    end
 
     response = next_call.call(context)
     # Learn the clock offset only from clock-skew error responses: sampling every

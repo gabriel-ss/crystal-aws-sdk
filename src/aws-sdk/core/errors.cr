@@ -362,7 +362,7 @@ module AWS
     getter scheme : String
 
     def initialize(@scheme : String)
-      super("unsupported auth scheme #{@scheme.inspect}: the Crystal SDK signs with `sigv4` and `sigv4-s3express`. File an issue if this scheme is blocking you so we can prioritize.")
+      super("unsupported auth scheme #{@scheme.inspect}: the Crystal SDK signs with `sigv4`, `sigv4a` and `sigv4-s3express`. File an issue if this scheme is blocking you so we can prioritize.")
     end
   end
 

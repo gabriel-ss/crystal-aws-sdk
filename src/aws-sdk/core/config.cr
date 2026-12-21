@@ -42,12 +42,20 @@ module AWS
     # credentials still selects SigV4 and raises at signing.
     getter bearer_token_provider : Auth::BearerTokenProvider?
 
-    # Preferred auth schemes (`sigv4`, `httpBearerAuth`,
+    # Preferred auth schemes (`sigv4`, `sigv4a`, `httpBearerAuth`,
     # `noAuth`), moved ahead of the model's `@auth` order; unlisted schemes
     # keep the model's order. Code beats `AWS_AUTH_SCHEME_PREFERENCE`,
     # which beats the profile's `auth_scheme_preference`
     # (comma-separated, whitespace tolerated, as Go parses it).
     getter auth_scheme_preference : Array(String)?
+
+    # Regions a SigV4a signature is valid in (`*` for all), overriding
+    # the endpoint's `signingRegionSet`; unset, SigV4a uses the
+    # endpoint's set, then this config's region (see
+    # `AWS::Core::SigV4aSigner.region_set`). Sourced from
+    # `AWS_SIGV4A_SIGNING_REGION_SET` (env) > profile
+    # `sigv4a_signing_region_set`, comma-separated, as in botocore.
+    getter sigv4a_signing_region_set : Array(String)?
 
     # A profile's `sso_session` that failed to load (missing section or
     # key). Held instead of raised, so clients that never use bearer auth
@@ -441,6 +449,7 @@ module AWS
       @profile_ignore_configured_endpoint_urls : Bool = false,
       @bearer_token_provider : Auth::BearerTokenProvider? = nil,
       @auth_scheme_preference : Array(String)? = nil,
+      @sigv4a_signing_region_set : Array(String)? = nil,
       @sso_session_load_failure : Auth::SSOSessionLoadFailure? = nil,
       # `with` passes the existing slot so copies share the offset.
       @clock_skew_slot : SharedClockSkew = SharedClockSkew.new,
@@ -451,6 +460,12 @@ module AWS
       # collections it passed. Providers and hooks are shared on purpose.
       @profile_service_endpoint_urls = @profile_service_endpoint_urls.dup
       @auth_scheme_preference = @auth_scheme_preference.try(&.dup)
+      # Trimmed, without empty entries, nil when none is left: an empty
+      # set would sign `X-Amz-Region-Set: ""`.
+      @sigv4a_signing_region_set = @sigv4a_signing_region_set.try do |set|
+        regions = set.map(&.strip).reject(&.empty?)
+        regions.empty? ? nil : regions
+      end
       # A single hook or an array; `nil` stays nil (use the global hooks),
       # unlike an empty array.
       @on_request = normalize_hooks(on_request)
@@ -547,6 +562,7 @@ module AWS
         profile_ignore_configured_endpoint_urls: Auth.profile_ignore_configured_endpoint_urls(profile_data),
         bearer_token_provider: bearer_provider,
         auth_scheme_preference: comma_separated_list("AWS_AUTH_SCHEME_PREFERENCE", profile_data, "auth_scheme_preference"),
+        sigv4a_signing_region_set: comma_separated_list("AWS_SIGV4A_SIGNING_REGION_SET", profile_data, "sigv4a_signing_region_set"),
         sso_session_load_failure: sso_failure,
         profile_ca_bundle: profile_data.try(&.["ca_bundle"]?.presence),
       )

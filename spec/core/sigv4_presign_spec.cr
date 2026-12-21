@@ -50,7 +50,7 @@ describe AWS::Core::SigV4Signer do
     it "strips every envelope name on a re-presign, whatever its case" do
       stale = %w[
         X-Amz-Algorithm x-amz-credential X-Amz-Date x-amz-expires X-Amz-SignedHeaders
-        X-Amz-Signature X-Amz-Security-Token X-Amz-S3session-Token
+        X-Amz-Signature X-Amz-Security-Token x-amz-region-set X-Amz-S3session-Token
       ].map { |name| "#{name}=old" }.join('&')
       uri = ::URI.parse("https://examplebucket.s3.amazonaws.com/key?#{stale}&user=keep")
       signed = make_signer(session_token: "fresh").presigned_url("GET", uri, expires_in: 60.seconds, at: TIMESTAMP)

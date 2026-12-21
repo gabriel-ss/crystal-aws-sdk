@@ -53,7 +53,8 @@ class AWS::EndpointResolver
   # `{scheme_name, signing_name, signing_region}` for the first supported
   # scheme in the endpoint's `authSchemes`, after moving those named in
   # `preference` to the front (as Go's `sortAuthOptions`). Names are
-  # `sigv4` or `sigv4-s3express`. Raises `UnsupportedAuthSchemeError` when
+  # `sigv4`, `sigv4-s3express` or `sigv4a`; for `sigv4a` the third slot is
+  # the comma-joined region set. Raises `UnsupportedAuthSchemeError` when
   # no scheme is supported.
   def self.extract_auth_scheme(auth_schemes : Array(Endpoints::AuthScheme), preference : Array(String)? = nil) : {String?, String?, String?}
     return {nil, nil, nil} if auth_schemes.empty?
@@ -66,6 +67,9 @@ class AWS::EndpointResolver
       case scheme.name
       when "sigv4", "sigv4-s3express"
         return {scheme.name, scheme.signing_name, scheme.signing_region}
+      when "sigv4a"
+        region_set = scheme.signing_region_set.try(&.map(&.strip).reject(&.empty?).join(',').presence)
+        return {scheme.name, scheme.signing_name, region_set}
       when "httpBearerAuth"
         # Skipped so a following SigV4 entry's signing overrides still
         # apply; the client chose bearer or SigV4 when it was built.

@@ -118,6 +118,20 @@ module AWS::Codegen::Render
       end
     end
 
+    # Marks clients of services whose model offers SigV4a
+    # (`aws.auth#sigv4a`), so `auth_scheme_preference` can select it.
+    private def sigv4a_declaration : String
+      return "" unless @service.traits.json_unmapped.has_key?("aws.auth#sigv4a")
+      <<-CR
+
+        class AWS::#{module_name}::Client
+          # The model offers SigV4a: `auth_scheme_preference` can select it.
+          SIGV4A_DECLARED = true
+        end
+
+        CR
+    end
+
     private def module_file : String
       Naming.service_file_name(module_name)
     end
@@ -139,7 +153,7 @@ module AWS::Codegen::Render
         # `operationContextParams` (DynamoDB).
         emits_copy_with = operations.any? { |_, op| !op.operation_context_params.empty? }
         buffer = String.build { |io| EndpointResolverWriter.new(module_name, parsed_rule_set, sdk_id_for_env, emits_copy_with).to_s io }
-        File.write(Path[CODEGEN_OUTPUT_PATH, module_file, "endpoint_resolver.cr"], buffer)
+        File.write(Path[CODEGEN_OUTPUT_PATH, module_file, "endpoint_resolver.cr"], buffer + sigv4a_declaration)
       else
         # Stub for protocol-test services without `@endpointRuleSet`: the
         # client references `EndpointParams` everywhere, and `resolve_endpoint`
@@ -169,7 +183,7 @@ module AWS::Codegen::Render
 
             CR
         end
-        File.write(Path[CODEGEN_OUTPUT_PATH, module_file, "endpoint_resolver.cr"], buffer)
+        File.write(Path[CODEGEN_OUTPUT_PATH, module_file, "endpoint_resolver.cr"], buffer + sigv4a_declaration)
       end
 
       # `@endpointTests` fixtures become spec/endpoint_tests/<service>_spec.cr.

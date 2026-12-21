@@ -37,6 +37,8 @@ module AWS::Core
       # S3 Express's session-token header, for a retry that switches between
       # SigV4 and Express signing.
       "x-amz-s3session-token",
+      # SigV4a's region set, for a retry re-signed with SigV4.
+      "X-Amz-Region-Set",
       "Authorization",
     }
 
@@ -45,12 +47,13 @@ module AWS::Core
     getter credentials_provider : Auth::CredentialProvider
 
     # The algorithm named in the string to sign and the
-    # `Authorization` header.
+    # `Authorization` header; `SigV4aSigner` overrides it.
     protected def algorithm : String
       ALGORITHM
     end
 
-    # Query parameters a presigned URL carries beyond the SigV4 ones.
+    # Query parameters a presigned URL carries beyond the SigV4 ones;
+    # `SigV4aSigner` adds its region set.
     protected def presign_extra_params(region : String) : Array({String, String})
       [] of {String, String}
     end
@@ -216,6 +219,8 @@ module AWS::Core
       "x-amz-signedheaders",
       "x-amz-signature",
       "x-amz-security-token",
+      # SigV4a's region set.
+      "x-amz-region-set",
       # S3 Express's session token.
       "x-amz-s3session-token",
     }

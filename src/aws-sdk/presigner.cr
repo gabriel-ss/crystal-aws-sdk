@@ -1,3 +1,4 @@
+require "./core/sigv4a_signer"
 require "uri"
 require "./core/clients/prepared_request"
 require "./core/sigv4_signer"
@@ -85,6 +86,8 @@ struct AWS::PresignedOperation(T)
     # tell a vhost host (`<bucket>.<base>`) from the base host itself. Nil
     # falls back to the prefix heuristic.
     @base_endpoint_host : String? = nil,
+    # Set when the client's `auth_scheme_preference` selects SigV4a.
+    @prefer_sigv4a : Bool = false,
   )
   end
 
@@ -135,6 +138,12 @@ struct AWS::PresignedOperation(T)
     # supported auth scheme, else the signer.
     resolved = @resolve_fn.call(@config, @prepared)
     auth_scheme_name, rule_set_signing_name, rule_set_signing_region = AWS::EndpointResolver.extract_auth_scheme(resolved.auth_schemes, @config.auth_scheme_preference)
+    # As on dispatch: a preferred SigV4a where the endpoint offers only
+    # SigV4 signs for the configured region set or the client's region.
+    if @prefer_sigv4a && (auth_scheme_name.nil? || auth_scheme_name == "sigv4")
+      auth_scheme_name = "sigv4a"
+      rule_set_signing_region = nil
+    end
     # S3 Express (`sigv4-s3express`): the URL is signed at `s3express` scope
     # with `CreateSession` credentials, and the session token goes in
     # `X-Amz-S3session-Token`. Scope and token header apply even when the
@@ -226,13 +235,22 @@ struct AWS::PresignedOperation(T)
       next if signed_headers.has_key?(name)
       values.each { |v| signed_headers.add(name, v) }
     end
-    signed_uri = @signer.presigned_url(
+    # SigV4a (S3 Multi-Region Access Points): a signer for the same
+    # service and credentials, signing for the region set.
+    url_signer = @signer
+    url_region = signing_region || rule_set_signing_region
+    if auth_scheme_name == "sigv4a"
+      url_signer = AWS::Core::SigV4aSigner.new(@signer.service, @signer.region, @signer.credentials_provider)
+      url_signer.clock_skew = @signer.clock_skew
+      url_region = signing_region || AWS::Core::SigV4aSigner.region_set(@config, rule_set_signing_region)
+    end
+    signed_uri = url_signer.presigned_url(
       method: @prepared.http_method,
       uri: uri,
       expires_in: expires_in,
       at: at || (Time.utc + @signer.clock_skew),
       service: effective_service,
-      region: signing_region || rule_set_signing_region,
+      region: url_region,
       credentials: credentials || express_credentials,
       headers: signed_headers.empty? ? nil : signed_headers,
       session_token_header: session_token_header,
@@ -365,13 +383,13 @@ macro enable_presigning_for(service_module)
         {% elsif kind == :unit_input %}
           def presign_{{ op[:name].id }} : ::AWS::PresignedOperation
             parts = _{{ op[:name].id }}_request_parts
-            ::AWS::PresignedOperation.new(parts, signer, _presigner_resolve_fn, config, s3_express_identity_cache_for_presigner, base_endpoint_host: @endpoint.host)
+            ::AWS::PresignedOperation.new(parts, signer, _presigner_resolve_fn, config, s3_express_identity_cache_for_presigner, base_endpoint_host: @endpoint.host, prefer_sigv4a: sigv4a_preferred?)
           end
         {% else %}
           def presign_{{ op[:name].id }}(input : {{ op[:input] }}) : ::AWS::PresignedOperation
             ::AWS::PresignedOperation.refuse_on_checksum_algorithm!(input, {{ op[:name].id.stringify }})
             parts = _{{ op[:name].id }}_request_parts(input)
-            ::AWS::PresignedOperation.new(parts, signer, _presigner_resolve_fn, config, s3_express_identity_cache_for_presigner, base_endpoint_host: @endpoint.host)
+            ::AWS::PresignedOperation.new(parts, signer, _presigner_resolve_fn, config, s3_express_identity_cache_for_presigner, base_endpoint_host: @endpoint.host, prefer_sigv4a: sigv4a_preferred?)
           end
 
           # Keyword form, like the op's `define_kwargs_overload`; zero-argument
