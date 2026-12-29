@@ -1,0 +1,6045 @@
+require "../core/macros/aws_enum"
+require "../core/macros/error_dsl"
+require "../core/macros/shape_dsl"
+
+module AWS::AccessAnalyzer
+  # Contains information about actions and resources that define permissions
+  # to check against a policy.
+  class Access
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of actions for the access permissions. Any strings that can be
+    # used as an action in an IAM policy can be used in the list of actions
+    # to check.
+    member actions : ::Array(::String), "actions", default: ::Array(::String).new
+
+    # A list of resources for the access permissions. Any strings that can
+    # be used as an Amazon Resource Name (ARN) in an IAM policy can be used
+    # in the list of resources to check. You can only use a wildcard in the
+    # portion of the ARN that specifies the resource ID.
+    member resources : ::Array(::String), "resources", default: ::Array(::String).new
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::AccessCheckPolicyType, AccessCheckPolicyType,
+    {IdentityPolicy, "IDENTITY_POLICY", ""},
+    {ResourcePolicy, "RESOURCE_POLICY", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::AccessCheckResourceType, AccessCheckResourceType,
+    {DynamodbTable, "AWS::DynamoDB::Table", ""},
+    {DynamodbStream, "AWS::DynamoDB::Stream", ""},
+    {EfsFilesystem, "AWS::EFS::FileSystem", ""},
+    {OpensearchserviceDomain, "AWS::OpenSearchService::Domain", ""},
+    {KinesisDataStream, "AWS::Kinesis::Stream", ""},
+    {KinesisStreamConsumer, "AWS::Kinesis::StreamConsumer", ""},
+    {KmsKey, "AWS::KMS::Key", ""},
+    {LambdaFunction, "AWS::Lambda::Function", ""},
+    {S3Bucket, "AWS::S3::Bucket", ""},
+    {S3AccessPoint, "AWS::S3::AccessPoint", ""},
+    {S3ExpressDirectorybucket, "AWS::S3Express::DirectoryBucket", ""},
+    {S3Glacier, "AWS::S3::Glacier", ""},
+    {S3OutpostsBucket, "AWS::S3Outposts::Bucket", ""},
+    {S3OutpostsAccessPoint, "AWS::S3Outposts::AccessPoint", ""},
+    {SecretsmanagerSecret, "AWS::SecretsManager::Secret", ""},
+    {SnsTopic, "AWS::SNS::Topic", ""},
+    {SqsQueue, "AWS::SQS::Queue", ""},
+    {RoleTrust, "AWS::IAM::AssumeRolePolicyDocument", ""},
+    {S3TableBucket, "AWS::S3Tables::TableBucket", ""},
+    {ApiGatewayRestApi, "AWS::ApiGateway::RestApi", ""},
+    {CodeArtifactDomain, "AWS::CodeArtifact::Domain", ""},
+    {BackupVault, "AWS::Backup::BackupVault", ""},
+    {CloudtrailDashboard, "AWS::CloudTrail::Dashboard", ""},
+    {CloudtrailEventDataStore, "AWS::CloudTrail::EventDataStore", ""},
+    {S3Table, "AWS::S3Tables::Table", ""},
+    {S3ExpressAccessPoint, "AWS::S3Express::AccessPoint", ""},
+  )
+
+  struct AccessDeniedExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # You do not have sufficient access to perform this action.
+  class AccessDeniedException < ServiceError
+    json_error AccessDeniedExceptionPayload, message: message, message_key: "message"
+  end
+
+  # Contains information about an access preview.
+  class AccessPreview
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique ID for the access preview.
+    member id : ::String, "id", required: true
+
+    # **Required.**
+    # The ARN of the analyzer used to generate the access preview.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # **Required.**
+    # A map of resource ARNs for the proposed resource configuration.
+    member configurations : ::Hash(::String, AWS::AccessAnalyzer::Configuration::Type), "configurations", converter: AWS::AccessAnalyzer::Configuration::JSONHashValueConverter, required: true
+
+    # **Required.**
+    # The time at which the access preview was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The status of the access preview.
+    #
+    # - `Creating` - The access preview creation is in progress.
+    # - `Completed` - The access preview is complete. You can preview
+    #   findings for external access to the resource.
+    # - `Failed` - The access preview creation has failed.
+    member status : (AWS::AccessAnalyzer::AccessPreviewStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::AccessPreviewStatus, required: true
+
+    # Provides more details about the current status of the access preview.
+    #
+    # For example, if the creation of the access preview fails, a `Failed`
+    # status is returned. This failure can be due to an internal issue with
+    # the analysis or due to an invalid resource configuration.
+    member status_reason : AWS::AccessAnalyzer::AccessPreviewStatusReason, "statusReason"
+
+    define_shape_methods
+  end
+
+  # An access preview finding generated by the access preview.
+  class AccessPreviewFinding
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the access preview finding. This ID uniquely identifies the
+    # element in the list of access preview findings and is not related to
+    # the finding ID in Access Analyzer.
+    member id : ::String, "id", required: true
+
+    # **Required.**
+    # The type of the resource that can be accessed in the finding.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType, required: true
+
+    # **Required.**
+    # The time at which the access preview finding was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # Provides context on how the access preview finding compares to
+    # existing access identified in IAM Access Analyzer.
+    #
+    # - `New` - The finding is for newly-introduced access.
+    # - `Unchanged` - The preview finding is an existing finding that would
+    #   remain unchanged.
+    # - `Changed` - The preview finding is an existing finding with a change
+    #   in status.
+    #
+    # For example, a `Changed` finding with preview status `Resolved` and
+    # existing status `Active` indicates the existing `Active` finding would
+    # become `Resolved` as a result of the proposed permissions change.
+    member change_type : (AWS::AccessAnalyzer::FindingChangeType | ::String), "changeType", converter: AWS::AccessAnalyzer::Converters::FindingChangeType, required: true
+
+    # **Required.**
+    # The preview status of the finding. This is what the status of the
+    # finding would be after permissions deployment. For example, a
+    # `Changed` finding with preview status `Resolved` and existing status
+    # `Active` indicates the existing `Active` finding would become
+    # `Resolved` as a result of the proposed permissions change.
+    member status : (AWS::AccessAnalyzer::FindingStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::FindingStatus, required: true
+
+    # **Required.**
+    # The Amazon Web Services account ID that owns the resource. For most
+    # Amazon Web Services resources, the owning account is the account in
+    # which the resource was created.
+    member resource_owner_account : ::String, "resourceOwnerAccount", required: true
+
+    # The existing ID of the finding in IAM Access Analyzer, provided only
+    # for existing findings.
+    member existing_finding_id : ::String, "existingFindingId"
+
+    # The existing status of the finding, provided only for existing
+    # findings.
+    member existing_finding_status : (AWS::AccessAnalyzer::FindingStatus | ::String), "existingFindingStatus", converter: AWS::AccessAnalyzer::Converters::FindingStatus
+
+    # The external principal that has access to a resource within the zone
+    # of trust.
+    member principal : ::Hash(::String, ::String), "principal"
+
+    # The action in the analyzed policy statement that an external principal
+    # has permission to perform.
+    member action : ::Array(::String), "action"
+
+    # The condition in the analyzed policy statement that resulted in a
+    # finding.
+    member condition : ::Hash(::String, ::String), "condition"
+
+    # The resource that an external principal has access to. This is the
+    # resource associated with the access preview.
+    member resource : ::String, "resource"
+
+    # Indicates whether the policy that generated the finding allows public
+    # access to the resource.
+    member is_public : ::Bool, "isPublic"
+
+    # An error.
+    member error : ::String, "error"
+
+    # The sources of the finding. This indicates how the access that
+    # generated the finding is granted. It is populated for Amazon S3 bucket
+    # findings.
+    member sources : ::Array(AWS::AccessAnalyzer::FindingSource), "sources"
+
+    # The type of restriction applied to the finding by the resource owner
+    # with an Organizations resource control policy (RCP).
+    member resource_control_policy_restriction : (AWS::AccessAnalyzer::ResourceControlPolicyRestriction | ::String), "resourceControlPolicyRestriction", converter: AWS::AccessAnalyzer::Converters::ResourceControlPolicyRestriction
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::AccessPreviewStatus, AccessPreviewStatus,
+    {Completed, "COMPLETED", ""},
+    {Creating, "CREATING", ""},
+    {Failed, "FAILED", ""},
+  )
+
+  # Provides more details about the current status of the access preview.
+  # For example, if the creation of the access preview fails, a `Failed`
+  # status is returned. This failure can be due to an internal issue with
+  # the analysis or due to an invalid proposed resource configuration.
+  class AccessPreviewStatusReason
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The reason code for the current status of the access preview.
+    member code : (AWS::AccessAnalyzer::AccessPreviewStatusReasonCode | ::String), "code", converter: AWS::AccessAnalyzer::Converters::AccessPreviewStatusReasonCode, required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::AccessPreviewStatusReasonCode, AccessPreviewStatusReasonCode,
+    {InternalError, "INTERNAL_ERROR", ""},
+    {InvalidConfiguration, "INVALID_CONFIGURATION", ""},
+  )
+
+  # Contains a summary of information about an access preview.
+  class AccessPreviewSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique ID for the access preview.
+    member id : ::String, "id", required: true
+
+    # **Required.**
+    # The ARN of the analyzer used to generate the access preview.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # **Required.**
+    # The time at which the access preview was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The status of the access preview.
+    #
+    # - `Creating` - The access preview creation is in progress.
+    # - `Completed` - The access preview is complete and previews the
+    #   findings for external access to the resource.
+    # - `Failed` - The access preview creation has failed.
+    member status : (AWS::AccessAnalyzer::AccessPreviewStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::AccessPreviewStatus, required: true
+
+    member status_reason : AWS::AccessAnalyzer::AccessPreviewStatusReason, "statusReason"
+
+    define_shape_methods
+  end
+
+  # You specify each grantee as a type-value pair using one of these types.
+  # You can specify only one type of grantee. For more information, see
+  # [PutBucketAcl](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketAcl.html).
+  module AclGrantee
+    module Readers
+      define_variant_readers(
+        {as_id, Variants::Id, ::String},
+        {as_uri, Variants::Uri, ::String},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # The value specified is the canonical user ID of an Amazon Web Services
+      # account.
+      class Id
+        getter value : ::String
+
+        def initialize(@value : ::String)
+        end
+
+        include Readers
+        override_variant_reader(as_id, ::String)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(::String.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # Used for granting permissions to a predefined group.
+      class Uri
+        getter value : ::String
+
+        def initialize(@value : ::String)
+        end
+
+        include Readers
+        override_variant_reader(as_uri, ::String)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(::String.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::Id | Variants::Uri | Unknown
+
+    define_variant_factories(
+      {id, Id, ::String},
+      {uri, Uri, ::String},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "id"  then Variants::Id.new(pull)
+                 when "uri" then Variants::Uri.new(pull)
+                 else            Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "AclGrantee",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "AclGrantee",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::Id  then "id"
+              in Variants::Uri then "uri"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::AclGrantee::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::AclGrantee.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::AclGrantee.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::AclGrantee.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::AclGrantee.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::AclPermission, AclPermission,
+    {Read, "READ", ""},
+    {Write, "WRITE", ""},
+    {ReadAcp, "READ_ACP", ""},
+    {WriteAcp, "WRITE_ACP", ""},
+    {FullControl, "FULL_CONTROL", ""},
+  )
+
+  # Contains information about analysis rules for the analyzer. Analysis
+  # rules determine which entities will generate findings based on the
+  # criteria you define when you create the rule.
+  class AnalysisRule
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of rules for the analyzer containing criteria to exclude from
+    # analysis. Entities that meet the rule criteria will not generate
+    # findings.
+    member exclusions : ::Array(AWS::AccessAnalyzer::AnalysisRuleCriteria), "exclusions"
+
+    define_shape_methods
+  end
+
+  # The criteria for an analysis rule for an analyzer. The criteria
+  # determine which entities will generate findings.
+  class AnalysisRuleCriteria
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of Amazon Web Services account IDs to apply to the analysis
+    # rule criteria. The accounts cannot include the organization analyzer
+    # owner account. Account IDs can only be applied to the analysis rule
+    # criteria for organization-level analyzers. The list cannot include
+    # more than 2,000 account IDs.
+    member account_ids : ::Array(::String), "accountIds"
+
+    # An array of key-value pairs to match for your resources. You can use
+    # the set of Unicode letters, digits, whitespace, `_`, `.`, `/`, `=`,
+    # `+`, and `-`.
+    #
+    # For the tag key, you can specify a value that is 1 to 128 characters
+    # in length and cannot be prefixed with `aws:`.
+    #
+    # For the tag value, you can specify a value that is 0 to 256 characters
+    # in length. If the specified tag value is 0 characters, the rule is
+    # applied to all principals with the specified tag key.
+    member resource_tags : ::Array(::Hash(::String, ::String)), "resourceTags"
+
+    define_shape_methods
+  end
+
+  # Contains details about the analyzed resource.
+  class AnalyzedResource
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the resource that was analyzed.
+    member resource_arn : ::String, "resourceArn", required: true
+
+    # **Required.**
+    # The type of the resource that was analyzed.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType, required: true
+
+    # **Required.**
+    # The time at which the finding was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the resource was analyzed.
+    member analyzed_at : ::Time, "analyzedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the finding was updated.
+    member updated_at : ::Time, "updatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # Indicates whether the policy that generated the finding grants public
+    # access to the resource.
+    member is_public : ::Bool, "isPublic", required: true
+
+    # **Required.**
+    # The Amazon Web Services account ID that owns the resource.
+    member resource_owner_account : ::String, "resourceOwnerAccount", required: true
+
+    # The actions that an external principal is granted permission to use by
+    # the policy that generated the finding.
+    member actions : ::Array(::String), "actions"
+
+    # Indicates how the access that generated the finding is granted. This
+    # is populated for Amazon S3 bucket findings.
+    member shared_via : ::Array(::String), "sharedVia"
+
+    # The current status of the finding generated from the analyzed
+    # resource.
+    member status : (AWS::AccessAnalyzer::FindingStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::FindingStatus
+
+    # An error message.
+    member error : ::String, "error"
+
+    define_shape_methods
+  end
+
+  # Contains the ARN of the analyzed resource.
+  class AnalyzedResourceSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the analyzed resource.
+    member resource_arn : ::String, "resourceArn", required: true
+
+    # **Required.**
+    # The Amazon Web Services account ID that owns the resource.
+    member resource_owner_account : ::String, "resourceOwnerAccount", required: true
+
+    # **Required.**
+    # The type of resource that was analyzed.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType, required: true
+
+    define_shape_methods
+  end
+
+  # Contains information about the configuration of an analyzer for an Amazon
+  # Web Services organization or account.
+  module AnalyzerConfiguration
+    module Readers
+      define_variant_readers(
+        {as_unused_access, Variants::UnusedAccess, AWS::AccessAnalyzer::UnusedAccessConfiguration},
+        {as_internal_access, Variants::InternalAccess, AWS::AccessAnalyzer::InternalAccessConfiguration},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # Specifies the configuration of an unused access analyzer for an Amazon
+      # Web Services organization or account.
+      class UnusedAccess
+        getter value : AWS::AccessAnalyzer::UnusedAccessConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::UnusedAccessConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_unused_access, AWS::AccessAnalyzer::UnusedAccessConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::UnusedAccessConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # Specifies the configuration of an internal access analyzer for an
+      # Amazon Web Services organization or account. This configuration
+      # determines how the analyzer evaluates access within your Amazon Web
+      # Services environment.
+      class InternalAccess
+        getter value : AWS::AccessAnalyzer::InternalAccessConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::InternalAccessConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_internal_access, AWS::AccessAnalyzer::InternalAccessConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::InternalAccessConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::UnusedAccess | Variants::InternalAccess | Unknown
+
+    define_variant_factories(
+      {unused_access, UnusedAccess, AWS::AccessAnalyzer::UnusedAccessConfiguration},
+      {internal_access, InternalAccess, AWS::AccessAnalyzer::InternalAccessConfiguration},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "unusedAccess"   then Variants::UnusedAccess.new(pull)
+                 when "internalAccess" then Variants::InternalAccess.new(pull)
+                 else                       Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "AnalyzerConfiguration",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "AnalyzerConfiguration",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::UnusedAccess   then "unusedAccess"
+              in Variants::InternalAccess then "internalAccess"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::AnalyzerConfiguration::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::AnalyzerConfiguration.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::AnalyzerConfiguration.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::AnalyzerConfiguration.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::AnalyzerConfiguration.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::AnalyzerStatus, AnalyzerStatus,
+    {Active, "ACTIVE", ""},
+    {Creating, "CREATING", ""},
+    {Disabled, "DISABLED", ""},
+    {Failed, "FAILED", ""},
+  )
+
+  # Contains information about the analyzer.
+  class AnalyzerSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the analyzer.
+    member arn : ::String, "arn", required: true
+
+    # **Required.**
+    # The name of the analyzer.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # The type represents the zone of trust or scope for the analyzer.
+    member type_ : (AWS::AccessAnalyzer::Type | ::String), "type", converter: AWS::AccessAnalyzer::Converters::Type, required: true
+
+    # **Required.**
+    # A timestamp for the time at which the analyzer was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The status of the analyzer. An `Active` analyzer successfully monitors
+    # supported resources and generates new findings. The analyzer is
+    # `Disabled` when a user action, such as removing trusted access for
+    # Identity and Access Management Access Analyzer from Organizations,
+    # causes the analyzer to stop generating new findings. The status is
+    # `Creating` when the analyzer creation is in progress and `Failed` when
+    # the analyzer creation has failed.
+    member status : (AWS::AccessAnalyzer::AnalyzerStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::AnalyzerStatus, required: true
+
+    # The resource that was most recently analyzed by the analyzer.
+    member last_resource_analyzed : ::String, "lastResourceAnalyzed"
+
+    # The time at which the most recently analyzed resource was analyzed.
+    member last_resource_analyzed_at : ::Time, "lastResourceAnalyzedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # An array of key-value pairs applied to the analyzer. The key-value
+    # pairs consist of the set of Unicode letters, digits, whitespace, `_`,
+    # `.`, `/`, `=`, `+`, and `-`.
+    #
+    # The tag key is a value that is 1 to 128 characters in length and
+    # cannot be prefixed with `aws:`.
+    #
+    # The tag value is a value that is 0 to 256 characters in length.
+    member tags : ::Hash(::String, ::String), "tags"
+
+    # The `statusReason` provides more details about the current status of
+    # the analyzer. For example, if the creation for the analyzer fails, a
+    # `Failed` status is returned. For an analyzer with organization as the
+    # type, this failure can be due to an issue with creating the
+    # service-linked roles required in the member accounts of the Amazon Web
+    # Services organization.
+    member status_reason : AWS::AccessAnalyzer::StatusReason, "statusReason"
+
+    # Specifies if the analyzer is an external access, unused access, or
+    # internal access analyzer. The
+    # [GetAnalyzer](https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetAnalyzer.html)
+    # action includes this property in its response if a configuration is
+    # specified, while the
+    # [ListAnalyzers](https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_ListAnalyzers.html)
+    # action omits it.
+    member configuration : AWS::AccessAnalyzer::AnalyzerConfiguration::Type, "configuration", converter: AWS::AccessAnalyzer::AnalyzerConfiguration
+
+    # The service principal that manages this analyzer (for example,
+    # `securityhubv2.amazonaws.com`). This field is only present for
+    # service-linked analyzers and is not included for customer-managed
+    # analyzers.
+    member managed_by : ::String, "managedBy"
+
+    define_shape_methods
+  end
+
+  # Retroactively applies an archive rule.
+  class ApplyArchiveRuleRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The Amazon resource name (ARN) of the analyzer.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # **Required.**
+    # The name of the rule to apply.
+    member rule_name : ::String, "ruleName", required: true
+
+    # A client token.
+    member client_token : ::String, "clientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # Contains information about an archive rule. Archive rules automatically
+  # archive new findings that meet the criteria you define when you create
+  # the rule.
+  class ArchiveRuleSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name of the archive rule.
+    member rule_name : ::String, "ruleName", required: true
+
+    # **Required.**
+    # A filter used to define the archive rule.
+    member filter : ::Hash(::String, AWS::AccessAnalyzer::Criterion), "filter", required: true
+
+    # **Required.**
+    # The time at which the archive rule was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the archive rule was last updated.
+    member updated_at : ::Time, "updatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+  end
+
+  class CancelPolicyGenerationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The `JobId` that is returned by the `StartPolicyGeneration` operation.
+    # The `JobId` can be used with `GetGeneratedPolicy` to retrieve the
+    # generated policies or used with `CancelPolicyGeneration` to cancel the
+    # policy generation request.
+    member job_id : ::String, "jobId", ignore_serialize: true, required: true, http: {location: :label, wire: "jobId"}
+
+    define_shape_methods
+  end
+
+  class CancelPolicyGenerationResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  class CheckAccessNotGrantedRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The JSON policy document to use as the content for the policy.
+    member policy_document : ::String, "policyDocument", required: true
+
+    # **Required.**
+    # An access object containing the permissions that shouldn't be granted
+    # by the specified policy. If only actions are specified, IAM Access
+    # Analyzer checks for access to peform at least one of the actions on
+    # any resource in the policy. If only resources are specified, then IAM
+    # Access Analyzer checks for access to perform any action on at least
+    # one of the resources. If both actions and resources are specified, IAM
+    # Access Analyzer checks for access to perform at least one of the
+    # specified actions on at least one of the specified resources.
+    member access : ::Array(AWS::AccessAnalyzer::Access), "access", required: true
+
+    # **Required.**
+    # The type of policy. Identity policies grant permissions to IAM
+    # principals. Identity policies include managed and inline policies for
+    # IAM roles, users, and groups.
+    #
+    # Resource policies grant permissions on Amazon Web Services resources.
+    # Resource policies include trust policies for IAM roles and bucket
+    # policies for Amazon S3 buckets.
+    member policy_type : (AWS::AccessAnalyzer::AccessCheckPolicyType | ::String), "policyType", converter: AWS::AccessAnalyzer::Converters::AccessCheckPolicyType, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " policy_document="
+      io << "[REDACTED]"
+      io << ", access="
+      @access.inspect(io)
+      io << ", policy_type="
+      @policy_type.inspect(io)
+      io << ">"
+    end
+  end
+
+  class CheckAccessNotGrantedResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The result of the check for whether the access is allowed. If the
+    # result is `PASS`, the specified policy doesn't allow any of the
+    # specified permissions in the access object. If the result is `FAIL`,
+    # the specified policy might allow some or all of the permissions in the
+    # access object.
+    member result : (AWS::AccessAnalyzer::CheckAccessNotGrantedResult | ::String), "result", converter: AWS::AccessAnalyzer::Converters::CheckAccessNotGrantedResult
+
+    # The message indicating whether the specified access is allowed.
+    member message : ::String, "message"
+
+    # A description of the reasoning of the result.
+    member reasons : ::Array(AWS::AccessAnalyzer::ReasonSummary), "reasons"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::CheckAccessNotGrantedResult, CheckAccessNotGrantedResult,
+    {Pass, "PASS", ""},
+    {Fail, "FAIL", ""},
+  )
+
+  class CheckNoNewAccessRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The JSON policy document to use as the content for the updated policy.
+    member new_policy_document : ::String, "newPolicyDocument", required: true
+
+    # **Required.**
+    # The JSON policy document to use as the content for the existing
+    # policy.
+    member existing_policy_document : ::String, "existingPolicyDocument", required: true
+
+    # **Required.**
+    # The type of policy to compare. Identity policies grant permissions to
+    # IAM principals. Identity policies include managed and inline policies
+    # for IAM roles, users, and groups.
+    #
+    # Resource policies grant permissions on Amazon Web Services resources.
+    # Resource policies include trust policies for IAM roles and bucket
+    # policies for Amazon S3 buckets. You can provide a generic input such
+    # as identity policy or resource policy or a specific input such as
+    # managed policy or Amazon S3 bucket policy.
+    member policy_type : (AWS::AccessAnalyzer::AccessCheckPolicyType | ::String), "policyType", converter: AWS::AccessAnalyzer::Converters::AccessCheckPolicyType, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " new_policy_document="
+      io << "[REDACTED]"
+      io << ", existing_policy_document="
+      io << "[REDACTED]"
+      io << ", policy_type="
+      @policy_type.inspect(io)
+      io << ">"
+    end
+  end
+
+  class CheckNoNewAccessResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The result of the check for new access. If the result is `PASS`, no
+    # new access is allowed by the updated policy. If the result is `FAIL`,
+    # the updated policy might allow new access.
+    member result : (AWS::AccessAnalyzer::CheckNoNewAccessResult | ::String), "result", converter: AWS::AccessAnalyzer::Converters::CheckNoNewAccessResult
+
+    # The message indicating whether the updated policy allows new access.
+    member message : ::String, "message"
+
+    # A description of the reasoning of the result.
+    member reasons : ::Array(AWS::AccessAnalyzer::ReasonSummary), "reasons"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::CheckNoNewAccessResult, CheckNoNewAccessResult,
+    {Pass, "PASS", ""},
+    {Fail, "FAIL", ""},
+  )
+
+  class CheckNoPublicAccessRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The JSON policy document to evaluate for public access.
+    member policy_document : ::String, "policyDocument", required: true
+
+    # **Required.**
+    # The type of resource to evaluate for public access. For example, to
+    # check for public access to Amazon S3 buckets, you can choose
+    # `AWS::S3::Bucket` for the resource type.
+    #
+    # For resource types not supported as valid values, IAM Access Analyzer
+    # will return an error.
+    member resource_type : (AWS::AccessAnalyzer::AccessCheckResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::AccessCheckResourceType, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " policy_document="
+      io << "[REDACTED]"
+      io << ", resource_type="
+      @resource_type.inspect(io)
+      io << ">"
+    end
+  end
+
+  class CheckNoPublicAccessResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The result of the check for public access to the specified resource
+    # type. If the result is `PASS`, the policy doesn't allow public access
+    # to the specified resource type. If the result is `FAIL`, the policy
+    # might allow public access to the specified resource type.
+    member result : (AWS::AccessAnalyzer::CheckNoPublicAccessResult | ::String), "result", converter: AWS::AccessAnalyzer::Converters::CheckNoPublicAccessResult
+
+    # The message indicating whether the specified policy allows public
+    # access to resources.
+    member message : ::String, "message"
+
+    # A list of reasons why the specified resource policy grants public
+    # access for the resource type.
+    member reasons : ::Array(AWS::AccessAnalyzer::ReasonSummary), "reasons"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::CheckNoPublicAccessResult, CheckNoPublicAccessResult,
+    {Pass, "PASS", ""},
+    {Fail, "FAIL", ""},
+  )
+
+  # Contains information about CloudTrail access.
+  class CloudTrailDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # A `Trail` object that contains settings for a trail.
+    member trails : ::Array(AWS::AccessAnalyzer::Trail), "trails", required: true
+
+    # **Required.**
+    # The ARN of the service role that IAM Access Analyzer uses to access
+    # your CloudTrail trail and service last accessed information.
+    member access_role : ::String, "accessRole", required: true
+
+    # **Required.**
+    # The start of the time range for which IAM Access Analyzer reviews your
+    # CloudTrail events. Events with a timestamp before this time are not
+    # considered to generate a policy.
+    member start_time : ::Time, "startTime", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # The end of the time range for which IAM Access Analyzer reviews your
+    # CloudTrail events. Events with a timestamp after this time are not
+    # considered to generate a policy. If this is not included in the
+    # request, the default value is the current time.
+    member end_time : ::Time, "endTime", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  # Contains information about CloudTrail access.
+  class CloudTrailProperties
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A `TrailProperties` object that contains settings for trail
+    # properties.
+    member trail_properties : ::Array(AWS::AccessAnalyzer::TrailProperties), "trailProperties", required: true
+
+    # **Required.**
+    # The start of the time range for which IAM Access Analyzer reviews your
+    # CloudTrail events. Events with a timestamp before this time are not
+    # considered to generate a policy.
+    member start_time : ::Time, "startTime", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The end of the time range for which IAM Access Analyzer reviews your
+    # CloudTrail events. Events with a timestamp after this time are not
+    # considered to generate a policy. If this is not included in the
+    # request, the default value is the current time.
+    member end_time : ::Time, "endTime", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+  end
+
+  # Access control configuration structures for your resource. You specify the
+  # configuration as a type-value pair. You can specify only one type of
+  # access control configuration.
+  module Configuration
+    module Readers
+      define_variant_readers(
+        {as_ebs_snapshot, Variants::EbsSnapshot, AWS::AccessAnalyzer::EbsSnapshotConfiguration},
+        {as_ecr_repository, Variants::EcrRepository, AWS::AccessAnalyzer::EcrRepositoryConfiguration},
+        {as_iam_role, Variants::IamRole, AWS::AccessAnalyzer::IamRoleConfiguration},
+        {as_efs_file_system, Variants::EfsFileSystem, AWS::AccessAnalyzer::EfsFileSystemConfiguration},
+        {as_kms_key, Variants::KmsKey, AWS::AccessAnalyzer::KmsKeyConfiguration},
+        {as_rds_db_cluster_snapshot, Variants::RdsDbClusterSnapshot, AWS::AccessAnalyzer::RdsDbClusterSnapshotConfiguration},
+        {as_rds_db_snapshot, Variants::RdsDbSnapshot, AWS::AccessAnalyzer::RdsDbSnapshotConfiguration},
+        {as_secrets_manager_secret, Variants::SecretsManagerSecret, AWS::AccessAnalyzer::SecretsManagerSecretConfiguration},
+        {as_s3_bucket, Variants::S3Bucket, AWS::AccessAnalyzer::S3BucketConfiguration},
+        {as_sns_topic, Variants::SnsTopic, AWS::AccessAnalyzer::SnsTopicConfiguration},
+        {as_sqs_queue, Variants::SqsQueue, AWS::AccessAnalyzer::SqsQueueConfiguration},
+        {as_s3_express_directory_bucket, Variants::S3ExpressDirectoryBucket, AWS::AccessAnalyzer::S3ExpressDirectoryBucketConfiguration},
+        {as_dynamodb_stream, Variants::DynamodbStream, AWS::AccessAnalyzer::DynamodbStreamConfiguration},
+        {as_dynamodb_table, Variants::DynamodbTable, AWS::AccessAnalyzer::DynamodbTableConfiguration},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # The access control configuration is for an Amazon EBS volume snapshot.
+      class EbsSnapshot
+        getter value : AWS::AccessAnalyzer::EbsSnapshotConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::EbsSnapshotConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_ebs_snapshot, AWS::AccessAnalyzer::EbsSnapshotConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::EbsSnapshotConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon ECR repository.
+      class EcrRepository
+        getter value : AWS::AccessAnalyzer::EcrRepositoryConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::EcrRepositoryConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_ecr_repository, AWS::AccessAnalyzer::EcrRepositoryConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::EcrRepositoryConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an IAM role.
+      class IamRole
+        getter value : AWS::AccessAnalyzer::IamRoleConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::IamRoleConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_iam_role, AWS::AccessAnalyzer::IamRoleConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::IamRoleConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon EFS file system.
+      class EfsFileSystem
+        getter value : AWS::AccessAnalyzer::EfsFileSystemConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::EfsFileSystemConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_efs_file_system, AWS::AccessAnalyzer::EfsFileSystemConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::EfsFileSystemConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for a KMS key.
+      class KmsKey
+        getter value : AWS::AccessAnalyzer::KmsKeyConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::KmsKeyConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_kms_key, AWS::AccessAnalyzer::KmsKeyConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::KmsKeyConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon RDS DB cluster
+      # snapshot.
+      class RdsDbClusterSnapshot
+        getter value : AWS::AccessAnalyzer::RdsDbClusterSnapshotConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::RdsDbClusterSnapshotConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_rds_db_cluster_snapshot, AWS::AccessAnalyzer::RdsDbClusterSnapshotConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::RdsDbClusterSnapshotConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon RDS DB snapshot.
+      class RdsDbSnapshot
+        getter value : AWS::AccessAnalyzer::RdsDbSnapshotConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::RdsDbSnapshotConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_rds_db_snapshot, AWS::AccessAnalyzer::RdsDbSnapshotConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::RdsDbSnapshotConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for a Secrets Manager secret.
+      class SecretsManagerSecret
+        getter value : AWS::AccessAnalyzer::SecretsManagerSecretConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::SecretsManagerSecretConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_secrets_manager_secret, AWS::AccessAnalyzer::SecretsManagerSecretConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::SecretsManagerSecretConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon S3 bucket.
+      class S3Bucket
+        getter value : AWS::AccessAnalyzer::S3BucketConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::S3BucketConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_s3_bucket, AWS::AccessAnalyzer::S3BucketConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::S3BucketConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon SNS topic
+      class SnsTopic
+        getter value : AWS::AccessAnalyzer::SnsTopicConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::SnsTopicConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_sns_topic, AWS::AccessAnalyzer::SnsTopicConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::SnsTopicConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon SQS queue.
+      class SqsQueue
+        getter value : AWS::AccessAnalyzer::SqsQueueConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::SqsQueueConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_sqs_queue, AWS::AccessAnalyzer::SqsQueueConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::SqsQueueConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for an Amazon S3 directory bucket.
+      class S3ExpressDirectoryBucket
+        getter value : AWS::AccessAnalyzer::S3ExpressDirectoryBucketConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::S3ExpressDirectoryBucketConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_s3_express_directory_bucket, AWS::AccessAnalyzer::S3ExpressDirectoryBucketConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::S3ExpressDirectoryBucketConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for a DynamoDB stream.
+      class DynamodbStream
+        getter value : AWS::AccessAnalyzer::DynamodbStreamConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::DynamodbStreamConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_dynamodb_stream, AWS::AccessAnalyzer::DynamodbStreamConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::DynamodbStreamConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The access control configuration is for a DynamoDB table or index.
+      class DynamodbTable
+        getter value : AWS::AccessAnalyzer::DynamodbTableConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::DynamodbTableConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_dynamodb_table, AWS::AccessAnalyzer::DynamodbTableConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::DynamodbTableConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::EbsSnapshot | Variants::EcrRepository | Variants::IamRole | Variants::EfsFileSystem | Variants::KmsKey | Variants::RdsDbClusterSnapshot | Variants::RdsDbSnapshot | Variants::SecretsManagerSecret | Variants::S3Bucket | Variants::SnsTopic | Variants::SqsQueue | Variants::S3ExpressDirectoryBucket | Variants::DynamodbStream | Variants::DynamodbTable | Unknown
+
+    define_variant_factories(
+      {ebs_snapshot, EbsSnapshot, AWS::AccessAnalyzer::EbsSnapshotConfiguration},
+      {ecr_repository, EcrRepository, AWS::AccessAnalyzer::EcrRepositoryConfiguration},
+      {iam_role, IamRole, AWS::AccessAnalyzer::IamRoleConfiguration},
+      {efs_file_system, EfsFileSystem, AWS::AccessAnalyzer::EfsFileSystemConfiguration},
+      {kms_key, KmsKey, AWS::AccessAnalyzer::KmsKeyConfiguration},
+      {rds_db_cluster_snapshot, RdsDbClusterSnapshot, AWS::AccessAnalyzer::RdsDbClusterSnapshotConfiguration},
+      {rds_db_snapshot, RdsDbSnapshot, AWS::AccessAnalyzer::RdsDbSnapshotConfiguration},
+      {secrets_manager_secret, SecretsManagerSecret, AWS::AccessAnalyzer::SecretsManagerSecretConfiguration},
+      {s3_bucket, S3Bucket, AWS::AccessAnalyzer::S3BucketConfiguration},
+      {sns_topic, SnsTopic, AWS::AccessAnalyzer::SnsTopicConfiguration},
+      {sqs_queue, SqsQueue, AWS::AccessAnalyzer::SqsQueueConfiguration},
+      {s3_express_directory_bucket, S3ExpressDirectoryBucket, AWS::AccessAnalyzer::S3ExpressDirectoryBucketConfiguration},
+      {dynamodb_stream, DynamodbStream, AWS::AccessAnalyzer::DynamodbStreamConfiguration},
+      {dynamodb_table, DynamodbTable, AWS::AccessAnalyzer::DynamodbTableConfiguration},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "ebsSnapshot"              then Variants::EbsSnapshot.new(pull)
+                 when "ecrRepository"            then Variants::EcrRepository.new(pull)
+                 when "iamRole"                  then Variants::IamRole.new(pull)
+                 when "efsFileSystem"            then Variants::EfsFileSystem.new(pull)
+                 when "kmsKey"                   then Variants::KmsKey.new(pull)
+                 when "rdsDbClusterSnapshot"     then Variants::RdsDbClusterSnapshot.new(pull)
+                 when "rdsDbSnapshot"            then Variants::RdsDbSnapshot.new(pull)
+                 when "secretsManagerSecret"     then Variants::SecretsManagerSecret.new(pull)
+                 when "s3Bucket"                 then Variants::S3Bucket.new(pull)
+                 when "snsTopic"                 then Variants::SnsTopic.new(pull)
+                 when "sqsQueue"                 then Variants::SqsQueue.new(pull)
+                 when "s3ExpressDirectoryBucket" then Variants::S3ExpressDirectoryBucket.new(pull)
+                 when "dynamodbStream"           then Variants::DynamodbStream.new(pull)
+                 when "dynamodbTable"            then Variants::DynamodbTable.new(pull)
+                 else                                 Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "Configuration",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "Configuration",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::EbsSnapshot              then "ebsSnapshot"
+              in Variants::EcrRepository            then "ecrRepository"
+              in Variants::IamRole                  then "iamRole"
+              in Variants::EfsFileSystem            then "efsFileSystem"
+              in Variants::KmsKey                   then "kmsKey"
+              in Variants::RdsDbClusterSnapshot     then "rdsDbClusterSnapshot"
+              in Variants::RdsDbSnapshot            then "rdsDbSnapshot"
+              in Variants::SecretsManagerSecret     then "secretsManagerSecret"
+              in Variants::S3Bucket                 then "s3Bucket"
+              in Variants::SnsTopic                 then "snsTopic"
+              in Variants::SqsQueue                 then "sqsQueue"
+              in Variants::S3ExpressDirectoryBucket then "s3ExpressDirectoryBucket"
+              in Variants::DynamodbStream           then "dynamodbStream"
+              in Variants::DynamodbTable            then "dynamodbTable"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::Configuration::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::Configuration.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::Configuration.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::Configuration.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::Configuration.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  struct ConflictExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member message : ::String, "message"
+
+    # **Required.**
+    # The ID of the resource.
+    member resource_id : ::String, "resourceId"
+
+    # **Required.**
+    # The resource type.
+    member resource_type : ::String, "resourceType"
+
+    define_shape_methods
+  end
+
+  # A conflict exception error.
+  class ConflictException < ServiceError
+    json_error ConflictExceptionPayload, message: message, message_key: "message"
+  end
+
+  class CreateAccessPreviewRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the account
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # used to generate the access preview. You can only create an access
+    # preview for analyzers with an `Account` type and `Active` status.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # **Required.**
+    # Access control configuration for your resource that is used to
+    # generate the access preview. The access preview includes findings for
+    # external access allowed to the resource with the proposed access
+    # control configuration. The configuration must contain exactly one
+    # element.
+    member configurations : ::Hash(::String, AWS::AccessAnalyzer::Configuration::Type), "configurations", converter: AWS::AccessAnalyzer::Configuration::JSONHashValueConverter, required: true
+
+    # A client token.
+    member client_token : ::String, "clientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class CreateAccessPreviewResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique ID for the access preview.
+    member id : ::String, "id", required: true
+
+    define_shape_methods
+  end
+
+  # Creates an analyzer.
+  class CreateAnalyzerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer to create.
+    member analyzer_name : ::String, "analyzerName", required: true
+
+    # **Required.**
+    # The type of analyzer to create. You can create only one analyzer per
+    # account per Region. You can create up to 5 analyzers per organization
+    # per Region.
+    member type_ : (AWS::AccessAnalyzer::Type | ::String), "type", converter: AWS::AccessAnalyzer::Converters::Type, required: true
+
+    # Specifies the archive rules to add for the analyzer. Archive rules
+    # automatically archive findings that meet the criteria you define for
+    # the rule.
+    member archive_rules : ::Array(AWS::AccessAnalyzer::InlineArchiveRule), "archiveRules"
+
+    # An array of key-value pairs to apply to the analyzer. You can use the
+    # set of Unicode letters, digits, whitespace, `_`, `.`, `/`, `=`, `+`,
+    # and `-`.
+    #
+    # For the tag key, you can specify a value that is 1 to 128 characters
+    # in length and cannot be prefixed with `aws:`.
+    #
+    # For the tag value, you can specify a value that is 0 to 256 characters
+    # in length.
+    member tags : ::Hash(::String, ::String), "tags"
+
+    # A client token.
+    member client_token : ::String, "clientToken"
+
+    # Specifies the configuration of the analyzer. If the analyzer is an
+    # unused access analyzer, the specified scope of unused access is used
+    # for the configuration. If the analyzer is an internal access analyzer,
+    # the specified internal access analysis rules are used for the
+    # configuration.
+    member configuration : AWS::AccessAnalyzer::AnalyzerConfiguration::Type, "configuration", converter: AWS::AccessAnalyzer::AnalyzerConfiguration
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # The response to the request to create an analyzer.
+  class CreateAnalyzerResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the analyzer that was created by the request.
+    member arn : ::String, "arn"
+
+    define_shape_methods
+  end
+
+  # Creates an archive rule.
+  class CreateArchiveRuleRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the created analyzer.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    # **Required.**
+    # The name of the rule to create.
+    member rule_name : ::String, "ruleName", required: true
+
+    # **Required.**
+    # The criteria for the rule.
+    member filter : ::Hash(::String, AWS::AccessAnalyzer::Criterion), "filter", required: true
+
+    # A client token.
+    member client_token : ::String, "clientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # Creates a service-linked analyzer.
+  class CreateServiceLinkedAnalyzerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The type of analyzer to create. Valid values are
+    # `ACCOUNT_UNUSED_ACCESS` and `ORGANIZATION_UNUSED_ACCESS`.
+    member type_ : (AWS::AccessAnalyzer::Type | ::String), "type", converter: AWS::AccessAnalyzer::Converters::Type, required: true
+
+    # Specifies the archive rules to add for the analyzer. Archive rules
+    # automatically archive findings that meet the criteria you define for
+    # the rule.
+    member archive_rules : ::Array(AWS::AccessAnalyzer::InlineArchiveRule), "archiveRules"
+
+    # A client token.
+    member client_token : ::String, "clientToken"
+
+    # Specifies the configuration of the analyzer. The specified scope of
+    # unused access is used for the configuration.
+    member configuration : AWS::AccessAnalyzer::AnalyzerConfiguration::Type, "configuration", converter: AWS::AccessAnalyzer::AnalyzerConfiguration
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # The response to the request to create a service-linked analyzer.
+  class CreateServiceLinkedAnalyzerResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the service-linked analyzer that was created by the
+    # request. The analyzer name follows the format
+    # `_AccessAnalyzerFor{ServiceName}-{Id}` where `Id` is a randomly
+    # generated identifier.
+    member arn : ::String, "arn"
+
+    define_shape_methods
+  end
+
+  # The criteria to use in the filter that defines the archive rule. For
+  # more information on available filter keys, see [IAM Access Analyzer
+  # filter
+  # keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-filter-keys.html).
+  class Criterion
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # An "equals" operator to match for the filter used to create the rule.
+    member eq : ::Array(::String), "eq"
+
+    # A "not equals" operator to match for the filter used to create the
+    # rule.
+    member neq : ::Array(::String), "neq"
+
+    # A "contains" operator to match for the filter used to create the rule.
+    member contains : ::Array(::String), "contains"
+
+    # An "exists" operator to match for the filter used to create the rule.
+    member exists : ::Bool, "exists"
+
+    define_shape_methods
+  end
+
+  # Deletes an analyzer.
+  class DeleteAnalyzerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer to delete.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    # A client token.
+    member client_token : ::String, "clientToken", ignore_serialize: true, http: {location: :query, wire: "clientToken"}
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # Deletes an archive rule.
+  class DeleteArchiveRuleRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer that associated with the archive rule to
+    # delete.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    # **Required.**
+    # The name of the rule to delete.
+    member rule_name : ::String, "ruleName", ignore_serialize: true, required: true, http: {location: :label, wire: "ruleName"}
+
+    # A client token.
+    member client_token : ::String, "clientToken", ignore_serialize: true, http: {location: :query, wire: "clientToken"}
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # Deletes a service-linked analyzer.
+  class DeleteServiceLinkedAnalyzerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the service-linked analyzer to delete. Service-linked
+    # analyzer names follow the format
+    # `_AccessAnalyzerFor{ServiceName}-{Id}`.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    # A client token.
+    member client_token : ::String, "clientToken", ignore_serialize: true, http: {location: :query, wire: "clientToken"}
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # The proposed access control configuration for a DynamoDB stream. You can
+  # propose a configuration for a new DynamoDB stream or an existing
+  # DynamoDB stream that you own by specifying the policy for the DynamoDB
+  # stream. For more information, see
+  # [PutResourcePolicy](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_PutResourcePolicy.html).
+  #
+  # - If the configuration is for an existing DynamoDB stream and you do not
+  #   specify the DynamoDB policy, then the access preview uses the existing
+  #   DynamoDB policy for the stream.
+  # - If the access preview is for a new resource and you do not specify the
+  #   policy, then the access preview assumes a DynamoDB stream without a
+  #   policy.
+  # - To propose deletion of an existing DynamoDB stream policy, you can
+  #   specify an empty string for the DynamoDB policy.
+  class DynamodbStreamConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed resource policy defining who can access or manage the
+    # DynamoDB stream.
+    member stream_policy : ::String, "streamPolicy"
+
+    define_shape_methods
+  end
+
+  # The proposed access control configuration for a DynamoDB table or index.
+  # You can propose a configuration for a new DynamoDB table or index or an
+  # existing DynamoDB table or index that you own by specifying the policy
+  # for the DynamoDB table or index. For more information, see
+  # [PutResourcePolicy](https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_PutResourcePolicy.html).
+  #
+  # - If the configuration is for an existing DynamoDB table or index and
+  #   you do not specify the DynamoDB policy, then the access preview uses
+  #   the existing DynamoDB policy for the table or index.
+  # - If the access preview is for a new resource and you do not specify the
+  #   policy, then the access preview assumes a DynamoDB table without a
+  #   policy.
+  # - To propose deletion of an existing DynamoDB table or index policy, you
+  #   can specify an empty string for the DynamoDB policy.
+  class DynamodbTableConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed resource policy defining who can access or manage the
+    # DynamoDB table.
+    member table_policy : ::String, "tablePolicy"
+
+    define_shape_methods
+  end
+
+  # The proposed access control configuration for an Amazon EBS volume
+  # snapshot. You can propose a configuration for a new Amazon EBS volume
+  # snapshot or an Amazon EBS volume snapshot that you own by specifying the
+  # user IDs, groups, and optional KMS encryption key. For more information,
+  # see
+  # [ModifySnapshotAttribute](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifySnapshotAttribute.html).
+  class EbsSnapshotConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The IDs of the Amazon Web Services accounts that have access to the
+    # Amazon EBS volume snapshot.
+    #
+    # - If the configuration is for an existing Amazon EBS volume snapshot
+    #   and you do not specify the `userIds`, then the access preview uses
+    #   the existing shared `userIds` for the snapshot.
+    # - If the access preview is for a new resource and you do not specify
+    #   the `userIds`, then the access preview considers the snapshot
+    #   without any `userIds`.
+    # - To propose deletion of existing shared `accountIds`, you can specify
+    #   an empty list for `userIds`.
+    member user_ids : ::Array(::String), "userIds"
+
+    # The groups that have access to the Amazon EBS volume snapshot. If the
+    # value `all` is specified, then the Amazon EBS volume snapshot is
+    # public.
+    #
+    # - If the configuration is for an existing Amazon EBS volume snapshot
+    #   and you do not specify the `groups`, then the access preview uses
+    #   the existing shared `groups` for the snapshot.
+    # - If the access preview is for a new resource and you do not specify
+    #   the `groups`, then the access preview considers the snapshot without
+    #   any `groups`.
+    # - To propose deletion of existing shared `groups`, you can specify an
+    #   empty list for `groups`.
+    member groups : ::Array(::String), "groups"
+
+    # The KMS key identifier for an encrypted Amazon EBS volume snapshot.
+    # The KMS key identifier is the key ARN, key ID, alias ARN, or alias
+    # name for the KMS key.
+    #
+    # - If the configuration is for an existing Amazon EBS volume snapshot
+    #   and you do not specify the `kmsKeyId`, or you specify an empty
+    #   string, then the access preview uses the existing `kmsKeyId` of the
+    #   snapshot.
+    # - If the access preview is for a new resource and you do not specify
+    #   the `kmsKeyId`, the access preview considers the snapshot as
+    #   unencrypted.
+    member kms_key_id : ::String, "kmsKeyId"
+
+    define_shape_methods
+  end
+
+  # The proposed access control configuration for an Amazon ECR repository.
+  # You can propose a configuration for a new Amazon ECR repository or an
+  # existing Amazon ECR repository that you own by specifying the Amazon ECR
+  # policy. For more information, see
+  # [Repository](https://docs.aws.amazon.com/AmazonECR/latest/APIReference/API_Repository.html).
+  #
+  # - If the configuration is for an existing Amazon ECR repository and you
+  #   do not specify the Amazon ECR policy, then the access preview uses the
+  #   existing Amazon ECR policy for the repository.
+  # - If the access preview is for a new resource and you do not specify the
+  #   policy, then the access preview assumes an Amazon ECR repository
+  #   without a policy.
+  # - To propose deletion of an existing Amazon ECR repository policy, you
+  #   can specify an empty string for the Amazon ECR policy.
+  class EcrRepositoryConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The JSON repository policy text to apply to the Amazon ECR repository.
+    # For more information, see [Private repository policy
+    # examples](https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policy-examples.html)
+    # in the *Amazon ECR User Guide*.
+    member repository_policy : ::String, "repositoryPolicy"
+
+    define_shape_methods
+  end
+
+  # The proposed access control configuration for an Amazon EFS file system.
+  # You can propose a configuration for a new Amazon EFS file system or an
+  # existing Amazon EFS file system that you own by specifying the Amazon
+  # EFS policy. For more information, see [Using file systems in Amazon
+  # EFS](https://docs.aws.amazon.com/efs/latest/ug/using-fs.html).
+  #
+  # - If the configuration is for an existing Amazon EFS file system and you
+  #   do not specify the Amazon EFS policy, then the access preview uses the
+  #   existing Amazon EFS policy for the file system.
+  # - If the access preview is for a new resource and you do not specify the
+  #   policy, then the access preview assumes an Amazon EFS file system
+  #   without a policy.
+  # - To propose deletion of an existing Amazon EFS file system policy, you
+  #   can specify an empty string for the Amazon EFS policy.
+  class EfsFileSystemConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The JSON policy definition to apply to the Amazon EFS file system. For
+    # more information on the elements that make up a file system policy,
+    # see [Amazon EFS Resource-based
+    # policies](https://docs.aws.amazon.com/efs/latest/ug/access-control-overview.html#access-control-manage-access-intro-resource-policies).
+    member file_system_policy : ::String, "fileSystemPolicy"
+
+    define_shape_methods
+  end
+
+  # Contains information about an external access finding.
+  class ExternalAccessDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The condition in the analyzed policy statement that resulted in an
+    # external access finding.
+    member condition : ::Hash(::String, ::String), "condition", required: true
+
+    # The action in the analyzed policy statement that an external principal
+    # has permission to use.
+    member action : ::Array(::String), "action"
+
+    # Specifies whether the external access finding is public.
+    member is_public : ::Bool, "isPublic"
+
+    # The external principal that has access to a resource within the zone
+    # of trust.
+    member principal : ::Hash(::String, ::String), "principal"
+
+    # The sources of the external access finding. This indicates how the
+    # access that generated the finding is granted. It is populated for
+    # Amazon S3 bucket findings.
+    member sources : ::Array(AWS::AccessAnalyzer::FindingSource), "sources"
+
+    # The type of restriction applied to the finding by the resource owner
+    # with an Organizations resource control policy (RCP).
+    #
+    # - `APPLICABLE`: There is an RCP present in the organization but IAM
+    #   Access Analyzer does not include it in the evaluation of effective
+    #   permissions. For example, if `s3:DeleteObject` is blocked by the RCP
+    #   and the restriction is `APPLICABLE`, then `s3:DeleteObject` would
+    #   still be included in the list of actions for the finding.
+    # - `FAILED_TO_EVALUATE_RCP`: There was an error evaluating the RCP.
+    # - `NOT_APPLICABLE`: There was no RCP present in the organization, or
+    #   there was no RCP applicable to the resource. For example, the
+    #   resource being analyzed is an Amazon RDS snapshot and there is an
+    #   RCP in the organization, but the RCP only impacts Amazon S3 buckets.
+    # - `APPLIED`: This restriction is not currently available for external
+    #   access findings.
+    member resource_control_policy_restriction : (AWS::AccessAnalyzer::ResourceControlPolicyRestriction | ::String), "resourceControlPolicyRestriction", converter: AWS::AccessAnalyzer::Converters::ResourceControlPolicyRestriction
+
+    define_shape_methods
+  end
+
+  # Provides aggregate statistics about the findings for the specified
+  # external access analyzer.
+  class ExternalAccessFindingsStatistics
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The total number of active cross-account and public findings for each
+    # resource type of the specified external access analyzer.
+    member resource_type_statistics : ::Hash((AWS::AccessAnalyzer::ResourceType | ::String), AWS::AccessAnalyzer::ResourceTypeDetails), "resourceTypeStatistics", converter: AWS::JSON::EnumKeyedHashConverter(::AWS::AccessAnalyzer::ResourceType, AWS::JSON::IdentityConverter(AWS::AccessAnalyzer::ResourceTypeDetails))
+
+    # The number of active findings for the specified external access
+    # analyzer.
+    member total_active_findings : ::Int32, "totalActiveFindings"
+
+    # The number of archived findings for the specified external access
+    # analyzer.
+    member total_archived_findings : ::Int32, "totalArchivedFindings"
+
+    # The number of resolved findings for the specified external access
+    # analyzer.
+    member total_resolved_findings : ::Int32, "totalResolvedFindings"
+
+    define_shape_methods
+  end
+
+  # Contains information about a finding.
+  class Finding
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the finding.
+    member id : ::String, "id", required: true
+
+    # **Required.**
+    # The type of the resource identified in the finding.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType, required: true
+
+    # **Required.**
+    # The condition in the analyzed policy statement that resulted in a
+    # finding.
+    member condition : ::Hash(::String, ::String), "condition", required: true
+
+    # **Required.**
+    # The time at which the finding was generated.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the resource was analyzed.
+    member analyzed_at : ::Time, "analyzedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the finding was updated.
+    member updated_at : ::Time, "updatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The current status of the finding.
+    member status : (AWS::AccessAnalyzer::FindingStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::FindingStatus, required: true
+
+    # **Required.**
+    # The Amazon Web Services account ID that owns the resource.
+    member resource_owner_account : ::String, "resourceOwnerAccount", required: true
+
+    # The external principal that has access to a resource within the zone
+    # of trust.
+    member principal : ::Hash(::String, ::String), "principal"
+
+    # The action in the analyzed policy statement that an external principal
+    # has permission to use.
+    member action : ::Array(::String), "action"
+
+    # The resource that an external principal has access to.
+    member resource : ::String, "resource"
+
+    # Indicates whether the policy that generated the finding allows public
+    # access to the resource.
+    member is_public : ::Bool, "isPublic"
+
+    # An error.
+    member error : ::String, "error"
+
+    # The sources of the finding. This indicates how the access that
+    # generated the finding is granted. It is populated for Amazon S3 bucket
+    # findings.
+    member sources : ::Array(AWS::AccessAnalyzer::FindingSource), "sources"
+
+    # The type of restriction applied to the finding by the resource owner
+    # with an Organizations resource control policy (RCP).
+    member resource_control_policy_restriction : (AWS::AccessAnalyzer::ResourceControlPolicyRestriction | ::String), "resourceControlPolicyRestriction", converter: AWS::AccessAnalyzer::Converters::ResourceControlPolicyRestriction
+
+    define_shape_methods
+  end
+
+  # Contains information about the findings for an Amazon Web Services
+  # account in an organization unused access analyzer.
+  class FindingAggregationAccountDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ID of the Amazon Web Services account for which unused access
+    # finding details are provided.
+    member account : ::String, "account"
+
+    # The number of active unused access findings for the specified Amazon
+    # Web Services account.
+    member number_of_active_findings : ::Int32, "numberOfActiveFindings"
+
+    # Provides the number of active findings for each type of unused access
+    # for the specified Amazon Web Services account.
+    member details : ::Hash(::String, ::Int32), "details"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::FindingChangeType, FindingChangeType,
+    {Changed, "CHANGED", ""},
+    {New, "NEW", ""},
+    {Unchanged, "UNCHANGED", ""},
+  )
+
+  # Contains information about an external access or unused access finding.
+  # Only one parameter can be used in a `FindingDetails` object.
+  module FindingDetails
+    module Readers
+      define_variant_readers(
+        {as_internal_access_details, Variants::InternalAccessDetails, AWS::AccessAnalyzer::InternalAccessDetails},
+        {as_external_access_details, Variants::ExternalAccessDetails, AWS::AccessAnalyzer::ExternalAccessDetails},
+        {as_unused_permission_details, Variants::UnusedPermissionDetails, AWS::AccessAnalyzer::UnusedPermissionDetails},
+        {as_unused_iam_user_access_key_details, Variants::UnusedIamUserAccessKeyDetails, AWS::AccessAnalyzer::UnusedIamUserAccessKeyDetails},
+        {as_unused_iam_role_details, Variants::UnusedIamRoleDetails, AWS::AccessAnalyzer::UnusedIamRoleDetails},
+        {as_unused_iam_user_password_details, Variants::UnusedIamUserPasswordDetails, AWS::AccessAnalyzer::UnusedIamUserPasswordDetails},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # The details for an internal access analyzer finding. This contains
+      # information about access patterns identified within your Amazon Web
+      # Services organization or account.
+      class InternalAccessDetails
+        getter value : AWS::AccessAnalyzer::InternalAccessDetails
+
+        def initialize(@value : AWS::AccessAnalyzer::InternalAccessDetails)
+        end
+
+        include Readers
+        override_variant_reader(as_internal_access_details, AWS::AccessAnalyzer::InternalAccessDetails)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::InternalAccessDetails.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The details for an external access analyzer finding.
+      class ExternalAccessDetails
+        getter value : AWS::AccessAnalyzer::ExternalAccessDetails
+
+        def initialize(@value : AWS::AccessAnalyzer::ExternalAccessDetails)
+        end
+
+        include Readers
+        override_variant_reader(as_external_access_details, AWS::AccessAnalyzer::ExternalAccessDetails)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::ExternalAccessDetails.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The details for an unused access analyzer finding with an unused
+      # permission finding type.
+      class UnusedPermissionDetails
+        getter value : AWS::AccessAnalyzer::UnusedPermissionDetails
+
+        def initialize(@value : AWS::AccessAnalyzer::UnusedPermissionDetails)
+        end
+
+        include Readers
+        override_variant_reader(as_unused_permission_details, AWS::AccessAnalyzer::UnusedPermissionDetails)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::UnusedPermissionDetails.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The details for an unused access analyzer finding with an unused IAM
+      # user access key finding type.
+      class UnusedIamUserAccessKeyDetails
+        getter value : AWS::AccessAnalyzer::UnusedIamUserAccessKeyDetails
+
+        def initialize(@value : AWS::AccessAnalyzer::UnusedIamUserAccessKeyDetails)
+        end
+
+        include Readers
+        override_variant_reader(as_unused_iam_user_access_key_details, AWS::AccessAnalyzer::UnusedIamUserAccessKeyDetails)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::UnusedIamUserAccessKeyDetails.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The details for an unused access analyzer finding with an unused IAM
+      # role finding type.
+      class UnusedIamRoleDetails
+        getter value : AWS::AccessAnalyzer::UnusedIamRoleDetails
+
+        def initialize(@value : AWS::AccessAnalyzer::UnusedIamRoleDetails)
+        end
+
+        include Readers
+        override_variant_reader(as_unused_iam_role_details, AWS::AccessAnalyzer::UnusedIamRoleDetails)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::UnusedIamRoleDetails.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The details for an unused access analyzer finding with an unused IAM
+      # user password finding type.
+      class UnusedIamUserPasswordDetails
+        getter value : AWS::AccessAnalyzer::UnusedIamUserPasswordDetails
+
+        def initialize(@value : AWS::AccessAnalyzer::UnusedIamUserPasswordDetails)
+        end
+
+        include Readers
+        override_variant_reader(as_unused_iam_user_password_details, AWS::AccessAnalyzer::UnusedIamUserPasswordDetails)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::UnusedIamUserPasswordDetails.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::InternalAccessDetails | Variants::ExternalAccessDetails | Variants::UnusedPermissionDetails | Variants::UnusedIamUserAccessKeyDetails | Variants::UnusedIamRoleDetails | Variants::UnusedIamUserPasswordDetails | Unknown
+
+    define_variant_factories(
+      {internal_access_details, InternalAccessDetails, AWS::AccessAnalyzer::InternalAccessDetails},
+      {external_access_details, ExternalAccessDetails, AWS::AccessAnalyzer::ExternalAccessDetails},
+      {unused_permission_details, UnusedPermissionDetails, AWS::AccessAnalyzer::UnusedPermissionDetails},
+      {unused_iam_user_access_key_details, UnusedIamUserAccessKeyDetails, AWS::AccessAnalyzer::UnusedIamUserAccessKeyDetails},
+      {unused_iam_role_details, UnusedIamRoleDetails, AWS::AccessAnalyzer::UnusedIamRoleDetails},
+      {unused_iam_user_password_details, UnusedIamUserPasswordDetails, AWS::AccessAnalyzer::UnusedIamUserPasswordDetails},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "internalAccessDetails"         then Variants::InternalAccessDetails.new(pull)
+                 when "externalAccessDetails"         then Variants::ExternalAccessDetails.new(pull)
+                 when "unusedPermissionDetails"       then Variants::UnusedPermissionDetails.new(pull)
+                 when "unusedIamUserAccessKeyDetails" then Variants::UnusedIamUserAccessKeyDetails.new(pull)
+                 when "unusedIamRoleDetails"          then Variants::UnusedIamRoleDetails.new(pull)
+                 when "unusedIamUserPasswordDetails"  then Variants::UnusedIamUserPasswordDetails.new(pull)
+                 else                                      Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "FindingDetails",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "FindingDetails",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::InternalAccessDetails         then "internalAccessDetails"
+              in Variants::ExternalAccessDetails         then "externalAccessDetails"
+              in Variants::UnusedPermissionDetails       then "unusedPermissionDetails"
+              in Variants::UnusedIamUserAccessKeyDetails then "unusedIamUserAccessKeyDetails"
+              in Variants::UnusedIamRoleDetails          then "unusedIamRoleDetails"
+              in Variants::UnusedIamUserPasswordDetails  then "unusedIamUserPasswordDetails"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::FindingDetails::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::FindingDetails.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::FindingDetails.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::FindingDetails.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::FindingDetails.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  # The source of the finding. This indicates how the access that generated
+  # the finding is granted. It is populated for Amazon S3 bucket findings.
+  class FindingSource
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # Indicates the type of access that generated the finding.
+    member type_ : (AWS::AccessAnalyzer::FindingSourceType | ::String), "type", converter: AWS::AccessAnalyzer::Converters::FindingSourceType, required: true
+
+    # Includes details about how the access that generated the finding is
+    # granted. This is populated for Amazon S3 bucket findings.
+    member detail : AWS::AccessAnalyzer::FindingSourceDetail, "detail"
+
+    define_shape_methods
+  end
+
+  # Includes details about how the access that generated the finding is
+  # granted. This is populated for Amazon S3 bucket findings.
+  class FindingSourceDetail
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the access point that generated the finding. The ARN format
+    # depends on whether the ARN represents an access point or a
+    # multi-region access point.
+    member access_point_arn : ::String, "accessPointArn"
+
+    # The account of the cross-account access point that generated the
+    # finding.
+    member access_point_account : ::String, "accessPointAccount"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::FindingSourceType, FindingSourceType,
+    {Policy, "POLICY", ""},
+    {BucketAcl, "BUCKET_ACL", ""},
+    {S3AccessPoint, "S3_ACCESS_POINT", ""},
+    {S3AccessPointAccount, "S3_ACCESS_POINT_ACCOUNT", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::FindingStatus, FindingStatus,
+    {Active, "ACTIVE", ""},
+    {Archived, "ARCHIVED", ""},
+    {Resolved, "RESOLVED", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::FindingStatusUpdate, FindingStatusUpdate,
+    {Active, "ACTIVE", ""},
+    {Archived, "ARCHIVED", ""},
+  )
+
+  # Contains information about a finding.
+  class FindingSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the finding.
+    member id : ::String, "id", required: true
+
+    # **Required.**
+    # The type of the resource that the external principal has access to.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType, required: true
+
+    # **Required.**
+    # The condition in the analyzed policy statement that resulted in a
+    # finding.
+    member condition : ::Hash(::String, ::String), "condition", required: true
+
+    # **Required.**
+    # The time at which the finding was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the resource-based policy that generated the finding
+    # was analyzed.
+    member analyzed_at : ::Time, "analyzedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the finding was most recently updated.
+    member updated_at : ::Time, "updatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The status of the finding.
+    member status : (AWS::AccessAnalyzer::FindingStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::FindingStatus, required: true
+
+    # **Required.**
+    # The Amazon Web Services account ID that owns the resource.
+    member resource_owner_account : ::String, "resourceOwnerAccount", required: true
+
+    # The external principal that has access to a resource within the zone
+    # of trust.
+    member principal : ::Hash(::String, ::String), "principal"
+
+    # The action in the analyzed policy statement that an external principal
+    # has permission to use.
+    member action : ::Array(::String), "action"
+
+    # The resource that the external principal has access to.
+    member resource : ::String, "resource"
+
+    # Indicates whether the finding reports a resource that has a policy
+    # that allows public access.
+    member is_public : ::Bool, "isPublic"
+
+    # The error that resulted in an Error finding.
+    member error : ::String, "error"
+
+    # The sources of the finding. This indicates how the access that
+    # generated the finding is granted. It is populated for Amazon S3 bucket
+    # findings.
+    member sources : ::Array(AWS::AccessAnalyzer::FindingSource), "sources"
+
+    # The type of restriction applied to the finding by the resource owner
+    # with an Organizations resource control policy (RCP).
+    member resource_control_policy_restriction : (AWS::AccessAnalyzer::ResourceControlPolicyRestriction | ::String), "resourceControlPolicyRestriction", converter: AWS::AccessAnalyzer::Converters::ResourceControlPolicyRestriction
+
+    define_shape_methods
+  end
+
+  # Contains information about a finding.
+  class FindingSummaryV2
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The time at which the resource-based policy or IAM entity that
+    # generated the finding was analyzed.
+    member analyzed_at : ::Time, "analyzedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the finding was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The ID of the finding.
+    member id : ::String, "id", required: true
+
+    # **Required.**
+    # The type of the resource that the external principal has access to.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType, required: true
+
+    # **Required.**
+    # The Amazon Web Services account ID that owns the resource.
+    member resource_owner_account : ::String, "resourceOwnerAccount", required: true
+
+    # **Required.**
+    # The status of the finding.
+    member status : (AWS::AccessAnalyzer::FindingStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::FindingStatus, required: true
+
+    # **Required.**
+    # The time at which the finding was most recently updated.
+    member updated_at : ::Time, "updatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # The error that resulted in an Error finding.
+    member error : ::String, "error"
+
+    # The resource that the external principal has access to.
+    member resource : ::String, "resource"
+
+    # The type of the access finding. For external access analyzers, the
+    # type is `ExternalAccess`. For unused access analyzers, the type can be
+    # `UnusedIAMRole`, `UnusedIAMUserAccessKey`, `UnusedIAMUserPassword`, or
+    # `UnusedPermission`. For internal access analyzers, the type is
+    # `InternalAccess`.
+    member finding_type : (AWS::AccessAnalyzer::FindingType | ::String), "findingType", converter: AWS::AccessAnalyzer::Converters::FindingType
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::FindingType, FindingType,
+    {ExternalAccess, "ExternalAccess", ""},
+    {UnusedIamRole, "UnusedIAMRole", ""},
+    {UnusedIamUserAccessKey, "UnusedIAMUserAccessKey", ""},
+    {UnusedIamUserPassword, "UnusedIAMUserPassword", ""},
+    {UnusedPermission, "UnusedPermission", ""},
+    {InternalAccess, "InternalAccess", ""},
+  )
+
+  # Contains information about the aggregate statistics for an external or
+  # unused access analyzer. Only one parameter can be used in a
+  # `FindingsStatistics` object.
+  module FindingsStatistics
+    module Readers
+      define_variant_readers(
+        {as_external_access_findings_statistics, Variants::ExternalAccessFindingsStatistics, AWS::AccessAnalyzer::ExternalAccessFindingsStatistics},
+        {as_internal_access_findings_statistics, Variants::InternalAccessFindingsStatistics, AWS::AccessAnalyzer::InternalAccessFindingsStatistics},
+        {as_unused_access_findings_statistics, Variants::UnusedAccessFindingsStatistics, AWS::AccessAnalyzer::UnusedAccessFindingsStatistics},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # The aggregate statistics for an external access analyzer.
+      class ExternalAccessFindingsStatistics
+        getter value : AWS::AccessAnalyzer::ExternalAccessFindingsStatistics
+
+        def initialize(@value : AWS::AccessAnalyzer::ExternalAccessFindingsStatistics)
+        end
+
+        include Readers
+        override_variant_reader(as_external_access_findings_statistics, AWS::AccessAnalyzer::ExternalAccessFindingsStatistics)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::ExternalAccessFindingsStatistics.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The aggregate statistics for an internal access analyzer. This
+      # includes information about active, archived, and resolved findings
+      # related to internal access within your Amazon Web Services
+      # organization or account.
+      class InternalAccessFindingsStatistics
+        getter value : AWS::AccessAnalyzer::InternalAccessFindingsStatistics
+
+        def initialize(@value : AWS::AccessAnalyzer::InternalAccessFindingsStatistics)
+        end
+
+        include Readers
+        override_variant_reader(as_internal_access_findings_statistics, AWS::AccessAnalyzer::InternalAccessFindingsStatistics)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::InternalAccessFindingsStatistics.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The aggregate statistics for an unused access analyzer.
+      class UnusedAccessFindingsStatistics
+        getter value : AWS::AccessAnalyzer::UnusedAccessFindingsStatistics
+
+        def initialize(@value : AWS::AccessAnalyzer::UnusedAccessFindingsStatistics)
+        end
+
+        include Readers
+        override_variant_reader(as_unused_access_findings_statistics, AWS::AccessAnalyzer::UnusedAccessFindingsStatistics)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::UnusedAccessFindingsStatistics.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::ExternalAccessFindingsStatistics | Variants::InternalAccessFindingsStatistics | Variants::UnusedAccessFindingsStatistics | Unknown
+
+    define_variant_factories(
+      {external_access_findings_statistics, ExternalAccessFindingsStatistics, AWS::AccessAnalyzer::ExternalAccessFindingsStatistics},
+      {internal_access_findings_statistics, InternalAccessFindingsStatistics, AWS::AccessAnalyzer::InternalAccessFindingsStatistics},
+      {unused_access_findings_statistics, UnusedAccessFindingsStatistics, AWS::AccessAnalyzer::UnusedAccessFindingsStatistics},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "externalAccessFindingsStatistics" then Variants::ExternalAccessFindingsStatistics.new(pull)
+                 when "internalAccessFindingsStatistics" then Variants::InternalAccessFindingsStatistics.new(pull)
+                 when "unusedAccessFindingsStatistics"   then Variants::UnusedAccessFindingsStatistics.new(pull)
+                 else                                         Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "FindingsStatistics",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "FindingsStatistics",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::ExternalAccessFindingsStatistics then "externalAccessFindingsStatistics"
+              in Variants::InternalAccessFindingsStatistics then "internalAccessFindingsStatistics"
+              in Variants::UnusedAccessFindingsStatistics   then "unusedAccessFindingsStatistics"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::FindingsStatistics::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::FindingsStatistics.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::FindingsStatistics.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::FindingsStatistics.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::FindingsStatistics.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  class GenerateFindingRecommendationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # used to generate the finding recommendation.
+    member analyzer_arn : ::String, "analyzerArn", ignore_serialize: true, required: true, http: {location: :query, wire: "analyzerArn"}
+
+    # **Required.**
+    # The unique ID for the finding recommendation.
+    member id : ::String, "id", ignore_serialize: true, required: true, http: {location: :label, wire: "id"}
+
+    define_shape_methods
+  end
+
+  # Contains the text for the generated policy.
+  class GeneratedPolicy
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The text to use as the content for the new policy. The policy is
+    # created using the
+    # [CreatePolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreatePolicy.html)
+    # action.
+    member policy : ::String, "policy", required: true
+
+    define_shape_methods
+  end
+
+  # Contains the generated policy details.
+  class GeneratedPolicyProperties
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the IAM entity (user or role) for which you are generating
+    # a policy.
+    member principal_arn : ::String, "principalArn", required: true
+
+    # This value is set to `true` if the generated policy contains all
+    # possible actions for a service that IAM Access Analyzer identified
+    # from the CloudTrail trail that you specified, and `false` otherwise.
+    member is_complete : ::Bool, "isComplete"
+
+    # Lists details about the `Trail` used to generated policy.
+    member cloud_trail_properties : AWS::AccessAnalyzer::CloudTrailProperties, "cloudTrailProperties"
+
+    define_shape_methods
+  end
+
+  # Contains the text for the generated policy and its details.
+  class GeneratedPolicyResult
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A `GeneratedPolicyProperties` object that contains properties of the
+    # generated policy.
+    member properties : AWS::AccessAnalyzer::GeneratedPolicyProperties, "properties", required: true
+
+    # The text to use as the content for the new policy. The policy is
+    # created using the
+    # [CreatePolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreatePolicy.html)
+    # action.
+    member generated_policies : ::Array(AWS::AccessAnalyzer::GeneratedPolicy), "generatedPolicies"
+
+    define_shape_methods
+  end
+
+  class GetAccessPreviewRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The unique ID for the access preview.
+    member access_preview_id : ::String, "accessPreviewId", ignore_serialize: true, required: true, http: {location: :label, wire: "accessPreviewId"}
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # used to generate the access preview.
+    member analyzer_arn : ::String, "analyzerArn", ignore_serialize: true, required: true, http: {location: :query, wire: "analyzerArn"}
+
+    define_shape_methods
+  end
+
+  class GetAccessPreviewResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # An object that contains information about the access preview.
+    member access_preview : AWS::AccessAnalyzer::AccessPreview, "accessPreview", required: true
+
+    define_shape_methods
+  end
+
+  # Retrieves an analyzed resource.
+  class GetAnalyzedResourceRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # to retrieve information from.
+    member analyzer_arn : ::String, "analyzerArn", ignore_serialize: true, required: true, http: {location: :query, wire: "analyzerArn"}
+
+    # **Required.**
+    # The ARN of the resource to retrieve information about.
+    member resource_arn : ::String, "resourceArn", ignore_serialize: true, required: true, http: {location: :query, wire: "resourceArn"}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class GetAnalyzedResourceResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # An `AnalyzedResource` object that contains information that IAM Access
+    # Analyzer found when it analyzed the resource.
+    member resource : AWS::AccessAnalyzer::AnalyzedResource, "resource"
+
+    define_shape_methods
+  end
+
+  # Retrieves an analyzer.
+  class GetAnalyzerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer retrieved.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class GetAnalyzerResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # An `AnalyzerSummary` object that contains information about the
+    # analyzer.
+    member analyzer : AWS::AccessAnalyzer::AnalyzerSummary, "analyzer", required: true
+
+    define_shape_methods
+  end
+
+  # Retrieves an archive rule.
+  class GetArchiveRuleRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer to retrieve rules from.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    # **Required.**
+    # The name of the rule to retrieve.
+    member rule_name : ::String, "ruleName", ignore_serialize: true, required: true, http: {location: :label, wire: "ruleName"}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class GetArchiveRuleResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member archive_rule : AWS::AccessAnalyzer::ArchiveRuleSummary, "archiveRule", required: true
+
+    define_shape_methods
+  end
+
+  class GetFindingRecommendationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # used to generate the finding recommendation.
+    member analyzer_arn : ::String, "analyzerArn", ignore_serialize: true, required: true, http: {location: :query, wire: "analyzerArn"}
+
+    # **Required.**
+    # The unique ID for the finding recommendation.
+    member id : ::String, "id", ignore_serialize: true, required: true, http: {location: :label, wire: "id"}
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    define_shape_methods
+  end
+
+  class GetFindingRecommendationResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The time at which the retrieval of the finding recommendation was
+    # started.
+    member started_at : ::Time, "startedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The ARN of the resource of the finding.
+    member resource_arn : ::String, "resourceArn", required: true
+
+    # **Required.**
+    # The type of recommendation for the finding.
+    member recommendation_type : (AWS::AccessAnalyzer::RecommendationType | ::String), "recommendationType", converter: AWS::AccessAnalyzer::Converters::RecommendationType, required: true
+
+    # **Required.**
+    # The status of the retrieval of the finding recommendation.
+    member status : (AWS::AccessAnalyzer::Status | ::String), "status", converter: AWS::AccessAnalyzer::Converters::Status, required: true
+
+    # The time at which the retrieval of the finding recommendation was
+    # completed.
+    member completed_at : ::Time, "completedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    # Detailed information about the reason that the retrieval of a
+    # recommendation for the finding failed.
+    member error : AWS::AccessAnalyzer::RecommendationError, "error"
+
+    # A group of recommended steps for the finding.
+    member recommended_steps : ::Array(AWS::AccessAnalyzer::RecommendedStep::Type), "recommendedSteps", converter: AWS::AccessAnalyzer::RecommendedStep::JSONArrayConverter
+
+    define_shape_methods
+  end
+
+  # Retrieves a finding.
+  class GetFindingRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # that generated the finding.
+    member analyzer_arn : ::String, "analyzerArn", ignore_serialize: true, required: true, http: {location: :query, wire: "analyzerArn"}
+
+    # **Required.**
+    # The ID of the finding to retrieve.
+    member id : ::String, "id", ignore_serialize: true, required: true, http: {location: :label, wire: "id"}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class GetFindingResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A `finding` object that contains finding details.
+    member finding : AWS::AccessAnalyzer::Finding, "finding"
+
+    define_shape_methods
+  end
+
+  class GetFindingV2Request
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # that generated the finding.
+    member analyzer_arn : ::String, "analyzerArn", ignore_serialize: true, required: true, http: {location: :query, wire: "analyzerArn"}
+
+    # **Required.**
+    # The ID of the finding to retrieve.
+    member id : ::String, "id", ignore_serialize: true, required: true, http: {location: :label, wire: "id"}
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    define_shape_methods
+  end
+
+  class GetFindingV2Response
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The time at which the resource-based policy or IAM entity that
+    # generated the finding was analyzed.
+    member analyzed_at : ::Time, "analyzedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The time at which the finding was created.
+    member created_at : ::Time, "createdAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The ID of the finding to retrieve.
+    member id : ::String, "id", required: true
+
+    # **Required.**
+    # The type of the resource identified in the finding.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType, required: true
+
+    # **Required.**
+    # Tye Amazon Web Services account ID that owns the resource.
+    member resource_owner_account : ::String, "resourceOwnerAccount", required: true
+
+    # **Required.**
+    # The status of the finding.
+    member status : (AWS::AccessAnalyzer::FindingStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::FindingStatus, required: true
+
+    # **Required.**
+    # The time at which the finding was updated.
+    member updated_at : ::Time, "updatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # A localized message that explains the finding and provides guidance on
+    # how to address it.
+    member finding_details : ::Array(AWS::AccessAnalyzer::FindingDetails::Type), "findingDetails", converter: AWS::AccessAnalyzer::FindingDetails::JSONArrayConverter, required: true
+
+    # An error.
+    member error : ::String, "error"
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    # The resource that generated the finding.
+    member resource : ::String, "resource"
+
+    # The type of the finding. For external access analyzers, the type is
+    # `ExternalAccess`. For unused access analyzers, the type can be
+    # `UnusedIAMRole`, `UnusedIAMUserAccessKey`, `UnusedIAMUserPassword`, or
+    # `UnusedPermission`. For internal access analyzers, the type is
+    # `InternalAccess`.
+    member finding_type : (AWS::AccessAnalyzer::FindingType | ::String), "findingType", converter: AWS::AccessAnalyzer::Converters::FindingType
+
+    define_shape_methods
+  end
+
+  class GetFindingsStatisticsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # used to generate the statistics.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    define_shape_methods
+  end
+
+  class GetFindingsStatisticsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A group of external access or unused access findings statistics.
+    member findings_statistics : ::Array(AWS::AccessAnalyzer::FindingsStatistics::Type), "findingsStatistics", converter: AWS::AccessAnalyzer::FindingsStatistics::JSONArrayConverter
+
+    # The time at which the retrieval of the findings statistics was last
+    # updated. If the findings statistics have not been previously retrieved
+    # for the specified analyzer, this field will not be populated.
+    member last_updated_at : ::Time, "lastUpdatedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  class GetGeneratedPolicyRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The `JobId` that is returned by the `StartPolicyGeneration` operation.
+    # The `JobId` can be used with `GetGeneratedPolicy` to retrieve the
+    # generated policies or used with `CancelPolicyGeneration` to cancel the
+    # policy generation request.
+    member job_id : ::String, "jobId", ignore_serialize: true, required: true, http: {location: :label, wire: "jobId"}
+
+    # The level of detail that you want to generate. You can specify whether
+    # to generate policies with placeholders for resource ARNs for actions
+    # that support resource level granularity in policies.
+    #
+    # For example, in the resource section of a policy, you can receive a
+    # placeholder such as `"Resource":"arn:aws:s3:::${BucketName}"` instead
+    # of `"*"`.
+    member include_resource_placeholders : ::Bool, "includeResourcePlaceholders", ignore_serialize: true, http: {location: :query, wire: "includeResourcePlaceholders"}
+
+    # The level of detail that you want to generate. You can specify whether
+    # to generate service-level policies.
+    #
+    # IAM Access Analyzer uses `iam:servicelastaccessed` to identify
+    # services that have been used recently to create this service-level
+    # template.
+    member include_service_level_template : ::Bool, "includeServiceLevelTemplate", ignore_serialize: true, http: {location: :query, wire: "includeServiceLevelTemplate"}
+
+    define_shape_methods
+  end
+
+  class GetGeneratedPolicyResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A `GeneratedPolicyDetails` object that contains details about the
+    # generated policy.
+    member job_details : AWS::AccessAnalyzer::JobDetails, "jobDetails", required: true
+
+    # **Required.**
+    # A `GeneratedPolicyResult` object that contains the generated policies
+    # and associated details.
+    member generated_policy_result : AWS::AccessAnalyzer::GeneratedPolicyResult, "generatedPolicyResult", required: true
+
+    define_shape_methods
+  end
+
+  # The proposed access control configuration for an IAM role. You can
+  # propose a configuration for a new IAM role or an existing IAM role that
+  # you own by specifying the trust policy. If the configuration is for a
+  # new IAM role, you must specify the trust policy. If the configuration is
+  # for an existing IAM role that you own and you do not propose the trust
+  # policy, the access preview uses the existing trust policy for the role.
+  # The proposed trust policy cannot be an empty string. For more
+  # information about role trust policy limits, see [IAM and STS
+  # quotas](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html).
+  class IamRoleConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed trust policy for the IAM role.
+    member trust_policy : ::String, "trustPolicy"
+
+    define_shape_methods
+  end
+
+  # An criterion statement in an archive rule. Each archive rule may have
+  # multiple criteria.
+  class InlineArchiveRule
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the rule.
+    member rule_name : ::String, "ruleName", required: true
+
+    # **Required.**
+    # The condition and values for a criterion.
+    member filter : ::Hash(::String, AWS::AccessAnalyzer::Criterion), "filter", required: true
+
+    define_shape_methods
+  end
+
+  # Contains information about analysis rules for the internal access
+  # analyzer. Analysis rules determine which entities will generate findings
+  # based on the criteria you define when you create the rule.
+  class InternalAccessAnalysisRule
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of rules for the internal access analyzer containing criteria
+    # to include in analysis. Only resources that meet the rule criteria
+    # will generate findings.
+    member inclusions : ::Array(AWS::AccessAnalyzer::InternalAccessAnalysisRuleCriteria), "inclusions"
+
+    define_shape_methods
+  end
+
+  # The criteria for an analysis rule for an internal access analyzer.
+  class InternalAccessAnalysisRuleCriteria
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of Amazon Web Services account IDs to apply to the internal
+    # access analysis rule criteria. Account IDs can only be applied to the
+    # analysis rule criteria for organization-level analyzers.
+    member account_ids : ::Array(::String), "accountIds"
+
+    # A list of resource types to apply to the internal access analysis rule
+    # criteria. The analyzer will only generate findings for resources of
+    # these types. These resource types are currently supported for internal
+    # access analyzers:
+    #
+    # - `AWS::S3::Bucket`
+    # - `AWS::RDS::DBSnapshot`
+    # - `AWS::RDS::DBClusterSnapshot`
+    # - `AWS::S3Express::DirectoryBucket`
+    # - `AWS::DynamoDB::Table`
+    # - `AWS::DynamoDB::Stream`
+    member resource_types : ::Array((AWS::AccessAnalyzer::ResourceType | ::String)), "resourceTypes", converter: ::JSON::ArrayConverter(AWS::AccessAnalyzer::Converters::ResourceType)
+
+    # A list of resource ARNs to apply to the internal access analysis rule
+    # criteria. The analyzer will only generate findings for resources that
+    # match these ARNs.
+    member resource_arns : ::Array(::String), "resourceArns"
+
+    define_shape_methods
+  end
+
+  # Specifies the configuration of an internal access analyzer for an Amazon
+  # Web Services organization or account. This configuration determines how
+  # the analyzer evaluates internal access within your Amazon Web Services
+  # environment.
+  class InternalAccessConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # Contains information about analysis rules for the internal access
+    # analyzer. These rules determine which resources and access patterns
+    # will be analyzed.
+    member analysis_rule : AWS::AccessAnalyzer::InternalAccessAnalysisRule, "analysisRule"
+
+    define_shape_methods
+  end
+
+  # Contains information about an internal access finding. This includes
+  # details about the access that was identified within your Amazon Web
+  # Services organization or account.
+  class InternalAccessDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The action in the analyzed policy statement that has internal access
+    # permission to use.
+    member action : ::Array(::String), "action"
+
+    # The condition in the analyzed policy statement that resulted in an
+    # internal access finding.
+    member condition : ::Hash(::String, ::String), "condition"
+
+    # The principal that has access to a resource within the internal
+    # environment.
+    member principal : ::Hash(::String, ::String), "principal"
+
+    # The Amazon Web Services account ID that owns the principal identified
+    # in the internal access finding.
+    member principal_owner_account : ::String, "principalOwnerAccount"
+
+    # The type of internal access identified in the finding. This indicates
+    # how the access is granted within your Amazon Web Services environment.
+    member access_type : (AWS::AccessAnalyzer::InternalAccessType | ::String), "accessType", converter: AWS::AccessAnalyzer::Converters::InternalAccessType
+
+    # The type of principal identified in the internal access finding, such
+    # as IAM role or IAM user.
+    member principal_type : (AWS::AccessAnalyzer::PrincipalType | ::String), "principalType", converter: AWS::AccessAnalyzer::Converters::PrincipalType
+
+    # The sources of the internal access finding. This indicates how the
+    # access that generated the finding is granted within your Amazon Web
+    # Services environment.
+    member sources : ::Array(AWS::AccessAnalyzer::FindingSource), "sources"
+
+    # The type of restriction applied to the finding by the resource owner
+    # with an Organizations resource control policy (RCP).
+    #
+    # - `APPLICABLE`: There is an RCP present in the organization but IAM
+    #   Access Analyzer does not include it in the evaluation of effective
+    #   permissions. For example, if `s3:DeleteObject` is blocked by the RCP
+    #   and the restriction is `APPLICABLE`, then `s3:DeleteObject` would
+    #   still be included in the list of actions for the finding. Only
+    #   applicable to internal access findings with the account as the zone
+    #   of trust.
+    # - `FAILED_TO_EVALUATE_RCP`: There was an error evaluating the RCP.
+    # - `NOT_APPLICABLE`: There was no RCP present in the organization. For
+    #   internal access findings with the account as the zone of trust,
+    #   `NOT_APPLICABLE` could also indicate that there was no RCP
+    #   applicable to the resource.
+    # - `APPLIED`: An RCP is present in the organization and IAM Access
+    #   Analyzer included it in the evaluation of effective permissions. For
+    #   example, if `s3:DeleteObject` is blocked by the RCP and the
+    #   restriction is `APPLIED`, then `s3:DeleteObject` would not be
+    #   included in the list of actions for the finding. Only applicable to
+    #   internal access findings with the organization as the zone of trust.
+    member resource_control_policy_restriction : (AWS::AccessAnalyzer::ResourceControlPolicyRestriction | ::String), "resourceControlPolicyRestriction", converter: AWS::AccessAnalyzer::Converters::ResourceControlPolicyRestriction
+
+    # The type of restriction applied to the finding by an Organizations
+    # service control policy (SCP).
+    #
+    # - `APPLICABLE`: There is an SCP present in the organization but IAM
+    #   Access Analyzer does not include it in the evaluation of effective
+    #   permissions. Only applicable to internal access findings with the
+    #   account as the zone of trust.
+    # - `FAILED_TO_EVALUATE_SCP`: There was an error evaluating the SCP.
+    # - `NOT_APPLICABLE`: There was no SCP present in the organization. For
+    #   internal access findings with the account as the zone of trust,
+    #   `NOT_APPLICABLE` could also indicate that there was no SCP
+    #   applicable to the principal.
+    # - `APPLIED`: An SCP is present in the organization and IAM Access
+    #   Analyzer included it in the evaluation of effective permissions.
+    #   Only applicable to internal access findings with the organization as
+    #   the zone of trust.
+    member service_control_policy_restriction : (AWS::AccessAnalyzer::ServiceControlPolicyRestriction | ::String), "serviceControlPolicyRestriction", converter: AWS::AccessAnalyzer::Converters::ServiceControlPolicyRestriction
+
+    define_shape_methods
+  end
+
+  # Provides aggregate statistics about the findings for the specified
+  # internal access analyzer. This includes counts of active, archived, and
+  # resolved findings.
+  class InternalAccessFindingsStatistics
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The total number of active findings for each resource type of the
+    # specified internal access analyzer.
+    member resource_type_statistics : ::Hash((AWS::AccessAnalyzer::ResourceType | ::String), AWS::AccessAnalyzer::InternalAccessResourceTypeDetails), "resourceTypeStatistics", converter: AWS::JSON::EnumKeyedHashConverter(::AWS::AccessAnalyzer::ResourceType, AWS::JSON::IdentityConverter(AWS::AccessAnalyzer::InternalAccessResourceTypeDetails))
+
+    # The number of active findings for the specified internal access
+    # analyzer.
+    member total_active_findings : ::Int32, "totalActiveFindings"
+
+    # The number of archived findings for the specified internal access
+    # analyzer.
+    member total_archived_findings : ::Int32, "totalArchivedFindings"
+
+    # The number of resolved findings for the specified internal access
+    # analyzer.
+    member total_resolved_findings : ::Int32, "totalResolvedFindings"
+
+    define_shape_methods
+  end
+
+  # Contains information about the total number of active, archived, and
+  # resolved findings for a resource type of an internal access analyzer.
+  class InternalAccessResourceTypeDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The total number of active findings for the resource type in the
+    # internal access analyzer.
+    member total_active_findings : ::Int32, "totalActiveFindings"
+
+    # The total number of resolved findings for the resource type in the
+    # internal access analyzer.
+    member total_resolved_findings : ::Int32, "totalResolvedFindings"
+
+    # The total number of archived findings for the resource type in the
+    # internal access analyzer.
+    member total_archived_findings : ::Int32, "totalArchivedFindings"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::InternalAccessType, InternalAccessType,
+    {IntraAccount, "INTRA_ACCOUNT", ""},
+    {IntraOrg, "INTRA_ORG", ""},
+  )
+
+  struct InternalServerExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    member message : ::String, "message"
+
+    # The seconds to wait to retry.
+    member retry_after_seconds : ::Int32, "retryAfterSeconds", ignore: true, http: {location: :header, wire: "Retry-After"}
+
+    define_shape_methods
+  end
+
+  # Internal server error.
+  class InternalServerException < ServiceError
+    json_error InternalServerExceptionPayload, message: message, message_key: "message", http: true
+  end
+
+  # This configuration sets the network origin for the Amazon S3 access
+  # point or multi-region access point to `Internet`.
+  class InternetConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    define_shape_methods
+  end
+
+  struct InvalidParameterExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # The specified parameter is invalid.
+  class InvalidParameterException < ServiceError
+    json_error InvalidParameterExceptionPayload, message: message, message_key: "message"
+  end
+
+  # Contains details about the policy generation request.
+  class JobDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The `JobId` that is returned by the `StartPolicyGeneration` operation.
+    # The `JobId` can be used with `GetGeneratedPolicy` to retrieve the
+    # generated policies or used with `CancelPolicyGeneration` to cancel the
+    # policy generation request.
+    member job_id : ::String, "jobId", required: true
+
+    # **Required.**
+    # The status of the job request.
+    member status : (AWS::AccessAnalyzer::JobStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::JobStatus, required: true
+
+    # **Required.**
+    # A timestamp of when the job was started.
+    member started_on : ::Time, "startedOn", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # A timestamp of when the job was completed.
+    member completed_on : ::Time, "completedOn", converter: AWS::JSON::DateTimeStringConverter
+
+    # The job error for the policy generation request.
+    member job_error : AWS::AccessAnalyzer::JobError, "jobError"
+
+    define_shape_methods
+  end
+
+  # Contains the details about the policy generation error.
+  class JobError
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The job error code.
+    member code : (AWS::AccessAnalyzer::JobErrorCode | ::String), "code", converter: AWS::AccessAnalyzer::Converters::JobErrorCode, required: true
+
+    # **Required.**
+    # Specific information about the error. For example, which service quota
+    # was exceeded or which resource was not found.
+    member message : ::String, "message", required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::JobErrorCode, JobErrorCode,
+    {AuthorizationError, "AUTHORIZATION_ERROR", ""},
+    {ResourceNotFoundError, "RESOURCE_NOT_FOUND_ERROR", ""},
+    {ServiceQuotaExceededError, "SERVICE_QUOTA_EXCEEDED_ERROR", ""},
+    {ServiceError, "SERVICE_ERROR", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::JobStatus, JobStatus,
+    {InProgress, "IN_PROGRESS", ""},
+    {Succeeded, "SUCCEEDED", ""},
+    {Failed, "FAILED", ""},
+    {Canceled, "CANCELED", ""},
+  )
+
+  # A proposed grant configuration for a KMS key. For more information, see
+  # [CreateGrant](https://docs.aws.amazon.com/kms/latest/APIReference/API_CreateGrant.html).
+  class KmsGrantConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # A list of operations that the grant permits.
+    member operations : ::Array((AWS::AccessAnalyzer::KmsGrantOperation | ::String)), "operations", converter: ::JSON::ArrayConverter(AWS::AccessAnalyzer::Converters::KmsGrantOperation), required: true
+
+    # **Required.**
+    # The principal that is given permission to perform the operations that
+    # the grant permits.
+    member grantee_principal : ::String, "granteePrincipal", required: true
+
+    # **Required.**
+    # The Amazon Web Services account under which the grant was issued. The
+    # account is used to propose KMS grants issued by accounts other than
+    # the owner of the key.
+    member issuing_account : ::String, "issuingAccount", required: true
+
+    # The principal that is given permission to retire the grant by using
+    # [RetireGrant](https://docs.aws.amazon.com/kms/latest/APIReference/API_RetireGrant.html)
+    # operation.
+    member retiring_principal : ::String, "retiringPrincipal"
+
+    # Use this structure to propose allowing [cryptographic
+    # operations](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#cryptographic-operations)
+    # in the grant only when the operation request includes the specified
+    # [encryption
+    # context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context).
+    member constraints : AWS::AccessAnalyzer::KmsGrantConstraints, "constraints"
+
+    define_shape_methods
+  end
+
+  # Use this structure to propose allowing [cryptographic
+  # operations](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#cryptographic-operations)
+  # in the grant only when the operation request includes the specified
+  # [encryption
+  # context](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#encrypt_context).
+  # You can specify only one type of encryption context. An empty map is
+  # treated as not specified. For more information, see
+  # [GrantConstraints](https://docs.aws.amazon.com/kms/latest/APIReference/API_GrantConstraints.html).
+  class KmsGrantConstraints
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of key-value pairs that must match the encryption context in
+    # the [cryptographic
+    # operation](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#cryptographic-operations)
+    # request. The grant allows the operation only when the encryption
+    # context in the request is the same as the encryption context specified
+    # in this constraint.
+    member encryption_context_equals : ::Hash(::String, ::String), "encryptionContextEquals"
+
+    # A list of key-value pairs that must be included in the encryption
+    # context of the [cryptographic
+    # operation](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#cryptographic-operations)
+    # request. The grant allows the cryptographic operation only when the
+    # encryption context in the request includes the key-value pairs
+    # specified in this constraint, although it can include additional
+    # key-value pairs.
+    member encryption_context_subset : ::Hash(::String, ::String), "encryptionContextSubset"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::KmsGrantOperation, KmsGrantOperation,
+    {CreateGrant, "CreateGrant", ""},
+    {Decrypt, "Decrypt", ""},
+    {DescribeKey, "DescribeKey", ""},
+    {Encrypt, "Encrypt", ""},
+    {GenerateDataKey, "GenerateDataKey", ""},
+    {GenerateDataKeyPair, "GenerateDataKeyPair", ""},
+    {GenerateDataKeyPairWithoutPlaintext, "GenerateDataKeyPairWithoutPlaintext", ""},
+    {GenerateDataKeyWithoutPlaintext, "GenerateDataKeyWithoutPlaintext", ""},
+    {GetPublicKey, "GetPublicKey", ""},
+    {ReencryptFrom, "ReEncryptFrom", ""},
+    {ReencryptTo, "ReEncryptTo", ""},
+    {RetireGrant, "RetireGrant", ""},
+    {Sign, "Sign", ""},
+    {Verify, "Verify", ""},
+  )
+
+  # Proposed access control configuration for a KMS key. You can propose a
+  # configuration for a new KMS key or an existing KMS key that you own by
+  # specifying the key policy and KMS grant configuration. If the
+  # configuration is for an existing key and you do not specify the key
+  # policy, the access preview uses the existing policy for the key. If the
+  # access preview is for a new resource and you do not specify the key
+  # policy, then the access preview uses the default key policy. The
+  # proposed key policy cannot be an empty string. For more information, see
+  # [Default key
+  # policy](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html#key-policy-default).
+  # For more information about key policy limits, see [Resource
+  # quotas](https://docs.aws.amazon.com/kms/latest/developerguide/resource-limits.html).
+  class KmsKeyConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # Resource policy configuration for the KMS key. The only valid value
+    # for the name of the key policy is `default`. For more information, see
+    # [Default key
+    # policy](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html#key-policy-default).
+    member key_policies : ::Hash(::String, ::String), "keyPolicies"
+
+    # A list of proposed grant configurations for the KMS key. If the
+    # proposed grant configuration is for an existing key, the access
+    # preview uses the proposed list of grant configurations in place of the
+    # existing grants. Otherwise, the access preview uses the existing
+    # grants for the key.
+    member grants : ::Array(AWS::AccessAnalyzer::KmsGrantConfiguration), "grants"
+
+    define_shape_methods
+  end
+
+  class ListAccessPreviewFindingsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The unique ID for the access preview.
+    member access_preview_id : ::String, "accessPreviewId", ignore_serialize: true, required: true, http: {location: :label, wire: "accessPreviewId"}
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # used to generate the access.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # Criteria to filter the returned findings.
+    member filter : ::Hash(::String, AWS::AccessAnalyzer::Criterion), "filter"
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListAccessPreviewFindingsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A list of access preview findings that match the specified filter
+    # criteria.
+    member findings : ::Array(AWS::AccessAnalyzer::AccessPreviewFinding), "findings", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListAccessPreviewsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # used to generate the access preview.
+    member analyzer_arn : ::String, "analyzerArn", ignore_serialize: true, required: true, http: {location: :query, wire: "analyzerArn"}
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    define_shape_methods
+  end
+
+  class ListAccessPreviewsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A list of access previews retrieved for the analyzer.
+    member access_previews : ::Array(AWS::AccessAnalyzer::AccessPreviewSummary), "accessPreviews", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  # Retrieves a list of resources that have been analyzed.
+  class ListAnalyzedResourcesRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # to retrieve a list of analyzed resources from.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # The type of resource.
+    member resource_type : (AWS::AccessAnalyzer::ResourceType | ::String), "resourceType", converter: AWS::AccessAnalyzer::Converters::ResourceType
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class ListAnalyzedResourcesResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A list of resources that were analyzed.
+    member analyzed_resources : ::Array(AWS::AccessAnalyzer::AnalyzedResourceSummary), "analyzedResources", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  # Retrieves a list of analyzers.
+  class ListAnalyzersRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    # The type of analyzer.
+    member type_ : (AWS::AccessAnalyzer::Type | ::String), "type", converter: AWS::AccessAnalyzer::Converters::Type, ignore_serialize: true, http: {location: :query, wire: "type"}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class ListAnalyzersResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The analyzers retrieved.
+    member analyzers : ::Array(AWS::AccessAnalyzer::AnalyzerSummary), "analyzers", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  # Retrieves a list of archive rules created for the specified analyzer.
+  class ListArchiveRulesRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer to retrieve rules from.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    # The maximum number of results to return in the request.
+    member max_results : ::Int32, "maxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class ListArchiveRulesResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A list of archive rules created for the specified analyzer.
+    member archive_rules : ::Array(AWS::AccessAnalyzer::ArchiveRuleSummary), "archiveRules", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  # Retrieves a list of findings generated by the specified analyzer.
+  class ListFindingsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # to retrieve findings from.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # A filter to match for the findings to return.
+    member filter : ::Hash(::String, AWS::AccessAnalyzer::Criterion), "filter"
+
+    # The sort order for the findings returned.
+    member sort : AWS::AccessAnalyzer::SortCriteria, "sort"
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class ListFindingsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A list of findings retrieved from the analyzer that match the filter
+    # criteria specified, if any.
+    member findings : ::Array(AWS::AccessAnalyzer::FindingSummary), "findings", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListFindingsV2Request
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # to retrieve findings from.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # A filter to match for the findings to return.
+    member filter : ::Hash(::String, AWS::AccessAnalyzer::Criterion), "filter"
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults"
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    member sort : AWS::AccessAnalyzer::SortCriteria, "sort"
+
+    define_shape_methods
+  end
+
+  class ListFindingsV2Response
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A list of findings retrieved from the analyzer that match the filter
+    # criteria specified, if any.
+    member findings : ::Array(AWS::AccessAnalyzer::FindingSummaryV2), "findings", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListPolicyGenerationsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The ARN of the IAM entity (user or role) for which you are generating
+    # a policy. Use this with `ListGeneratedPolicies` to filter the results
+    # to only include results for a specific principal.
+    member principal_arn : ::String, "principalArn", ignore_serialize: true, http: {location: :query, wire: "principalArn"}
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    define_shape_methods
+  end
+
+  class ListPolicyGenerationsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A `PolicyGeneration` object that contains details about the generated
+    # policy.
+    member policy_generations : ::Array(AWS::AccessAnalyzer::PolicyGeneration), "policyGenerations", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  # Retrieves a list of tags applied to the specified resource.
+  class ListTagsForResourceRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The ARN of the resource to retrieve tags from.
+    member resource_arn : ::String, "resourceArn", ignore_serialize: true, required: true, http: {location: :label, wire: "resourceArn"}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class ListTagsForResourceResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The tags that are applied to the specified resource.
+    member tags : ::Hash(::String, ::String), "tags"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::Locale, Locale,
+    {De, "DE", ""},
+    {En, "EN", ""},
+    {Es, "ES", ""},
+    {Fr, "FR", ""},
+    {It, "IT", ""},
+    {Ja, "JA", ""},
+    {Ko, "KO", ""},
+    {PtBr, "PT_BR", ""},
+    {ZhCn, "ZH_CN", ""},
+    {ZhTw, "ZH_TW", ""},
+  )
+
+  # A location in a policy that is represented as a path through the JSON
+  # representation and a corresponding span.
+  class Location
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A path in a policy, represented as a sequence of path elements.
+    member path : ::Array(AWS::AccessAnalyzer::PathElement::Type), "path", converter: AWS::AccessAnalyzer::PathElement::JSONArrayConverter, required: true
+
+    # **Required.**
+    # A span in a policy.
+    member span : AWS::AccessAnalyzer::Span, "span", required: true
+
+    define_shape_methods
+  end
+
+  # The proposed `InternetConfiguration` or `VpcConfiguration` to apply to the
+  # Amazon S3 access point. You can make the access point accessible from the
+  # internet, or you can specify that all requests made through that access
+  # point must originate from a specific virtual private cloud (VPC). You can
+  # specify only one type of network configuration. For more information, see
+  # [Creating access
+  # points](https://docs.aws.amazon.com/AmazonS3/latest/dev/creating-access-points.html).
+  module NetworkOriginConfiguration
+    module Readers
+      define_variant_readers(
+        {as_vpc_configuration, Variants::VpcConfiguration, AWS::AccessAnalyzer::VpcConfiguration},
+        {as_internet_configuration, Variants::InternetConfiguration, AWS::AccessAnalyzer::InternetConfiguration},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      class VpcConfiguration
+        getter value : AWS::AccessAnalyzer::VpcConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::VpcConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_vpc_configuration, AWS::AccessAnalyzer::VpcConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::VpcConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The configuration for the Amazon S3 access point or multi-region
+      # access point with an `Internet` origin.
+      class InternetConfiguration
+        getter value : AWS::AccessAnalyzer::InternetConfiguration
+
+        def initialize(@value : AWS::AccessAnalyzer::InternetConfiguration)
+        end
+
+        include Readers
+        override_variant_reader(as_internet_configuration, AWS::AccessAnalyzer::InternetConfiguration)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::InternetConfiguration.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::VpcConfiguration | Variants::InternetConfiguration | Unknown
+
+    define_variant_factories(
+      {vpc_configuration, VpcConfiguration, AWS::AccessAnalyzer::VpcConfiguration},
+      {internet_configuration, InternetConfiguration, AWS::AccessAnalyzer::InternetConfiguration},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "vpcConfiguration"      then Variants::VpcConfiguration.new(pull)
+                 when "internetConfiguration" then Variants::InternetConfiguration.new(pull)
+                 else                              Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "NetworkOriginConfiguration",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "NetworkOriginConfiguration",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::VpcConfiguration      then "vpcConfiguration"
+              in Variants::InternetConfiguration then "internetConfiguration"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::NetworkOriginConfiguration::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::NetworkOriginConfiguration.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::NetworkOriginConfiguration.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::NetworkOriginConfiguration.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::NetworkOriginConfiguration.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::OrderBy, OrderBy,
+    {Asc, "ASC", ""},
+    {Desc, "DESC", ""},
+  )
+
+  # A single element in a path through the JSON representation of a policy.
+  module PathElement
+    module Readers
+      define_variant_readers(
+        {as_index, Variants::Index, ::Int32},
+        {as_key, Variants::Key, ::String},
+        {as_substring, Variants::Substring, AWS::AccessAnalyzer::Substring},
+        {as_value, Variants::Value_, ::String},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # Refers to an index in a JSON array.
+      class Index
+        getter value : ::Int32
+
+        def initialize(@value : ::Int32)
+        end
+
+        include Readers
+        override_variant_reader(as_index, ::Int32)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(::Int32.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # Refers to a key in a JSON object.
+      class Key
+        getter value : ::String
+
+        def initialize(@value : ::String)
+        end
+
+        include Readers
+        override_variant_reader(as_key, ::String)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(::String.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # Refers to a substring of a literal string in a JSON object.
+      class Substring
+        getter value : AWS::AccessAnalyzer::Substring
+
+        def initialize(@value : AWS::AccessAnalyzer::Substring)
+        end
+
+        include Readers
+        override_variant_reader(as_substring, AWS::AccessAnalyzer::Substring)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::Substring.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # Refers to the value associated with a given key in a JSON object.
+      class Value_
+        getter value : ::String
+
+        def initialize(@value : ::String)
+        end
+
+        include Readers
+        override_variant_reader(as_value, ::String)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(::String.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::Index | Variants::Key | Variants::Substring | Variants::Value_ | Unknown
+
+    define_variant_factories(
+      {index, Index, ::Int32},
+      {key, Key, ::String},
+      {substring, Substring, AWS::AccessAnalyzer::Substring},
+      {value, Value_, ::String},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "index"     then Variants::Index.new(pull)
+                 when "key"       then Variants::Key.new(pull)
+                 when "substring" then Variants::Substring.new(pull)
+                 when "value"     then Variants::Value_.new(pull)
+                 else                  Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "PathElement",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "PathElement",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::Index     then "index"
+              in Variants::Key       then "key"
+              in Variants::Substring then "substring"
+              in Variants::Value_    then "value"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::PathElement::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::PathElement.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::PathElement.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::PathElement.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::PathElement.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  # Contains details about the policy generation status and properties.
+  class PolicyGeneration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The `JobId` that is returned by the `StartPolicyGeneration` operation.
+    # The `JobId` can be used with `GetGeneratedPolicy` to retrieve the
+    # generated policies or used with `CancelPolicyGeneration` to cancel the
+    # policy generation request.
+    member job_id : ::String, "jobId", required: true
+
+    # **Required.**
+    # The ARN of the IAM entity (user or role) for which you are generating
+    # a policy.
+    member principal_arn : ::String, "principalArn", required: true
+
+    # **Required.**
+    # The status of the policy generation request.
+    member status : (AWS::AccessAnalyzer::JobStatus | ::String), "status", converter: AWS::AccessAnalyzer::Converters::JobStatus, required: true
+
+    # **Required.**
+    # A timestamp of when the policy generation started.
+    member started_on : ::Time, "startedOn", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # A timestamp of when the policy generation was completed.
+    member completed_on : ::Time, "completedOn", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  # Contains the ARN details about the IAM entity for which the policy is
+  # generated.
+  class PolicyGenerationDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The ARN of the IAM entity (user or role) for which you are generating
+    # a policy.
+    member principal_arn : ::String, "principalArn", required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::PolicyType, PolicyType,
+    {IdentityPolicy, "IDENTITY_POLICY", ""},
+    {ResourcePolicy, "RESOURCE_POLICY", ""},
+    {ServiceControlPolicy, "SERVICE_CONTROL_POLICY", ""},
+    {ResourceControlPolicy, "RESOURCE_CONTROL_POLICY", ""},
+  )
+
+  # A position in a policy.
+  class Position
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The line of the position, starting from 1.
+    member line : ::Int32, "line", required: true
+
+    # **Required.**
+    # The column of the position, starting from 0.
+    member column : ::Int32, "column", required: true
+
+    # **Required.**
+    # The offset within the policy that corresponds to the position,
+    # starting from 0.
+    member offset : ::Int32, "offset", required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::PrincipalType, PrincipalType,
+    {IamRole, "IAM_ROLE", ""},
+    {IamUser, "IAM_USER", ""},
+  )
+
+  # The values for a manual Amazon RDS DB cluster snapshot attribute.
+  module RdsDbClusterSnapshotAttributeValue
+    module Readers
+      define_variant_readers(
+        {as_account_ids, Variants::AccountIds, ::Array(::String)},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # The Amazon Web Services account IDs that have access to the manual
+      # Amazon RDS DB cluster snapshot. If the value `all` is specified, then
+      # the Amazon RDS DB cluster snapshot is public and can be copied or
+      # restored by all Amazon Web Services accounts.
+      #
+      # - If the configuration is for an existing Amazon RDS DB cluster
+      #   snapshot and you do not specify the `accountIds` in
+      #   `RdsDbClusterSnapshotAttributeValue`, then the access preview uses
+      #   the existing shared `accountIds` for the snapshot.
+      # - If the access preview is for a new resource and you do not specify
+      #   the specify the `accountIds` in
+      #   `RdsDbClusterSnapshotAttributeValue`, then the access preview
+      #   considers the snapshot without any attributes.
+      # - To propose deletion of existing shared `accountIds`, you can specify
+      #   an empty list for `accountIds` in the
+      #   `RdsDbClusterSnapshotAttributeValue`.
+      class AccountIds
+        getter value : ::Array(::String)
+
+        def initialize(@value : ::Array(::String))
+        end
+
+        include Readers
+        override_variant_reader(as_account_ids, ::Array(::String))
+
+        def self.new(pull : ::JSON::PullParser)
+          arr = [] of ::String
+          pull.read_array { arr << ::String.new(pull) }
+          new(arr)
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::AccountIds | Unknown
+
+    define_variant_factories(
+      {account_ids, AccountIds, ::Array(::String)},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "accountIds" then Variants::AccountIds.new(pull)
+                 else                   Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "RdsDbClusterSnapshotAttributeValue",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "RdsDbClusterSnapshotAttributeValue",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::AccountIds then "accountIds"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::RdsDbClusterSnapshotAttributeValue::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::RdsDbClusterSnapshotAttributeValue.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::RdsDbClusterSnapshotAttributeValue.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::RdsDbClusterSnapshotAttributeValue.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::RdsDbClusterSnapshotAttributeValue.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  # The proposed access control configuration for an Amazon RDS DB cluster
+  # snapshot. You can propose a configuration for a new Amazon RDS DB
+  # cluster snapshot or an Amazon RDS DB cluster snapshot that you own by
+  # specifying the `RdsDbClusterSnapshotAttributeValue` and optional KMS
+  # encryption key. For more information, see
+  # [ModifyDBClusterSnapshotAttribute](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_ModifyDBClusterSnapshotAttribute.html).
+  class RdsDbClusterSnapshotConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The names and values of manual DB cluster snapshot attributes. Manual
+    # DB cluster snapshot attributes are used to authorize other Amazon Web
+    # Services accounts to restore a manual DB cluster snapshot. The only
+    # valid value for `AttributeName` for the attribute map is `restore`
+    member attributes : ::Hash(::String, AWS::AccessAnalyzer::RdsDbClusterSnapshotAttributeValue::Type), "attributes", converter: AWS::AccessAnalyzer::RdsDbClusterSnapshotAttributeValue::JSONHashValueConverter
+
+    # The KMS key identifier for an encrypted Amazon RDS DB cluster
+    # snapshot. The KMS key identifier is the key ARN, key ID, alias ARN, or
+    # alias name for the KMS key.
+    #
+    # - If the configuration is for an existing Amazon RDS DB cluster
+    #   snapshot and you do not specify the `kmsKeyId`, or you specify an
+    #   empty string, then the access preview uses the existing `kmsKeyId`
+    #   of the snapshot.
+    # - If the access preview is for a new resource and you do not specify
+    #   the specify the `kmsKeyId`, then the access preview considers the
+    #   snapshot as unencrypted.
+    member kms_key_id : ::String, "kmsKeyId"
+
+    define_shape_methods
+  end
+
+  # The name and values of a manual Amazon RDS DB snapshot attribute. Manual
+  # DB snapshot attributes are used to authorize other Amazon Web Services
+  # accounts to restore a manual DB snapshot.
+  module RdsDbSnapshotAttributeValue
+    module Readers
+      define_variant_readers(
+        {as_account_ids, Variants::AccountIds, ::Array(::String)},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # The Amazon Web Services account IDs that have access to the manual
+      # Amazon RDS DB snapshot. If the value `all` is specified, then the
+      # Amazon RDS DB snapshot is public and can be copied or restored by all
+      # Amazon Web Services accounts.
+      #
+      # - If the configuration is for an existing Amazon RDS DB snapshot and
+      #   you do not specify the `accountIds` in
+      #   `RdsDbSnapshotAttributeValue`, then the access preview uses the
+      #   existing shared `accountIds` for the snapshot.
+      # - If the access preview is for a new resource and you do not specify
+      #   the specify the `accountIds` in `RdsDbSnapshotAttributeValue`, then
+      #   the access preview considers the snapshot without any attributes.
+      # - To propose deletion of an existing shared `accountIds`, you can
+      #   specify an empty list for `accountIds` in the
+      #   `RdsDbSnapshotAttributeValue`.
+      class AccountIds
+        getter value : ::Array(::String)
+
+        def initialize(@value : ::Array(::String))
+        end
+
+        include Readers
+        override_variant_reader(as_account_ids, ::Array(::String))
+
+        def self.new(pull : ::JSON::PullParser)
+          arr = [] of ::String
+          pull.read_array { arr << ::String.new(pull) }
+          new(arr)
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::AccountIds | Unknown
+
+    define_variant_factories(
+      {account_ids, AccountIds, ::Array(::String)},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "accountIds" then Variants::AccountIds.new(pull)
+                 else                   Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "RdsDbSnapshotAttributeValue",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "RdsDbSnapshotAttributeValue",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::AccountIds then "accountIds"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::RdsDbSnapshotAttributeValue::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::RdsDbSnapshotAttributeValue.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::RdsDbSnapshotAttributeValue.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::RdsDbSnapshotAttributeValue.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::RdsDbSnapshotAttributeValue.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  # The proposed access control configuration for an Amazon RDS DB snapshot.
+  # You can propose a configuration for a new Amazon RDS DB snapshot or an
+  # Amazon RDS DB snapshot that you own by specifying the
+  # `RdsDbSnapshotAttributeValue` and optional KMS encryption key. For more
+  # information, see
+  # [ModifyDBSnapshotAttribute](https://docs.aws.amazon.com/AmazonRDS/latest/APIReference/API_ModifyDBSnapshotAttribute.html).
+  class RdsDbSnapshotConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The names and values of manual DB snapshot attributes. Manual DB
+    # snapshot attributes are used to authorize other Amazon Web Services
+    # accounts to restore a manual DB snapshot. The only valid value for
+    # `attributeName` for the attribute map is restore.
+    member attributes : ::Hash(::String, AWS::AccessAnalyzer::RdsDbSnapshotAttributeValue::Type), "attributes", converter: AWS::AccessAnalyzer::RdsDbSnapshotAttributeValue::JSONHashValueConverter
+
+    # The KMS key identifier for an encrypted Amazon RDS DB snapshot. The
+    # KMS key identifier is the key ARN, key ID, alias ARN, or alias name
+    # for the KMS key.
+    #
+    # - If the configuration is for an existing Amazon RDS DB snapshot and
+    #   you do not specify the `kmsKeyId`, or you specify an empty string,
+    #   then the access preview uses the existing `kmsKeyId` of the
+    #   snapshot.
+    # - If the access preview is for a new resource and you do not specify
+    #   the specify the `kmsKeyId`, then the access preview considers the
+    #   snapshot as unencrypted.
+    member kms_key_id : ::String, "kmsKeyId"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::ReasonCode, ReasonCode,
+    {AwsServiceAccessDisabled, "AWS_SERVICE_ACCESS_DISABLED", ""},
+    {DelegatedAdministratorDeregistered, "DELEGATED_ADMINISTRATOR_DEREGISTERED", ""},
+    {OrganizationDeleted, "ORGANIZATION_DELETED", ""},
+    {ServiceLinkedRoleCreationFailed, "SERVICE_LINKED_ROLE_CREATION_FAILED", ""},
+  )
+
+  # Contains information about the reasoning why a check for access passed
+  # or failed.
+  class ReasonSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A description of the reasoning of a result of checking for access.
+    member description : ::String, "description"
+
+    # The index number of the reason statement.
+    member statement_index : ::Int32, "statementIndex"
+
+    # The identifier for the reason statement.
+    member statement_id : ::String, "statementId"
+
+    define_shape_methods
+  end
+
+  # Contains information about the reason that the retrieval of a
+  # recommendation for a finding failed.
+  class RecommendationError
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The error code for a failed retrieval of a recommendation for a
+    # finding.
+    member code : ::String, "code", required: true
+
+    # **Required.**
+    # The error message for a failed retrieval of a recommendation for a
+    # finding.
+    member message : ::String, "message", required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::RecommendationType, RecommendationType,
+    {UnusedPermissionRecommendation, "UnusedPermissionRecommendation", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::RecommendedRemediationAction, RecommendedRemediationAction,
+    {CreatePolicy, "CREATE_POLICY", ""},
+    {DetachPolicy, "DETACH_POLICY", ""},
+  )
+
+  # Contains information about a recommended step for an unused access
+  # analyzer finding.
+  module RecommendedStep
+    module Readers
+      define_variant_readers(
+        {as_unused_permissions_recommended_step, Variants::UnusedPermissionsRecommendedStep, AWS::AccessAnalyzer::UnusedPermissionsRecommendedStep},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # A recommended step for an unused permissions finding.
+      class UnusedPermissionsRecommendedStep
+        getter value : AWS::AccessAnalyzer::UnusedPermissionsRecommendedStep
+
+        def initialize(@value : AWS::AccessAnalyzer::UnusedPermissionsRecommendedStep)
+        end
+
+        include Readers
+        override_variant_reader(as_unused_permissions_recommended_step, AWS::AccessAnalyzer::UnusedPermissionsRecommendedStep)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::AccessAnalyzer::UnusedPermissionsRecommendedStep.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::UnusedPermissionsRecommendedStep | Unknown
+
+    define_variant_factories(
+      {unused_permissions_recommended_step, UnusedPermissionsRecommendedStep, AWS::AccessAnalyzer::UnusedPermissionsRecommendedStep},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "unusedPermissionsRecommendedStep" then Variants::UnusedPermissionsRecommendedStep.new(pull)
+                 else                                         Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "RecommendedStep",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "RecommendedStep",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::UnusedPermissionsRecommendedStep then "unusedPermissionsRecommendedStep"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("AccessAnalyzer::RecommendedStep::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::AccessAnalyzer::RecommendedStep.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::AccessAnalyzer::RecommendedStep.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::AccessAnalyzer::RecommendedStep.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::AccessAnalyzer::RecommendedStep.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::ResourceControlPolicyRestriction, ResourceControlPolicyRestriction,
+    {Applicable, "APPLICABLE", ""},
+    {FailedToEvaluateRcp, "FAILED_TO_EVALUATE_RCP", ""},
+    {NotApplicable, "NOT_APPLICABLE", ""},
+    {Applied, "APPLIED", ""},
+  )
+
+  struct ResourceNotFoundExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member message : ::String, "message"
+
+    # **Required.**
+    # The ID of the resource.
+    member resource_id : ::String, "resourceId"
+
+    # **Required.**
+    # The type of the resource.
+    member resource_type : ::String, "resourceType"
+
+    define_shape_methods
+  end
+
+  # The specified resource could not be found.
+  class ResourceNotFoundException < ServiceError
+    json_error ResourceNotFoundExceptionPayload, message: message, message_key: "message"
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::ResourceType, ResourceType,
+    {AwsS3Bucket, "AWS::S3::Bucket", ""},
+    {AwsIamRole, "AWS::IAM::Role", ""},
+    {AwsSqsQueue, "AWS::SQS::Queue", ""},
+    {AwsLambdaFunction, "AWS::Lambda::Function", ""},
+    {AwsLambdaLayerversion, "AWS::Lambda::LayerVersion", ""},
+    {AwsKmsKey, "AWS::KMS::Key", ""},
+    {AwsSecretsmanagerSecret, "AWS::SecretsManager::Secret", ""},
+    {AwsEfsFilesystem, "AWS::EFS::FileSystem", ""},
+    {AwsEc2Snapshot, "AWS::EC2::Snapshot", ""},
+    {AwsEcrRepository, "AWS::ECR::Repository", ""},
+    {AwsRdsDbsnapshot, "AWS::RDS::DBSnapshot", ""},
+    {AwsRdsDbclustersnapshot, "AWS::RDS::DBClusterSnapshot", ""},
+    {AwsSnsTopic, "AWS::SNS::Topic", ""},
+    {AwsS3ExpressDirectorybucket, "AWS::S3Express::DirectoryBucket", ""},
+    {AwsDynamodbTable, "AWS::DynamoDB::Table", ""},
+    {AwsDynamodbStream, "AWS::DynamoDB::Stream", ""},
+    {AwsIamUser, "AWS::IAM::User", ""},
+  )
+
+  # Contains information about the total number of active cross-account and
+  # public findings for a resource type of an external access analyzer.
+  class ResourceTypeDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The total number of active public findings for the resource type.
+    member total_active_public : ::Int32, "totalActivePublic"
+
+    # The total number of active cross-account findings for the resource
+    # type.
+    member total_active_cross_account : ::Int32, "totalActiveCrossAccount"
+
+    # The total number of active errors for the resource type.
+    member total_active_errors : ::Int32, "totalActiveErrors"
+
+    define_shape_methods
+  end
+
+  # The configuration for an Amazon S3 access point or multi-region access
+  # point for the bucket. You can propose up to 10 access points or
+  # multi-region access points per bucket. If the proposed Amazon S3 access
+  # point configuration is for an existing bucket, the access preview uses
+  # the proposed access point configuration in place of the existing access
+  # points. To propose an access point without a policy, you can provide an
+  # empty string as the access point policy. For more information, see
+  # [Creating access
+  # points](https://docs.aws.amazon.com/AmazonS3/latest/dev/creating-access-points.html).
+  # For more information about access point policy limits, see [Access
+  # points restrictions and
+  # limitations](https://docs.aws.amazon.com/AmazonS3/latest/dev/access-points-restrictions-limitations.html).
+  class S3AccessPointConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The access point or multi-region access point policy.
+    member access_point_policy : ::String, "accessPointPolicy"
+
+    # The proposed `S3PublicAccessBlock` configuration to apply to this
+    # Amazon S3 access point or multi-region access point.
+    member public_access_block : AWS::AccessAnalyzer::S3PublicAccessBlockConfiguration, "publicAccessBlock"
+
+    # The proposed `Internet` and `VpcConfiguration` to apply to this Amazon
+    # S3 access point. `VpcConfiguration` does not apply to multi-region
+    # access points. If the access preview is for a new resource and neither
+    # is specified, the access preview uses `Internet` for the network
+    # origin. If the access preview is for an existing resource and neither
+    # is specified, the access preview uses the existing network origin.
+    member network_origin : AWS::AccessAnalyzer::NetworkOriginConfiguration::Type, "networkOrigin", converter: AWS::AccessAnalyzer::NetworkOriginConfiguration
+
+    define_shape_methods
+  end
+
+  # A proposed access control list grant configuration for an Amazon S3
+  # bucket. For more information, see [How to Specify an
+  # ACL](https://docs.aws.amazon.com/AmazonS3/latest/dev/acl-overview.html#setting-acls).
+  class S3BucketAclGrantConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The permissions being granted.
+    member permission : (AWS::AccessAnalyzer::AclPermission | ::String), "permission", converter: AWS::AccessAnalyzer::Converters::AclPermission, required: true
+
+    # **Required.**
+    # The grantee to whom you’re assigning access rights.
+    member grantee : AWS::AccessAnalyzer::AclGrantee::Type, "grantee", converter: AWS::AccessAnalyzer::AclGrantee, required: true
+
+    define_shape_methods
+  end
+
+  # Proposed access control configuration for an Amazon S3 bucket. You can
+  # propose a configuration for a new Amazon S3 bucket or an existing Amazon
+  # S3 bucket that you own by specifying the Amazon S3 bucket policy, bucket
+  # ACLs, bucket BPA settings, Amazon S3 access points, and multi-region
+  # access points attached to the bucket. If the configuration is for an
+  # existing Amazon S3 bucket and you do not specify the Amazon S3 bucket
+  # policy, the access preview uses the existing policy attached to the
+  # bucket. If the access preview is for a new resource and you do not
+  # specify the Amazon S3 bucket policy, the access preview assumes a bucket
+  # without a policy. To propose deletion of an existing bucket policy, you
+  # can specify an empty string. For more information about bucket policy
+  # limits, see [Bucket Policy
+  # Examples](https://docs.aws.amazon.com/AmazonS3/latest/dev/example-bucket-policies.html).
+  class S3BucketConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed bucket policy for the Amazon S3 bucket.
+    member bucket_policy : ::String, "bucketPolicy"
+
+    # The proposed list of ACL grants for the Amazon S3 bucket. You can
+    # propose up to 100 ACL grants per bucket. If the proposed grant
+    # configuration is for an existing bucket, the access preview uses the
+    # proposed list of grant configurations in place of the existing grants.
+    # Otherwise, the access preview uses the existing grants for the bucket.
+    member bucket_acl_grants : ::Array(AWS::AccessAnalyzer::S3BucketAclGrantConfiguration), "bucketAclGrants"
+
+    # The proposed block public access configuration for the Amazon S3
+    # bucket.
+    member bucket_public_access_block : AWS::AccessAnalyzer::S3PublicAccessBlockConfiguration, "bucketPublicAccessBlock"
+
+    # The configuration of Amazon S3 access points or multi-region access
+    # points for the bucket. You can propose up to 10 new access points per
+    # bucket.
+    member access_points : ::Hash(::String, AWS::AccessAnalyzer::S3AccessPointConfiguration), "accessPoints"
+
+    define_shape_methods
+  end
+
+  # Proposed configuration for an access point attached to an Amazon S3
+  # directory bucket. You can propose up to 10 access points per bucket. If
+  # the proposed access point configuration is for an existing Amazon S3
+  # directory bucket, the access preview uses the proposed access point
+  # configuration in place of the existing access points. To propose an
+  # access point without a policy, you can provide an empty string as the
+  # access point policy. For more information about access points for Amazon
+  # S3 directory buckets, see [Managing access to directory buckets with
+  # access
+  # points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets.html)
+  # in the Amazon Simple Storage Service User Guide.
+  class S3ExpressDirectoryAccessPointConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed access point policy for an Amazon S3 directory bucket
+    # access point.
+    member access_point_policy : ::String, "accessPointPolicy"
+
+    member network_origin : AWS::AccessAnalyzer::NetworkOriginConfiguration::Type, "networkOrigin", converter: AWS::AccessAnalyzer::NetworkOriginConfiguration
+
+    define_shape_methods
+  end
+
+  # Proposed access control configuration for an Amazon S3 directory bucket.
+  # You can propose a configuration for a new Amazon S3 directory bucket or
+  # an existing Amazon S3 directory bucket that you own by specifying the
+  # Amazon S3 bucket policy. If the configuration is for an existing Amazon
+  # S3 directory bucket and you do not specify the Amazon S3 bucket policy,
+  # the access preview uses the existing policy attached to the directory
+  # bucket. If the access preview is for a new resource and you do not
+  # specify the Amazon S3 bucket policy, the access preview assumes an
+  # directory bucket without a policy. To propose deletion of an existing
+  # bucket policy, you can specify an empty string. For more information
+  # about Amazon S3 directory bucket policies, see [Example bucket policies
+  # for directory
+  # buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-security-iam-example-bucket-policies.html)
+  # in the Amazon Simple Storage Service User Guide.
+  class S3ExpressDirectoryBucketConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed bucket policy for the Amazon S3 directory bucket.
+    member bucket_policy : ::String, "bucketPolicy"
+
+    # The proposed access points for the Amazon S3 directory bucket.
+    member access_points : ::Hash(::String, AWS::AccessAnalyzer::S3ExpressDirectoryAccessPointConfiguration), "accessPoints"
+
+    define_shape_methods
+  end
+
+  # The `PublicAccessBlock` configuration to apply to this Amazon S3 bucket.
+  # If the proposed configuration is for an existing Amazon S3 bucket and
+  # the configuration is not specified, the access preview uses the existing
+  # setting. If the proposed configuration is for a new bucket and the
+  # configuration is not specified, the access preview uses `false`. If the
+  # proposed configuration is for a new access point or multi-region access
+  # point and the access point BPA configuration is not specified, the
+  # access preview uses `true`. For more information, see
+  # [PublicAccessBlockConfiguration](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-s3-bucket-publicaccessblockconfiguration.html).
+  class S3PublicAccessBlockConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # Specifies whether Amazon S3 should ignore public ACLs for this bucket
+    # and objects in this bucket.
+    member ignore_public_acls : ::Bool, "ignorePublicAcls", required: true
+
+    # **Required.**
+    # Specifies whether Amazon S3 should restrict public bucket policies for
+    # this bucket.
+    member restrict_public_buckets : ::Bool, "restrictPublicBuckets", required: true
+
+    define_shape_methods
+  end
+
+  # The configuration for a Secrets Manager secret. For more information,
+  # see
+  # [CreateSecret](https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_CreateSecret.html).
+  #
+  # You can propose a configuration for a new secret or an existing secret
+  # that you own by specifying the secret policy and optional KMS encryption
+  # key. If the configuration is for an existing secret and you do not
+  # specify the secret policy, the access preview uses the existing policy
+  # for the secret. If the access preview is for a new resource and you do
+  # not specify the policy, the access preview assumes a secret without a
+  # policy. To propose deletion of an existing policy, you can specify an
+  # empty string. If the proposed configuration is for a new secret and you
+  # do not specify the KMS key ID, the access preview uses the Amazon Web
+  # Services managed key `aws/secretsmanager`. If you specify an empty
+  # string for the KMS key ID, the access preview uses the Amazon Web
+  # Services managed key of the Amazon Web Services account. For more
+  # information about secret policy limits, see [Quotas for Secrets
+  # Manager.](https://docs.aws.amazon.com/secretsmanager/latest/userguide/reference_limits.html).
+  class SecretsManagerSecretConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed ARN, key ID, or alias of the KMS key.
+    member kms_key_id : ::String, "kmsKeyId"
+
+    # The proposed resource policy defining who can access or manage the
+    # secret.
+    member secret_policy : ::String, "secretPolicy"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::ServiceControlPolicyRestriction, ServiceControlPolicyRestriction,
+    {Applicable, "APPLICABLE", ""},
+    {FailedToEvaluateScp, "FAILED_TO_EVALUATE_SCP", ""},
+    {NotApplicable, "NOT_APPLICABLE", ""},
+    {Applied, "APPLIED", ""},
+  )
+
+  struct ServiceQuotaExceededExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member message : ::String, "message"
+
+    # **Required.**
+    # The resource ID.
+    member resource_id : ::String, "resourceId"
+
+    # **Required.**
+    # The resource type.
+    member resource_type : ::String, "resourceType"
+
+    define_shape_methods
+  end
+
+  # Service quote met error.
+  class ServiceQuotaExceededException < ServiceError
+    json_error ServiceQuotaExceededExceptionPayload, message: message, message_key: "message"
+  end
+
+  # The proposed access control configuration for an Amazon SNS topic. You
+  # can propose a configuration for a new Amazon SNS topic or an existing
+  # Amazon SNS topic that you own by specifying the policy. If the
+  # configuration is for an existing Amazon SNS topic and you do not specify
+  # the Amazon SNS policy, then the access preview uses the existing Amazon
+  # SNS policy for the topic. If the access preview is for a new resource
+  # and you do not specify the policy, then the access preview assumes an
+  # Amazon SNS topic without a policy. To propose deletion of an existing
+  # Amazon SNS topic policy, you can specify an empty string for the Amazon
+  # SNS policy. For more information, see
+  # [Topic](https://docs.aws.amazon.com/sns/latest/api/API_Topic.html).
+  class SnsTopicConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The JSON policy text that defines who can access an Amazon SNS topic.
+    # For more information, see [Example cases for Amazon SNS access
+    # control](https://docs.aws.amazon.com/sns/latest/dg/sns-access-policy-use-cases.html)
+    # in the *Amazon SNS Developer Guide*.
+    member topic_policy : ::String, "topicPolicy"
+
+    define_shape_methods
+  end
+
+  # The criteria used to sort.
+  class SortCriteria
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The name of the attribute to sort on.
+    member attribute_name : ::String, "attributeName"
+
+    # The sort order, ascending or descending.
+    member order_by : (AWS::AccessAnalyzer::OrderBy | ::String), "orderBy", converter: AWS::AccessAnalyzer::Converters::OrderBy
+
+    define_shape_methods
+  end
+
+  # A span in a policy. The span consists of a start position (inclusive)
+  # and end position (exclusive).
+  class Span
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The start position of the span (inclusive).
+    member start : AWS::AccessAnalyzer::Position, "start", required: true
+
+    # **Required.**
+    # The end position of the span (exclusive).
+    member end_ : AWS::AccessAnalyzer::Position, "end", required: true
+
+    define_shape_methods
+  end
+
+  # The proposed access control configuration for an Amazon SQS queue. You
+  # can propose a configuration for a new Amazon SQS queue or an existing
+  # Amazon SQS queue that you own by specifying the Amazon SQS policy. If
+  # the configuration is for an existing Amazon SQS queue and you do not
+  # specify the Amazon SQS policy, the access preview uses the existing
+  # Amazon SQS policy for the queue. If the access preview is for a new
+  # resource and you do not specify the policy, the access preview assumes
+  # an Amazon SQS queue without a policy. To propose deletion of an existing
+  # Amazon SQS queue policy, you can specify an empty string for the Amazon
+  # SQS policy. For more information about Amazon SQS policy limits, see
+  # [Quotas related to
+  # policies](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-policies.html).
+  class SqsQueueConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The proposed resource policy for the Amazon SQS queue.
+    member queue_policy : ::String, "queuePolicy"
+
+    define_shape_methods
+  end
+
+  class StartPolicyGenerationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # Contains the ARN of the IAM entity (user or role) for which you are
+    # generating a policy.
+    member policy_generation_details : AWS::AccessAnalyzer::PolicyGenerationDetails, "policyGenerationDetails", required: true
+
+    # A `CloudTrailDetails` object that contains details about a `Trail`
+    # that you want to analyze to generate policies.
+    member cloud_trail_details : AWS::AccessAnalyzer::CloudTrailDetails, "cloudTrailDetails"
+
+    # A unique, case-sensitive identifier that you provide to ensure the
+    # idempotency of the request. Idempotency ensures that an API request
+    # completes only once. With an idempotent request, if the original
+    # request completes successfully, the subsequent retries with the same
+    # client token return the result from the original successful request
+    # and they have no additional effect.
+    #
+    # If you do not specify a client token, one is automatically generated
+    # by the Amazon Web Services SDK.
+    member client_token : ::String, "clientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class StartPolicyGenerationResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The `JobId` that is returned by the `StartPolicyGeneration` operation.
+    # The `JobId` can be used with `GetGeneratedPolicy` to retrieve the
+    # generated policies or used with `CancelPolicyGeneration` to cancel the
+    # policy generation request.
+    member job_id : ::String, "jobId", required: true
+
+    define_shape_methods
+  end
+
+  # Starts a scan of the policies applied to the specified resource.
+  class StartResourceScanRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # to use to scan the policies applied to the specified resource.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # **Required.**
+    # The ARN of the resource to scan.
+    member resource_arn : ::String, "resourceArn", required: true
+
+    # The Amazon Web Services account ID that owns the resource. For most
+    # Amazon Web Services resources, the owning account is the account in
+    # which the resource was created.
+    member resource_owner_account : ::String, "resourceOwnerAccount"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::Status, Status,
+    {Succeeded, "SUCCEEDED", ""},
+    {Failed, "FAILED", ""},
+    {InProgress, "IN_PROGRESS", ""},
+  )
+
+  # Provides more details about the current status of the analyzer. For
+  # example, if the creation for the analyzer fails, a `Failed` status is
+  # returned. For an analyzer with organization as the type, this failure
+  # can be due to an issue with creating the service-linked roles required
+  # in the member accounts of the Amazon Web Services organization.
+  class StatusReason
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The reason code for the current status of the analyzer.
+    member code : (AWS::AccessAnalyzer::ReasonCode | ::String), "code", converter: AWS::AccessAnalyzer::Converters::ReasonCode, required: true
+
+    define_shape_methods
+  end
+
+  # A reference to a substring of a literal string in a JSON document.
+  class Substring
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The start index of the substring, starting from 0.
+    member start : ::Int32, "start", required: true
+
+    # **Required.**
+    # The length of the substring.
+    member length : ::Int32, "length", required: true
+
+    define_shape_methods
+  end
+
+  # Adds a tag to the specified resource.
+  class TagResourceRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The ARN of the resource to add the tag to.
+    member resource_arn : ::String, "resourceArn", ignore_serialize: true, required: true, http: {location: :label, wire: "resourceArn"}
+
+    # **Required.**
+    # The tags to add to the resource.
+    member tags : ::Hash(::String, ::String), "tags", required: true
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class TagResourceResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  struct ThrottlingExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    member message : ::String, "message"
+
+    # The seconds to wait to retry.
+    member retry_after_seconds : ::Int32, "retryAfterSeconds", ignore: true, http: {location: :header, wire: "Retry-After"}
+
+    define_shape_methods
+  end
+
+  # Throttling limit exceeded error.
+  class ThrottlingException < ServiceError
+    json_error ThrottlingExceptionPayload, message: message, message_key: "message", http: true
+  end
+
+  # Contains details about the CloudTrail trail being analyzed to generate a
+  # policy.
+  class Trail
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # Specifies the ARN of the trail. The format of a trail ARN is
+    # `arn:aws:cloudtrail:us-east-2:123456789012:trail/MyTrail`.
+    member cloud_trail_arn : ::String, "cloudTrailArn", required: true
+
+    # A list of regions to get CloudTrail data from and analyze to generate
+    # a policy.
+    member regions : ::Array(::String), "regions"
+
+    # Possible values are `true` or `false`. If set to `true`, IAM Access
+    # Analyzer retrieves CloudTrail data from all regions to analyze and
+    # generate a policy.
+    member all_regions : ::Bool, "allRegions"
+
+    define_shape_methods
+  end
+
+  # Contains details about the CloudTrail trail being analyzed to generate a
+  # policy.
+  class TrailProperties
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # Specifies the ARN of the trail. The format of a trail ARN is
+    # `arn:aws:cloudtrail:us-east-2:123456789012:trail/MyTrail`.
+    member cloud_trail_arn : ::String, "cloudTrailArn", required: true
+
+    # A list of regions to get CloudTrail data from and analyze to generate
+    # a policy.
+    member regions : ::Array(::String), "regions"
+
+    # Possible values are `true` or `false`. If set to `true`, IAM Access
+    # Analyzer retrieves CloudTrail data from all regions to analyze and
+    # generate a policy.
+    member all_regions : ::Bool, "allRegions"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::Type, Type,
+    {Account, "ACCOUNT", ""},
+    {Organization, "ORGANIZATION", ""},
+    {AccountUnusedAccess, "ACCOUNT_UNUSED_ACCESS", ""},
+    {OrganizationUnusedAccess, "ORGANIZATION_UNUSED_ACCESS", ""},
+    {AccountInternalAccess, "ACCOUNT_INTERNAL_ACCESS", ""},
+    {OrganizationInternalAccess, "ORGANIZATION_INTERNAL_ACCESS", ""},
+  )
+
+  struct UnprocessableEntityExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # The specified entity could not be processed.
+  class UnprocessableEntityException < ServiceError
+    json_error UnprocessableEntityExceptionPayload, message: message, message_key: "message"
+  end
+
+  # Removes a tag from the specified resource.
+  class UntagResourceRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The ARN of the resource to remove the tag from.
+    member resource_arn : ::String, "resourceArn", ignore_serialize: true, required: true, http: {location: :label, wire: "resourceArn"}
+
+    # **Required.**
+    # The key for the tag to add.
+    member tag_keys : ::Array(::String), "tagKeys", ignore_serialize: true, required: true, http: {location: :query, wire: "tagKeys", list: true}
+
+    define_shape_methods
+  end
+
+  # The response to the request.
+  class UntagResourceResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  # Contains information about an unused access analyzer.
+  class UnusedAccessConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The specified access age in days for which to generate findings for
+    # unused access. For example, if you specify 90 days, the analyzer will
+    # generate findings for IAM entities within the accounts of the selected
+    # organization for any access that hasn't been used in 90 or more days
+    # since the analyzer's last scan. You can choose a value between 1 and
+    # 365 days.
+    member unused_access_age : ::Int32, "unusedAccessAge"
+
+    member analysis_rule : AWS::AccessAnalyzer::AnalysisRule, "analysisRule"
+
+    define_shape_methods
+  end
+
+  # Provides aggregate statistics about the findings for the specified
+  # unused access analyzer.
+  class UnusedAccessFindingsStatistics
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of details about the total number of findings for each type of
+    # unused access for the analyzer.
+    member unused_access_type_statistics : ::Array(AWS::AccessAnalyzer::UnusedAccessTypeStatistics), "unusedAccessTypeStatistics"
+
+    # A list of one to ten Amazon Web Services accounts that have the most
+    # active findings for the unused access analyzer.
+    member top_accounts : ::Array(AWS::AccessAnalyzer::FindingAggregationAccountDetails), "topAccounts"
+
+    # The total number of active findings for the unused access analyzer.
+    member total_active_findings : ::Int32, "totalActiveFindings"
+
+    # The total number of archived findings for the unused access analyzer.
+    member total_archived_findings : ::Int32, "totalArchivedFindings"
+
+    # The total number of resolved findings for the unused access analyzer.
+    member total_resolved_findings : ::Int32, "totalResolvedFindings"
+
+    define_shape_methods
+  end
+
+  # Contains information about the total number of findings for a type of
+  # unused access.
+  class UnusedAccessTypeStatistics
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The type of unused access.
+    member unused_access_type : ::String, "unusedAccessType"
+
+    # The total number of findings for the specified unused access type.
+    member total : ::Int32, "total"
+
+    define_shape_methods
+  end
+
+  # Contains information about an unused access finding for an action. IAM
+  # Access Analyzer charges for unused access analysis based on the number
+  # of IAM roles and users analyzed per month. For more details on pricing,
+  # see [IAM Access Analyzer
+  # pricing](https://aws.amazon.com/iam/access-analyzer/pricing).
+  class UnusedAction
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The action for which the unused access finding was generated.
+    member action : ::String, "action", required: true
+
+    # The time at which the action was last accessed.
+    member last_accessed : ::Time, "lastAccessed", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  # Contains information about an unused access finding for an IAM role. IAM
+  # Access Analyzer charges for unused access analysis based on the number
+  # of IAM roles and users analyzed per month. For more details on pricing,
+  # see [IAM Access Analyzer
+  # pricing](https://aws.amazon.com/iam/access-analyzer/pricing).
+  class UnusedIamRoleDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The time at which the role was last accessed.
+    member last_accessed : ::Time, "lastAccessed", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  # Contains information about an unused access finding for an IAM user
+  # access key. IAM Access Analyzer charges for unused access analysis based
+  # on the number of IAM roles and users analyzed per month. For more
+  # details on pricing, see [IAM Access Analyzer
+  # pricing](https://aws.amazon.com/iam/access-analyzer/pricing).
+  class UnusedIamUserAccessKeyDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the access key for which the unused access finding was
+    # generated.
+    member access_key_id : ::String, "accessKeyId", required: true
+
+    # The time at which the access key was last accessed.
+    member last_accessed : ::Time, "lastAccessed", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  # Contains information about an unused access finding for an IAM user
+  # password. IAM Access Analyzer charges for unused access analysis based
+  # on the number of IAM roles and users analyzed per month. For more
+  # details on pricing, see [IAM Access Analyzer
+  # pricing](https://aws.amazon.com/iam/access-analyzer/pricing).
+  class UnusedIamUserPasswordDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The time at which the password was last accessed.
+    member last_accessed : ::Time, "lastAccessed", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  # Contains information about an unused access finding for a permission.
+  # IAM Access Analyzer charges for unused access analysis based on the
+  # number of IAM roles and users analyzed per month. For more details on
+  # pricing, see [IAM Access Analyzer
+  # pricing](https://aws.amazon.com/iam/access-analyzer/pricing).
+  class UnusedPermissionDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The namespace of the Amazon Web Services service that contains the
+    # unused actions.
+    member service_namespace : ::String, "serviceNamespace", required: true
+
+    # A list of unused actions for which the unused access finding was
+    # generated.
+    member actions : ::Array(AWS::AccessAnalyzer::UnusedAction), "actions"
+
+    # The time at which the permission was last accessed.
+    member last_accessed : ::Time, "lastAccessed", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
+  # Contains information about the action to take for a policy in an unused
+  # permissions finding.
+  class UnusedPermissionsRecommendedStep
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A recommendation of whether to create or detach a policy for an unused
+    # permissions finding.
+    member recommended_action : (AWS::AccessAnalyzer::RecommendedRemediationAction | ::String), "recommendedAction", converter: AWS::AccessAnalyzer::Converters::RecommendedRemediationAction, required: true
+
+    # The time at which the existing policy for the unused permissions
+    # finding was last updated.
+    member policy_updated_at : ::Time, "policyUpdatedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # If the recommended action for the unused permissions finding is to
+    # replace the existing policy, the contents of the recommended policy to
+    # replace the policy specified in the `existingPolicyId` field.
+    member recommended_policy : ::String, "recommendedPolicy"
+
+    # If the recommended action for the unused permissions finding is to
+    # detach a policy, the ID of an existing policy to be detached.
+    member existing_policy_id : ::String, "existingPolicyId"
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyzerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer to modify.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    member configuration : AWS::AccessAnalyzer::AnalyzerConfiguration::Type, "configuration", converter: AWS::AccessAnalyzer::AnalyzerConfiguration
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyzerResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member configuration : AWS::AccessAnalyzer::AnalyzerConfiguration::Type, "configuration", converter: AWS::AccessAnalyzer::AnalyzerConfiguration
+
+    define_shape_methods
+  end
+
+  # Updates the specified archive rule.
+  class UpdateArchiveRuleRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the analyzer to update the archive rules for.
+    member analyzer_name : ::String, "analyzerName", ignore_serialize: true, required: true, http: {location: :label, wire: "analyzerName"}
+
+    # **Required.**
+    # The name of the rule to update.
+    member rule_name : ::String, "ruleName", ignore_serialize: true, required: true, http: {location: :label, wire: "ruleName"}
+
+    # **Required.**
+    # A filter to match for the rules to update. Only rules that match the
+    # filter are updated.
+    member filter : ::Hash(::String, AWS::AccessAnalyzer::Criterion), "filter", required: true
+
+    # A client token.
+    member client_token : ::String, "clientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # Updates findings with the new values provided in the request.
+  class UpdateFindingsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The [ARN of the
+    # analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources)
+    # that generated the findings to update.
+    member analyzer_arn : ::String, "analyzerArn", required: true
+
+    # **Required.**
+    # The state represents the action to take to update the finding Status.
+    # Use `ARCHIVE` to change an Active finding to an Archived finding. Use
+    # `ACTIVE` to change an Archived finding to an Active finding.
+    member status : (AWS::AccessAnalyzer::FindingStatusUpdate | ::String), "status", converter: AWS::AccessAnalyzer::Converters::FindingStatusUpdate, required: true
+
+    # The IDs of the findings to update.
+    member ids : ::Array(::String), "ids"
+
+    # The ARN of the resource identified in the finding.
+    member resource_arn : ::String, "resourceArn"
+
+    # A client token.
+    member client_token : ::String, "clientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  # A finding in a policy. Each finding is an actionable recommendation that
+  # can be used to improve the policy.
+  class ValidatePolicyFinding
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A localized message that explains the finding and provides guidance on
+    # how to address it.
+    member finding_details : ::String, "findingDetails", required: true
+
+    # **Required.**
+    # The impact of the finding.
+    #
+    # Security warnings report when the policy allows access that we
+    # consider overly permissive.
+    #
+    # Errors report when a part of the policy is not functional.
+    #
+    # Warnings report non-security issues when a policy does not conform to
+    # policy writing best practices.
+    #
+    # Suggestions recommend stylistic improvements in the policy that do not
+    # impact access.
+    member finding_type : (AWS::AccessAnalyzer::ValidatePolicyFindingType | ::String), "findingType", converter: AWS::AccessAnalyzer::Converters::ValidatePolicyFindingType, required: true
+
+    # **Required.**
+    # The issue code provides an identifier of the issue associated with
+    # this finding.
+    member issue_code : ::String, "issueCode", required: true
+
+    # **Required.**
+    # A link to additional documentation about the type of finding.
+    member learn_more_link : ::String, "learnMoreLink", required: true
+
+    # **Required.**
+    # The list of locations in the policy document that are related to the
+    # finding. The issue code provides a summary of an issue identified by
+    # the finding.
+    member locations : ::Array(AWS::AccessAnalyzer::Location), "locations", required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::ValidatePolicyFindingType, ValidatePolicyFindingType,
+    {Error, "ERROR", ""},
+    {SecurityWarning, "SECURITY_WARNING", ""},
+    {Suggestion, "SUGGESTION", ""},
+    {Warning, "WARNING", ""},
+  )
+
+  class ValidatePolicyRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The JSON policy document to use as the content for the policy.
+    member policy_document : ::String, "policyDocument", required: true
+
+    # **Required.**
+    # The type of policy to validate. Identity policies grant permissions to
+    # IAM principals. Identity policies include managed and inline policies
+    # for IAM roles, users, and groups.
+    #
+    # Resource policies grant permissions on Amazon Web Services resources.
+    # Resource policies include trust policies for IAM roles and bucket
+    # policies for Amazon S3 buckets. You can provide a generic input such
+    # as identity policy or resource policy or a specific input such as
+    # managed policy or Amazon S3 bucket policy.
+    #
+    # Service control policies (SCPs) are a type of organization policy
+    # attached to an Amazon Web Services organization, organizational unit
+    # (OU), or an account.
+    member policy_type : (AWS::AccessAnalyzer::PolicyType | ::String), "policyType", converter: AWS::AccessAnalyzer::Converters::PolicyType, required: true
+
+    # The locale to use for localizing the findings.
+    member locale : (AWS::AccessAnalyzer::Locale | ::String), "locale", converter: AWS::AccessAnalyzer::Converters::Locale
+
+    # The maximum number of results to return in the response.
+    member max_results : ::Int32, "maxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    # The type of resource to attach to your resource policy. Specify a
+    # value for the policy validation resource type only if the policy type
+    # is `RESOURCE_POLICY`. For example, to validate a resource policy to
+    # attach to an Amazon S3 bucket, you can choose `AWS::S3::Bucket` for
+    # the policy validation resource type.
+    #
+    # For resource types not supported as valid values, IAM Access Analyzer
+    # runs policy checks that apply to all resource policies. For example,
+    # to validate a resource policy to attach to a KMS key, do not specify a
+    # value for the policy validation resource type and IAM Access Analyzer
+    # will run policy checks that apply to all resource policies.
+    member validate_policy_resource_type : (AWS::AccessAnalyzer::ValidatePolicyResourceType | ::String), "validatePolicyResourceType", converter: AWS::AccessAnalyzer::Converters::ValidatePolicyResourceType
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::ValidatePolicyResourceType, ValidatePolicyResourceType,
+    {S3Bucket, "AWS::S3::Bucket", ""},
+    {S3AccessPoint, "AWS::S3::AccessPoint", ""},
+    {S3MultiRegionAccessPoint, "AWS::S3::MultiRegionAccessPoint", ""},
+    {S3ObjectLambdaAccessPoint, "AWS::S3ObjectLambda::AccessPoint", ""},
+    {RoleTrust, "AWS::IAM::AssumeRolePolicyDocument", ""},
+    {DynamodbTable, "AWS::DynamoDB::Table", ""},
+  )
+
+  class ValidatePolicyResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The list of findings in a policy returned by IAM Access Analyzer based
+    # on its suite of policy checks.
+    member findings : ::Array(AWS::AccessAnalyzer::ValidatePolicyFinding), "findings", required: true
+
+    # A token used for pagination of results returned.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  struct ValidationExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member message : ::String, "message"
+
+    # **Required.**
+    # The reason for the exception.
+    member reason : (AWS::AccessAnalyzer::ValidationExceptionReason | ::String), "reason", converter: AWS::AccessAnalyzer::Converters::ValidationExceptionReason
+
+    # A list of fields that didn't validate.
+    member field_list : ::Array(AWS::AccessAnalyzer::ValidationExceptionField), "fieldList"
+
+    define_shape_methods
+  end
+
+  # Validation exception error.
+  class ValidationException < ServiceError
+    json_error ValidationExceptionPayload, message: message, message_key: "message"
+  end
+
+  # Contains information about a validation exception.
+  class ValidationExceptionField
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name of the validation exception.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # A message about the validation exception.
+    member message : ::String, "message", required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::AccessAnalyzer::ValidationExceptionReason, ValidationExceptionReason,
+    {UnknownOperation, "unknownOperation", ""},
+    {CannotParse, "cannotParse", ""},
+    {FieldValidationFailed, "fieldValidationFailed", ""},
+    {Other, "other", ""},
+    {NotSupported, "notSupported", ""},
+  )
+
+  # The proposed virtual private cloud (VPC) configuration for the Amazon S3
+  # access point. VPC configuration does not apply to multi-region access
+  # points. For more information, see
+  # [VpcConfiguration](https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_VpcConfiguration.html).
+  class VpcConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # If this field is specified, this access point will only allow
+    # connections from the specified VPC ID.
+    member vpc_id : ::String, "vpcId", required: true
+
+    define_shape_methods
+  end
+end

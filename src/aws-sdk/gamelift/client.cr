@@ -1,0 +1,4345 @@
+require "../core/clients/cbor"
+require "../core/errors"
+require "./service_error"
+
+module AWS::GameLift
+  class Client
+    include CborClient
+
+    def initialize(config = Config.default)
+      super("GameLift", "gamelift", config, sdk_id: "GameLift")
+    end
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Registers a player's acceptance or rejection of a proposed FlexMatch
+    # match. A matchmaking configuration may require player acceptance; if
+    # so, then matches built with that configuration cannot be completed
+    # unless all players accept the proposed match within a specified time
+    # limit.
+    #
+    # When FlexMatch builds a match, all the matchmaking tickets involved in
+    # the proposed match are placed into status `REQUIRES_ACCEPTANCE`. This
+    # is a trigger for your game to get acceptance from all players in each
+    # ticket. Calls to this action are only valid for tickets that are in
+    # this status; calls for tickets not in this status result in an error.
+    #
+    # To register acceptance, specify the ticket ID, one or more players,
+    # and an acceptance response. When all players have accepted, Amazon
+    # GameLift Servers advances the matchmaking tickets to status `PLACING`,
+    # and attempts to create a new game session for the match.
+    #
+    # If any player rejects the match, or if acceptances are not received
+    # before a specified timeout, the proposed match is dropped. Each
+    # matchmaking ticket in the failed match is handled as follows:
+    #
+    # - If the ticket has one or more players who rejected the match or
+    #   failed to respond, the ticket status is set to `CANCELLED` and
+    #   processing is terminated.
+    # - If all players in the ticket accepted the match, the ticket status
+    #   is returned to `SEARCHING` to find a new match.
+    #
+    # **Learn more**
+    #
+    # [Add FlexMatch to a game
+    # client](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-client.html)
+    #
+    # [FlexMatch
+    # events](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-events.html)
+    # (reference)
+    cbor_operation accept_match, "AcceptMatch", ::AWS::GameLift::AcceptMatchRequest, ::AWS::GameLift::AcceptMatchResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Locates an available game server and temporarily reserves it to host
+    # gameplay and players. This operation is called from a game client or
+    # client service (such as a matchmaker) to request hosting resources for
+    # a new game session. In response, Amazon GameLift Servers FleetIQ
+    # locates an available game server, places it in `CLAIMED` status for 60
+    # seconds, and returns connection information that players can use to
+    # connect to the game server.
+    #
+    # To claim a game server, identify a game server group. You can also
+    # specify a game server ID, although this approach bypasses Amazon
+    # GameLift Servers FleetIQ placement optimization. Optionally, include
+    # game data to pass to the game server at the start of a game session,
+    # such as a game map or player information. Add filter options to
+    # further restrict how a game server is chosen, such as only allowing
+    # game servers on `ACTIVE` instances to be claimed.
+    #
+    # When a game server is successfully claimed, connection information is
+    # returned. A claimed game server's utilization status remains
+    # `AVAILABLE` while the claim status is set to `CLAIMED` for up to 60
+    # seconds. This time period gives the game server time to update its
+    # status to `UTILIZED` after players join. If the game server's status
+    # is not updated within 60 seconds, the game server reverts to unclaimed
+    # status and is available to be claimed by another request. The claim
+    # time period is a fixed value and is not configurable.
+    #
+    # If you try to claim a specific game server, this request will fail in
+    # the following cases:
+    #
+    # - If the game server utilization status is `UTILIZED`.
+    # - If the game server claim status is `CLAIMED`.
+    # - If the game server is running on an instance in `DRAINING` status
+    #   and the provided filter option does not allow placing on `DRAINING`
+    #   instances.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation claim_game_server, "ClaimGameServer", ::AWS::GameLift::ClaimGameServerRequest, ::AWS::GameLift::ClaimGameServerResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, NotFoundException, OutOfCapacityException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Creates an alias for a fleet. In most situations, you can use an alias
+    # ID in place of a fleet ID. An alias provides a level of abstraction
+    # for a fleet that is useful when redirecting player traffic from one
+    # fleet to another, such as when updating your game build.
+    #
+    # Amazon GameLift Servers supports two types of routing strategies for
+    # aliases: simple and terminal. A simple alias points to an active
+    # fleet. A terminal alias is used to display messaging or link to a URL
+    # instead of routing players to an active fleet. For example, you might
+    # use a terminal alias when a game version is no longer supported and
+    # you want to direct players to an upgrade site.
+    #
+    # To create a fleet alias, specify an alias name, routing strategy, and
+    # optional description. Each simple alias can point to only one fleet,
+    # but a fleet can have multiple aliases. If successful, a new alias
+    # record is returned, including an alias ID and an ARN. You can reassign
+    # an alias to another fleet by calling `UpdateAlias`.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_alias, "CreateAlias", ::AWS::GameLift::CreateAliasRequest, ::AWS::GameLift::CreateAliasResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, TaggingFailedException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere
+    #
+    # Creates a new Amazon GameLift Servers build resource for your game
+    # server binary files. Combine game server binaries into a zip file for
+    # use with Amazon GameLift Servers.
+    #
+    # **Important:**
+    #
+    # When setting up a new game build for Amazon GameLift Servers, we
+    # recommend using the CLI command
+    # **[upload-build](https://docs.aws.amazon.com/cli/latest/reference/gamelift/upload-build.html)**.
+    # This helper command combines two tasks: (1) it uploads your build
+    # files from a file directory to an Amazon GameLift Servers Amazon S3
+    # location, and (2) it creates a new build resource.
+    #
+    # You can use the `CreateBuild` operation in the following scenarios:
+    #
+    # - Create a new game build with build files that are in an Amazon S3
+    #   location under an Amazon Web Services account that you control. To
+    #   use this option, you give Amazon GameLift Servers access to the
+    #   Amazon S3 bucket. With permissions in place, specify a build name,
+    #   operating system, and the Amazon S3 storage location of your game
+    #   build.
+    # - Upload your build files to a Amazon GameLift Servers Amazon S3
+    #   location. To use this option, specify a build name and operating
+    #   system. This operation creates a new build resource and also returns
+    #   an Amazon S3 location with temporary access credentials. Use the
+    #   credentials to manually upload your build files to the specified
+    #   Amazon S3 location. For more information, see [Uploading
+    #   Objects](https://docs.aws.amazon.com/AmazonS3/latest/dev/UploadingObjects.html)
+    #   in the *Amazon S3 Developer Guide*. After you upload build files to
+    #   the Amazon GameLift Servers Amazon S3 location, you can't update
+    #   them.
+    #
+    # If successful, this operation creates a new build resource with a
+    # unique build ID and places it in `INITIALIZED` status. A build must be
+    # in `READY` status before you can create fleets with it.
+    #
+    # **Learn more**
+    #
+    # [Uploading Your
+    # Game](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-build-intro.html)
+    #
+    # [Create a Build with Files in Amazon
+    # S3](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-build-cli-uploading.html#gamelift-build-cli-uploading-create-build)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_build, "CreateBuild", ::AWS::GameLift::CreateBuildRequest, ::AWS::GameLift::CreateBuildResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, TaggingFailedException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Creates a managed fleet of Amazon Elastic Compute Cloud (Amazon EC2)
+    # instances to host your containerized game servers. Use this operation
+    # to define how to deploy a container architecture onto each fleet
+    # instance and configure fleet settings. You can create a container
+    # fleet in any Amazon Web Services Regions that Amazon GameLift Servers
+    # supports for multi-location fleets. A container fleet can be deployed
+    # to a single location or multiple locations. Container fleets are
+    # deployed with Amazon Linux 2023 as the instance operating system.
+    #
+    # Define the fleet's container architecture using container group
+    # definitions. Each fleet can have one of the following container group
+    # types:
+    #
+    # - The game server container group runs your game server build and
+    #   dependent software. Amazon GameLift Servers deploys one or more
+    #   replicas of this container group to each fleet instance. The number
+    #   of replicas depends on the computing capabilities of the fleet
+    #   instance in use.
+    # - An optional per-instance container group might be used to run other
+    #   software that only needs to run once per instance, such as
+    #   background services, logging, or test processes. One per-instance
+    #   container group is deployed to each fleet instance.
+    #
+    # Each container group can include the definition for one or more
+    # containers. A container definition specifies a container image that is
+    # stored in an Amazon Elastic Container Registry (Amazon ECR) public or
+    # private repository.
+    #
+    # **Request options**
+    #
+    # Use this operation to make the following types of requests. Most fleet
+    # settings have default values, so you can create a working fleet with a
+    # minimal configuration and default values, which you can customize
+    # later.
+    #
+    # - Create a fleet with no container groups. You can configure a
+    #   container fleet and then add container group definitions later. In
+    #   this scenario, no fleet instances are deployed, and the fleet can't
+    #   host game sessions until you add a game server container group
+    #   definition. Provide the following required parameter values:
+    #   `FleetRoleArn`
+    #
+    # Create a fleet with a game server container group. Provide the
+    # following required parameter values:
+    #
+    # - `FleetRoleArn`
+    # - `GameServerContainerGroupDefinitionName`
+    #
+    # Create a fleet with a game server container group and a per-instance
+    # container group. Provide the following required parameter values:
+    #
+    # - `FleetRoleArn`
+    # - `GameServerContainerGroupDefinitionName`
+    # - `PerInstanceContainerGroupDefinitionName`
+    #
+    # **Results**
+    #
+    # If successful, this operation creates a new container fleet resource,
+    # places it in `PENDING` status, and initiates the [fleet creation
+    # workflow](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-creating-all.html#fleets-creation-workflow).
+    # For fleets with container groups, this workflow starts a fleet
+    # deployment and transitions the status to `ACTIVE`. Fleets without a
+    # container group are placed in `CREATED` status.
+    #
+    # You can update most of the properties of a fleet, including container
+    # group definitions, and deploy the update across all fleet instances.
+    # Use
+    # [UpdateContainerFleet](https://docs.aws.amazon.com/gamelift/latest/apireference/API_UpdateContainerFleet.html)
+    # to deploy a new game server version update across the container fleet.
+    #
+    # **Note:**
+    #
+    # A managed fleet's runtime environment depends on the Amazon Machine
+    # Image (AMI) version it uses. When a new fleet is created, Amazon
+    # GameLift Servers assigns the latest available AMI version to the
+    # fleet, and all compute instances in that fleet are deployed with that
+    # version. To update the AMI version, you must create a new fleet. As a
+    # best practice, we recommend replacing your managed fleets every 30
+    # days to maintain a secure and up-to-date runtime environment for your
+    # hosted game servers. For guidance, see [Security best practices for
+    # Amazon GameLift
+    # Servers](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/security-best-practices.html).
+    cbor_operation create_container_fleet, "CreateContainerFleet", ::AWS::GameLift::CreateContainerFleetRequest, ::AWS::GameLift::CreateContainerFleetResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, TaggingFailedException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Creates a `ContainerGroupDefinition` that describes a set of
+    # containers for hosting your game server with Amazon GameLift Servers
+    # managed containers hosting. An Amazon GameLift Servers container group
+    # is similar to a container task or pod. Use container group definitions
+    # when you create a container fleet with
+    # [CreateContainerFleet](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateContainerFleet.html).
+    #
+    # A container group definition determines how Amazon GameLift Servers
+    # deploys your containers to each instance in a container fleet. You can
+    # maintain multiple versions of a container group definition.
+    #
+    # There are two types of container groups:
+    #
+    # - A **game server container group** has the containers that run your
+    #   game server application and supporting software. A game server
+    #   container group can have these container types: Game server
+    #   container. This container runs your game server. You can define one
+    #   game server container in a game server container group.
+    # - Support container. This container runs software in parallel with
+    #   your game server. You can define up to 8 support containers in a
+    #   game server group.
+    #
+    # When building a game server container group definition, you can choose
+    # to bundle your game server executable and all dependent software into
+    # a single game server container. Alternatively, you can separate the
+    # software into one game server container and one or more support
+    # containers.
+    #
+    # On a container fleet instance, a game server container group can be
+    # deployed multiple times (depending on the compute resources of the
+    # instance). This means that all containers in the container group are
+    # replicated together.
+    #
+    # A **per-instance container group** has containers for processes that
+    # aren't replicated on a container fleet instance. This might include
+    # background services, logging, test processes, or processes that need
+    # to persist independently of the game server container group. When
+    # building a per-instance container group, you can define up to 10
+    # support containers.
+    #
+    # **Note:**
+    #
+    # This operation requires Identity and Access Management (IAM)
+    # permissions to access container images in Amazon ECR repositories. See
+    # [IAM permissions for Amazon GameLift
+    # Servers](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-iam-policy-examples.html)
+    # for help setting the appropriate permissions.
+    #
+    # **Request options**
+    #
+    # Use this operation to make the following types of requests. You can
+    # specify values for the minimum required parameters and customize
+    # optional values later.
+    #
+    # - Create a game server container group definition. Provide the
+    #   following required parameter values: `Name`
+    # - `ContainerGroupType` (`GAME_SERVER`)
+    # - `OperatingSystem`
+    # - `TotalMemoryLimitMebibytes`
+    # - Either `TotalVcpuLimit` or a `Vcpu` value for the game server
+    #   container
+    # - At least one `GameServerContainerDefinition` `ContainerName`
+    # - `ImageUrl`
+    # - `PortConfiguration`
+    # - `ServerSdkVersion`
+    #
+    # Create a per-instance container group definition. Provide the
+    # following required parameter values:
+    #
+    # - `Name`
+    # - `ContainerGroupType` (`PER_INSTANCE`)
+    # - `OperatingSystem`
+    # - `TotalMemoryLimitMebibytes`
+    # - `TotalVcpuLimit`
+    # - At least one `SupportContainerDefinition` `ContainerName`
+    # - `ImageUrl`
+    #
+    # **Results**
+    #
+    # If successful, this request creates a `ContainerGroupDefinition`
+    # resource and assigns a unique ARN value. You can update most
+    # properties of a container group definition by calling
+    # [UpdateContainerGroupDefinition](https://docs.aws.amazon.com/gamelift/latest/apireference/API_UpdateContainerGroupDefinition.html),
+    # and optionally save the update as a new version.
+    cbor_operation create_container_group_definition, "CreateContainerGroupDefinition", ::AWS::GameLift::CreateContainerGroupDefinitionRequest, ::AWS::GameLift::CreateContainerGroupDefinitionResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, TaggingFailedException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Creates a fleet of compute resources to host your game servers. Use
+    # this operation to set up a fleet for the following compute types:
+    #
+    # **Managed EC2 fleet**
+    #
+    # An EC2 fleet is a set of Amazon Elastic Compute Cloud (Amazon EC2)
+    # instances. Your game server build is deployed to each fleet instance.
+    # Amazon GameLift Servers manages the fleet's instances and controls the
+    # lifecycle of game server processes, which host game sessions for
+    # players. EC2 fleets can have instances in multiple locations. Each
+    # instance in the fleet is designated a `Compute`.
+    #
+    # To create an EC2 fleet, provide these required parameters:
+    #
+    # - Either `BuildId` or `ScriptId`
+    # - `ComputeType` set to `EC2` (the default value)
+    # - `EC2InboundPermissions`
+    # - `EC2InstanceType`
+    # - `FleetType`
+    # - `Name`
+    # - `RuntimeConfiguration` with at least one `ServerProcesses`
+    #   configuration
+    #
+    # If successful, this operation creates a new fleet resource and places
+    # it in `NEW` status while Amazon GameLift Servers initiates the [fleet
+    # creation
+    # workflow](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-creating-all.html#fleets-creation-workflow).
+    # To debug your fleet, fetch logs, view performance metrics or other
+    # actions on the fleet, create a development fleet with port 22/3389
+    # open. As a best practice, we recommend opening ports for remote access
+    # only when you need them and closing them when you're finished.
+    #
+    # When the fleet status is ACTIVE, you can adjust capacity settings and
+    # turn autoscaling on/off for each location.
+    #
+    # **Note:**
+    #
+    # A managed fleet's runtime environment depends on the Amazon Machine
+    # Image (AMI) version it uses. When a new fleet is created, Amazon
+    # GameLift Servers assigns the latest available AMI version to the
+    # fleet, and all compute instances in that fleet are deployed with that
+    # version. To update the AMI version, you must create a new fleet. As a
+    # best practice, we recommend replacing your managed fleets every 30
+    # days to maintain a secure and up-to-date runtime environment for your
+    # hosted game servers. For guidance, see [Security best practices for
+    # Amazon GameLift
+    # Servers](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/security-best-practices.html).
+    #
+    # **Anywhere fleet**
+    #
+    # An Anywhere fleet represents compute resources that are not owned or
+    # managed by Amazon GameLift Servers. You might create an Anywhere fleet
+    # with your local machine for testing, or use one to host game servers
+    # with on-premises hardware or other game hosting solutions.
+    #
+    # To create an Anywhere fleet, provide these required parameters:
+    #
+    # - `ComputeType` set to `ANYWHERE`
+    # - `Locations` specifying a custom location
+    # - `Name`
+    #
+    # If successful, this operation creates a new fleet resource and places
+    # it in `ACTIVE` status. You can register computes with a fleet in
+    # `ACTIVE` status.
+    #
+    # **Learn more**
+    #
+    # [Setting up
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [Debug fleet creation
+    # issues](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-creating-debug.html#fleets-creating-debug-creation)
+    #
+    # [Multi-location
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation create_fleet, "CreateFleet", ::AWS::GameLift::CreateFleetRequest, ::AWS::GameLift::CreateFleetResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, NotFoundException, NotReadyException, TaggingFailedException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Adds remote locations to an EC2 fleet and begins populating the new
+    # locations with instances. The new instances conform to the fleet's
+    # instance type, auto-scaling, and other configuration settings.
+    #
+    # **Note:**
+    #
+    # You can't add remote locations to a fleet that resides in an Amazon
+    # Web Services Region that doesn't support multiple locations. Fleets
+    # created prior to March 2021 can't support multiple locations.
+    #
+    # To add fleet locations, specify the fleet to be updated and provide a
+    # list of one or more locations.
+    #
+    # If successful, this operation returns the list of added locations with
+    # their status set to `NEW`. Amazon GameLift Servers initiates the
+    # process of starting an instance in each added location. You can track
+    # the status of each new location by monitoring location creation events
+    # using
+    # [DescribeFleetEvents](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetEvents.html).
+    #
+    # **Learn more**
+    #
+    # [Setting up
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [Update fleet
+    # locations](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-editing.html#fleets-update-locations)
+    #
+    # [Amazon GameLift Servers service
+    # locations](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-regions.html)
+    # for managed hosting.
+    cbor_operation create_fleet_locations, "CreateFleetLocations", ::AWS::GameLift::CreateFleetLocationsRequest, ::AWS::GameLift::CreateFleetLocationsResponse,
+      errors: [ConflictException, InternalServiceException, InvalidFleetStatusException, InvalidRequestException, LimitExceededException, NotFoundException, NotReadyException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Creates a Amazon GameLift Servers FleetIQ game server group for
+    # managing game hosting on a collection of Amazon Elastic Compute Cloud
+    # instances for game hosting. This operation creates the game server
+    # group, creates an Auto Scaling group in your Amazon Web Services
+    # account, and establishes a link between the two groups. You can view
+    # the status of your game server groups in the Amazon GameLift Servers
+    # console. Game server group metrics and events are emitted to Amazon
+    # CloudWatch.
+    #
+    # Before creating a new game server group, you must have the following:
+    #
+    # - An Amazon Elastic Compute Cloud launch template that specifies how
+    #   to launch Amazon Elastic Compute Cloud instances with your game
+    #   server build. For more information, see [Launching an Instance from
+    #   a Launch
+    #   Template](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html)
+    #   in the *Amazon Elastic Compute Cloud User Guide*.
+    # - An IAM role that extends limited access to your Amazon Web Services
+    #   account to allow Amazon GameLift Servers FleetIQ to create and
+    #   interact with the Auto Scaling group. For more information, see
+    #   [Create IAM roles for cross-service
+    #   interaction](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-iam-permissions-roles.html)
+    #   in the *Amazon GameLift Servers FleetIQ Developer Guide*.
+    #
+    # To create a new game server group, specify a unique group name, IAM
+    # role and Amazon Elastic Compute Cloud launch template, and provide a
+    # list of instance types that can be used in the group. You must also
+    # set initial maximum and minimum limits on the group's instance count.
+    # You can optionally set an Auto Scaling policy with target tracking
+    # based on a Amazon GameLift Servers FleetIQ metric.
+    #
+    # Once the game server group and corresponding Auto Scaling group are
+    # created, you have full access to change the Auto Scaling group's
+    # configuration as needed. Several properties that are set when creating
+    # a game server group, including maximum/minimum size and auto-scaling
+    # policy settings, must be updated directly in the Auto Scaling group.
+    # Keep in mind that some Auto Scaling group properties are periodically
+    # updated by Amazon GameLift Servers FleetIQ as part of its balancing
+    # activities to optimize for availability and cost.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation create_game_server_group, "CreateGameServerGroup", ::AWS::GameLift::CreateGameServerGroupRequest, ::AWS::GameLift::CreateGameServerGroupResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Creates a multiplayer game session for players in a specific fleet
+    # location. This operation prompts an available server process to start
+    # a game session and retrieves connection information for the new game
+    # session. As an alternative, consider using the Amazon GameLift Servers
+    # game session placement feature with
+    # [StartGameSessionPlacement](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StartGameSessionPlacement.html),
+    # which uses the FleetIQ algorithm and queues to optimize the placement
+    # process.
+    #
+    # When creating a game session, you specify exactly where you want to
+    # place it and provide a set of game session configuration settings. The
+    # target fleet must be in `ACTIVE` status.
+    #
+    # You can use this operation in the following ways:
+    #
+    # - To create a game session on an instance in a fleet's home Region,
+    #   provide a fleet or alias ID along with your game session
+    #   configuration.
+    # - To create a game session on an instance in a fleet's remote
+    #   location, provide a fleet or alias ID and a location name, along
+    #   with your game session configuration.
+    # - To create a game session on an instance in an Anywhere fleet,
+    #   specify the fleet's custom location.
+    #
+    # If successful, Amazon GameLift Servers initiates a workflow to start a
+    # new game session and returns a `GameSession` object containing the
+    # game session configuration and status. When the game session status is
+    # `ACTIVE`, it is updated with connection information and you can create
+    # player sessions for the game session. By default, newly created game
+    # sessions are open to new players. You can restrict new player access
+    # by using
+    # [UpdateGameSession](https://docs.aws.amazon.com/gamelift/latest/apireference/API_UpdateGameSession.html)
+    # to change the game session's player session creation policy.
+    #
+    # Amazon GameLift Servers retains logs for active game sessions for 14
+    # days. To access the logs, call
+    # [GetGameSessionLogUrl](https://docs.aws.amazon.com/gamelift/latest/apireference/API_GetGameSessionLogUrl.html)
+    # to download the log files.
+    #
+    # *Available in Amazon GameLift Servers Local.*
+    #
+    # **Learn more**
+    #
+    # [Start a game
+    # session](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-sdk-server-api.html#gamelift-sdk-server-startsession)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_game_session, "CreateGameSession", ::AWS::GameLift::CreateGameSessionRequest, ::AWS::GameLift::CreateGameSessionResponse,
+      errors: [ConflictException, FleetCapacityExceededException, IdempotentParameterMismatchException, InternalServiceException, InvalidFleetStatusException, InvalidRequestException, LimitExceededException, NotFoundException, TerminalRoutingStrategyException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Creates a placement queue that processes requests for new game
+    # sessions. A queue finds the best available game server, then prompts
+    # it to start a new game session.
+    #
+    # A game session queue is configured with a set of destinations (Amazon
+    # GameLift Servers fleets or aliases) that determine where the queue can
+    # place new game sessions. These destinations can span multiple Amazon
+    # Web Services Regions, can use different instance types, and can
+    # include both Spot and On-Demand fleets. If the queue includes
+    # multi-location fleets, the queue can place game sessions in any of a
+    # fleet's remote locations.
+    #
+    # You can configure a queue to determine how it selects the best
+    # available placement for a new game session. Queues can prioritize
+    # placement decisions based on a combination of location, hosting cost,
+    # and player latency. You can set up the queue to use the default
+    # prioritization or provide alternate instructions using
+    # `PriorityConfiguration`.
+    #
+    # **Request options**
+    #
+    # Use this operation to make these common types of requests.
+    #
+    # - Create a queue with the minimum required parameters. `Name`
+    # - `Destinations` (This parameter isn't required, but a queue can't
+    #   make placements without at least one destination.)
+    #
+    # Create a queue with placement notification. Queues that have high
+    # placement activity must use a notification system, such as with Amazon
+    # Simple Notification Service (Amazon SNS) or Amazon CloudWatch.
+    #
+    # - Required parameters `Name` and `Destinations`
+    # - `NotificationTarget`
+    #
+    # Create a queue with custom prioritization settings. These custom
+    # settings replace the default prioritization configuration for a queue.
+    #
+    # - Required parameters `Name` and `Destinations`
+    # - `PriorityConfiguration`
+    #
+    # Create a queue with special rules for processing player latency data.
+    #
+    # - Required parameters `Name` and `Destinations`
+    # - `PlayerLatencyPolicies`
+    #
+    # Create a queue that delivers game session placement insight logs to
+    # one or more log destinations.
+    #
+    # - Required parameters `Name` and `Destinations`
+    # - `LogConfiguration`
+    #
+    # **Results**
+    #
+    # If successful, this operation returns a new `GameSessionQueue` object
+    # with an assigned queue ARN. Use the queue's name or ARN when
+    # submitting new game session requests with
+    # [StartGameSessionPlacement](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StartGameSessionPlacement.html)
+    # or
+    # [StartMatchmaking](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StartMatchmaking.html).
+    #
+    # **Learn more**
+    #
+    # [Design a game session
+    # queue](https://docs.aws.amazon.com/gamelift/latest/developerguide/queues-design.html)
+    #
+    # [Create a game session
+    # queue](https://docs.aws.amazon.com/gamelift/latest/developerguide/queues-creating.html)
+    #
+    # **Related actions**
+    #
+    # [CreateGameSessionQueue](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateGameSessionQueue.html)
+    # |
+    # [DescribeGameSessionQueues](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeGameSessionQueues.html)
+    # |
+    # [UpdateGameSessionQueue](https://docs.aws.amazon.com/gamelift/latest/apireference/API_UpdateGameSessionQueue.html)
+    # |
+    # [DeleteGameSessionQueue](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DeleteGameSessionQueue.html)
+    # | [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_game_session_queue, "CreateGameSessionQueue", ::AWS::GameLift::CreateGameSessionQueueRequest, ::AWS::GameLift::CreateGameSessionQueueResponse,
+      errors: [InternalServiceException, InvalidRequestException, LimitExceededException, NotFoundException, TaggingFailedException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Anywhere
+    #
+    # Creates a custom location for use in an Anywhere fleet.
+    cbor_operation create_location, "CreateLocation", ::AWS::GameLift::CreateLocationRequest, ::AWS::GameLift::CreateLocationResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, TaggingFailedException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Defines a new matchmaking configuration for use with FlexMatch.
+    # Whether you are using FlexMatch with Amazon GameLift Servers hosting
+    # or as a standalone matchmaking service, the matchmaking configuration
+    # sets out rules for matching players and forming teams. If you're also
+    # using Amazon GameLift Servers hosting, it defines how to start game
+    # sessions for each match. Your matchmaking system can use multiple
+    # configurations to handle different game scenarios. All matchmaking
+    # requests identify the matchmaking configuration to use and provide
+    # player attributes consistent with that configuration.
+    #
+    # To create a matchmaking configuration, you must provide the following:
+    # configuration name and FlexMatch mode (with or without Amazon GameLift
+    # Servers hosting); a rule set that specifies how to evaluate players
+    # and find acceptable matches; whether player acceptance is required;
+    # and the maximum time allowed for a matchmaking attempt. When using
+    # FlexMatch with Amazon GameLift Servers hosting, you also need to
+    # identify the game session queue to use when starting a game session
+    # for the match.
+    #
+    # In addition, you must set up an Amazon Simple Notification Service
+    # topic to receive matchmaking notifications. Provide the topic ARN in
+    # the matchmaking configuration.
+    #
+    # **Learn more**
+    #
+    # [Design a FlexMatch
+    # matchmaker](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-configuration.html)
+    #
+    # [Set up FlexMatch event
+    # notification](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-notification.html)
+    cbor_operation create_matchmaking_configuration, "CreateMatchmakingConfiguration", ::AWS::GameLift::CreateMatchmakingConfigurationRequest, ::AWS::GameLift::CreateMatchmakingConfigurationResponse,
+      errors: [InternalServiceException, InvalidRequestException, LimitExceededException, NotFoundException, TaggingFailedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Creates a new rule set for FlexMatch matchmaking. A rule set describes
+    # the type of match to create, such as the number and size of teams. It
+    # also sets the parameters for acceptable player matches, such as
+    # minimum skill level or character type.
+    #
+    # To create a matchmaking rule set, provide unique rule set name and the
+    # rule set body in JSON format. Rule sets must be defined in the same
+    # Region as the matchmaking configuration they are used with.
+    #
+    # Since matchmaking rule sets cannot be edited, it is a good idea to
+    # check the rule set syntax using
+    # [ValidateMatchmakingRuleSet](https://docs.aws.amazon.com/gamelift/latest/apireference/API_ValidateMatchmakingRuleSet.html)
+    # before creating a new rule set.
+    #
+    # **Learn more**
+    #
+    # - [Build a rule
+    #   set](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-rulesets.html)
+    # - [Design a
+    #   matchmaker](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-configuration.html)
+    # - [Matchmaking with
+    #   FlexMatch](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-intro.html)
+    cbor_operation create_matchmaking_rule_set, "CreateMatchmakingRuleSet", ::AWS::GameLift::CreateMatchmakingRuleSetRequest, ::AWS::GameLift::CreateMatchmakingRuleSetResponse,
+      errors: [InternalServiceException, InvalidRequestException, LimitExceededException, TaggingFailedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Reserves an open player slot in a game session for a player. New
+    # player sessions can be created in any game session with an open slot
+    # that is in `ACTIVE` status and has a player creation policy of
+    # `ACCEPT_ALL`. You can add a group of players to a game session with
+    # [CreatePlayerSessions](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreatePlayerSessions.html)
+    # .
+    #
+    # To create a player session, specify a game session ID, player ID, and
+    # optionally a set of player data.
+    #
+    # If successful, a slot is reserved in the game session for the player
+    # and a new `PlayerSessions` object is returned with a player session
+    # ID. The player references the player session ID when sending a
+    # connection request to the game session, and the game server can use it
+    # to validate the player reservation with the Amazon GameLift Servers
+    # service. Player sessions cannot be updated.
+    #
+    # The maximum number of players per game session is 200. It is not
+    # adjustable.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_player_session, "CreatePlayerSession", ::AWS::GameLift::CreatePlayerSessionRequest, ::AWS::GameLift::CreatePlayerSessionResponse,
+      errors: [GameSessionFullException, InternalServiceException, InvalidGameSessionStatusException, InvalidRequestException, NotFoundException, TerminalRoutingStrategyException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Reserves open slots in a game session for a group of players. New
+    # player sessions can be created in any game session with an open slot
+    # that is in `ACTIVE` status and has a player creation policy of
+    # `ACCEPT_ALL`. To add a single player to a game session, use
+    # [CreatePlayerSession](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreatePlayerSession.html)
+    #
+    # To create player sessions, specify a game session ID and a list of
+    # player IDs. Optionally, provide a set of player data for each player
+    # ID.
+    #
+    # If successful, a slot is reserved in the game session for each player,
+    # and new `PlayerSession` objects are returned with player session IDs.
+    # Each player references their player session ID when sending a
+    # connection request to the game session, and the game server can use it
+    # to validate the player reservation with the Amazon GameLift Servers
+    # service. Player sessions cannot be updated.
+    #
+    # The maximum number of players per game session is 200. It is not
+    # adjustable.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_player_sessions, "CreatePlayerSessions", ::AWS::GameLift::CreatePlayerSessionsRequest, ::AWS::GameLift::CreatePlayerSessionsResponse,
+      errors: [GameSessionFullException, InternalServiceException, InvalidGameSessionStatusException, InvalidRequestException, NotFoundException, TerminalRoutingStrategyException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere
+    #
+    # Creates a new script record for your Amazon GameLift Servers Realtime
+    # script. Realtime scripts are JavaScript that provide configuration
+    # settings and optional custom game logic for your game. The script is
+    # deployed when you create a Amazon GameLift Servers Realtime fleet to
+    # host your game sessions. Script logic is executed during an active
+    # game session.
+    #
+    # To create a new script record, specify a script name and provide the
+    # script file(s). The script files and all dependencies must be zipped
+    # into a single file. You can pull the zip file from either of these
+    # locations:
+    #
+    # - A locally available directory. Use the *ZipFile* parameter for this
+    #   option.
+    # - An Amazon Simple Storage Service (Amazon S3) bucket under your
+    #   Amazon Web Services account. Use the *StorageLocation* parameter for
+    #   this option. You'll need to have an Identity Access Management (IAM)
+    #   role that allows the Amazon GameLift Servers service to access your
+    #   S3 bucket.
+    #
+    # If the call is successful, a new script record is created with a
+    # unique script ID. If the script file is provided as a local file, the
+    # file is uploaded to an Amazon GameLift Servers-owned S3 bucket and the
+    # script record's storage location reflects this location. If the script
+    # file is provided as an S3 bucket, Amazon GameLift Servers accesses the
+    # file at this storage location as needed for deployment.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers Amazon GameLift Servers
+    # Realtime](https://docs.aws.amazon.com/gamelift/latest/developerguide/realtime-intro.html)
+    #
+    # [Set Up a Role for Amazon GameLift Servers
+    # Access](https://docs.aws.amazon.com/gamelift/latest/developerguide/setting-up-role.html)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_script, "CreateScript", ::AWS::GameLift::CreateScriptRequest, ::AWS::GameLift::CreateScriptResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, TaggingFailedException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Requests authorization to create or delete a peer connection between
+    # the VPC for your Amazon GameLift Servers fleet and a virtual private
+    # cloud (VPC) in your Amazon Web Services account. VPC peering enables
+    # the game servers on your fleet to communicate directly with other
+    # Amazon Web Services resources. After you've received authorization,
+    # use
+    # [CreateVpcPeeringConnection](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateVpcPeeringConnection.html)
+    # to establish the peering connection. For more information, see [VPC
+    # Peering with Amazon GameLift Servers
+    # Fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/vpc-peering.html).
+    #
+    # You can peer with VPCs that are owned by any Amazon Web Services
+    # account you have access to, including the account that you use to
+    # manage your Amazon GameLift Servers fleets. You cannot peer with VPCs
+    # that are in different Regions.
+    #
+    # To request authorization to create a connection, call this operation
+    # from the Amazon Web Services account with the VPC that you want to
+    # peer to your Amazon GameLift Servers fleet. For example, to enable
+    # your game servers to retrieve data from a DynamoDB table, use the
+    # account that manages that DynamoDB resource. Identify the following
+    # values: (1) The ID of the VPC that you want to peer with, and (2) the
+    # ID of the Amazon Web Services account that you use to manage Amazon
+    # GameLift Servers. If successful, VPC peering is authorized for the
+    # specified VPC.
+    #
+    # To request authorization to delete a connection, call this operation
+    # from the Amazon Web Services account with the VPC that is peered with
+    # your Amazon GameLift Servers fleet. Identify the following values: (1)
+    # VPC ID that you want to delete the peering connection for, and (2) ID
+    # of the Amazon Web Services account that you use to manage Amazon
+    # GameLift Servers.
+    #
+    # The authorization remains valid for 24 hours unless it is canceled.
+    # You must create or delete the peering connection while the
+    # authorization is valid.
+    #
+    # **Note:**
+    #
+    # Amazon GameLift Servers uses the caller's credentials to update
+    # peer-VPC resources. The IAM user that calls this operation must have
+    # the following Amazon EC2 permissions enabled:
+    #
+    # - `ec2:AcceptVpcPeeringConnection`
+    # - `ec2:AuthorizeSecurityGroupEgress`
+    # - `ec2:AuthorizeSecurityGroupIngress`
+    # - `ec2:CreateRoute`
+    # - `ec2:DescribeRouteTables`
+    # - `ec2:DescribeSecurityGroups`
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_vpc_peering_authorization, "CreateVpcPeeringAuthorization", ::AWS::GameLift::CreateVpcPeeringAuthorizationRequest, ::AWS::GameLift::CreateVpcPeeringAuthorizationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Establishes a VPC peering connection between a virtual private cloud
+    # (VPC) in an Amazon Web Services account with the VPC for your Amazon
+    # GameLift Servers fleet. VPC peering enables the game servers on your
+    # fleet to communicate directly with other Amazon Web Services
+    # resources. You can peer with VPCs in any Amazon Web Services account
+    # that you have access to, including the account that you use to manage
+    # your Amazon GameLift Servers fleets. You cannot peer with VPCs that
+    # are in different Regions. For more information, see [VPC Peering with
+    # Amazon GameLift Servers
+    # Fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/vpc-peering.html).
+    #
+    # Before calling this operation to establish the peering connection, you
+    # first need to use
+    # [CreateVpcPeeringAuthorization](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateVpcPeeringAuthorization.html)
+    # and identify the VPC you want to peer with. Once the authorization for
+    # the specified VPC is issued, you have 24 hours to establish the
+    # connection. These two operations handle all tasks necessary to peer
+    # the two VPCs, including acceptance, updating routing tables, etc.
+    #
+    # To establish the connection, call this operation from the Amazon Web
+    # Services account that is used to manage the Amazon GameLift Servers
+    # fleets. Identify the following values: (1) The ID of the fleet you
+    # want to enable a VPC peering connection for; (2) The Amazon Web
+    # Services account with the VPC that you want to peer with; and (3) The
+    # ID of the VPC you want to peer with. This operation is asynchronous.
+    # If successful, a connection request is created. You can use continuous
+    # polling to track the request's status using
+    # [DescribeVpcPeeringConnections](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeVpcPeeringConnections.html)
+    # , or by monitoring fleet events for success or failure using
+    # [DescribeFleetEvents](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetEvents.html)
+    # .
+    #
+    # **Note:**
+    #
+    # Amazon GameLift Servers uses the caller's credentials to update
+    # peer-VPC resources. The IAM user that calls this operation must have
+    # the following Amazon EC2 permissions enabled:
+    #
+    # - `ec2:AcceptVpcPeeringConnection`
+    # - `ec2:AuthorizeSecurityGroupEgress`
+    # - `ec2:AuthorizeSecurityGroupIngress`
+    # - `ec2:CreateRoute`
+    # - `ec2:DescribeRouteTables`
+    # - `ec2:DescribeSecurityGroups`
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation create_vpc_peering_connection, "CreateVpcPeeringConnection", ::AWS::GameLift::CreateVpcPeeringConnectionRequest, ::AWS::GameLift::CreateVpcPeeringConnectionResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Deletes an alias. This operation removes all record of the alias. Game
+    # clients attempting to access a server process using the deleted alias
+    # receive an error. To delete an alias, specify the alias ID to be
+    # deleted.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation delete_alias, "DeleteAlias", ::AWS::GameLift::DeleteAliasRequest, nil, return_type: Nil,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Deletes a build. This operation permanently deletes the build resource
+    # and any uploaded build files. Deleting a build does not affect the
+    # status of any active fleets using the build, but you can no longer
+    # create new fleets with the deleted build.
+    #
+    # To delete a build, specify the build ID.
+    #
+    # **Learn more**
+    #
+    # [Upload a Custom Server
+    # Build](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-build-intro.html)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation delete_build, "DeleteBuild", ::AWS::GameLift::DeleteBuildRequest, nil, return_type: Nil,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Deletes all resources and information related to a container fleet and
+    # shuts down currently running fleet instances, including those in
+    # remote locations. The container fleet must be in `ACTIVE` status to be
+    # deleted.
+    #
+    # To delete a fleet, specify the fleet ID to be terminated. During the
+    # deletion process, the fleet status is changed to `DELETING`.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # Fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation delete_container_fleet, "DeleteContainerFleet", ::AWS::GameLift::DeleteContainerFleetRequest, ::AWS::GameLift::DeleteContainerFleetResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** Container
+    #
+    # **Request options:**
+    #
+    # Deletes a container group definition.
+    #
+    # - Delete an entire container group definition, including all versions.
+    #   Specify the container group definition name, or use an ARN value
+    #   without the version number.
+    # - Delete a particular version. Specify the container group definition
+    #   name and a version number, or use an ARN value that includes the
+    #   version number.
+    # - Keep the newest versions and delete all older versions. Specify the
+    #   container group definition name and the number of versions to
+    #   retain. For example, set `VersionCountToRetain` to 5 to delete all
+    #   but the five most recent versions.
+    #
+    # **Result**
+    #
+    # If successful, Amazon GameLift Servers removes the container group
+    # definition versions that you request deletion for. This request will
+    # fail for any requested versions if the following is true:
+    #
+    # - If the version is being used in an active fleet
+    # - If the version is being deployed to a fleet in a deployment that's
+    #   currently in progress.
+    # - If the version is designated as a rollback definition in a fleet
+    #   deployment that's currently in progress.
+    #
+    # **Learn more**
+    #
+    # - [Manage a container group
+    #   definition](https://docs.aws.amazon.com/gamelift/latest/developerguide/containers-create-groups.html)
+    cbor_operation delete_container_group_definition, "DeleteContainerGroupDefinition", ::AWS::GameLift::DeleteContainerGroupDefinitionRequest, ::AWS::GameLift::DeleteContainerGroupDefinitionResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere
+    #
+    # Deletes all resources and information related to a fleet and shuts
+    # down any currently running fleet instances, including those in remote
+    # locations.
+    #
+    # **Note:**
+    #
+    # If the fleet being deleted has a VPC peering connection, you first
+    # need to get a valid authorization (good for 24 hours) by calling
+    # [CreateVpcPeeringAuthorization](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateVpcPeeringAuthorization.html).
+    # You don't need to explicitly delete the VPC peering connection.
+    #
+    # To delete a fleet, specify the fleet ID to be terminated. During the
+    # deletion process, the fleet status is changed to `DELETING`. When
+    # completed, the status switches to `TERMINATED` and the fleet event
+    # `FLEET_DELETED` is emitted.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # Fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation delete_fleet, "DeleteFleet", ::AWS::GameLift::DeleteFleetRequest, nil, return_type: Nil,
+      errors: [InternalServiceException, InvalidFleetStatusException, InvalidRequestException, NotFoundException, TaggingFailedException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Removes locations from a multi-location fleet. When deleting a
+    # location, all game server processes and all instances that are still
+    # active in the location are shut down.
+    #
+    # To delete fleet locations, identify the fleet ID and provide a list of
+    # the locations to be deleted.
+    #
+    # If successful, GameLift sets the location status to `DELETING`, and
+    # begins to shut down existing server processes and terminate instances
+    # in each location being deleted. When completed, the location status
+    # changes to `TERMINATED`.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation delete_fleet_locations, "DeleteFleetLocations", ::AWS::GameLift::DeleteFleetLocationsRequest, ::AWS::GameLift::DeleteFleetLocationsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Terminates a game server group and permanently deletes the game server
+    # group record. You have several options for how these resources are
+    # impacted when deleting the game server group. Depending on the type of
+    # delete operation selected, this operation might affect these
+    # resources:
+    #
+    # - The game server group
+    # - The corresponding Auto Scaling group
+    # - All game servers that are currently running in the group
+    #
+    # To delete a game server group, identify the game server group to
+    # delete and specify the type of delete operation to initiate. Game
+    # server groups can only be deleted if they are in `ACTIVE` or `ERROR`
+    # status.
+    #
+    # If the delete request is successful, a series of operations are kicked
+    # off. The game server group status is changed to `DELETE_SCHEDULED`,
+    # which prevents new game servers from being registered and stops
+    # automatic scaling activity. Once all game servers in the game server
+    # group are deregistered, Amazon GameLift Servers FleetIQ can begin
+    # deleting resources. If any of the delete operations fail, the game
+    # server group is placed in `ERROR` status.
+    #
+    # Amazon GameLift Servers FleetIQ emits delete events to Amazon
+    # CloudWatch.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation delete_game_server_group, "DeleteGameServerGroup", ::AWS::GameLift::DeleteGameServerGroupRequest, ::AWS::GameLift::DeleteGameServerGroupResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Deletes a game session queue. Once a queue is successfully deleted,
+    # unfulfilled
+    # [StartGameSessionPlacement](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StartGameSessionPlacement.html)
+    # requests that reference the queue will fail. To delete a queue,
+    # specify the queue name.
+    cbor_operation delete_game_session_queue, "DeleteGameSessionQueue", ::AWS::GameLift::DeleteGameSessionQueueRequest, ::AWS::GameLift::DeleteGameSessionQueueResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** Anywhere
+    #
+    # Deletes a custom location.
+    #
+    # Before deleting a custom location, review any fleets currently using
+    # the custom location and deregister the location if it is in use. For
+    # more information, see
+    # [DeregisterCompute](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DeregisterCompute.html).
+    cbor_operation delete_location, "DeleteLocation", ::AWS::GameLift::DeleteLocationRequest, ::AWS::GameLift::DeleteLocationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Permanently removes a FlexMatch matchmaking configuration. To delete,
+    # specify the configuration name. A matchmaking configuration cannot be
+    # deleted if it is being used in any active matchmaking tickets.
+    cbor_operation delete_matchmaking_configuration, "DeleteMatchmakingConfiguration", ::AWS::GameLift::DeleteMatchmakingConfigurationRequest, ::AWS::GameLift::DeleteMatchmakingConfigurationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Deletes an existing matchmaking rule set. To delete the rule set,
+    # provide the rule set name. Rule sets cannot be deleted if they are
+    # currently being used by a matchmaking configuration.
+    #
+    # **Learn more**
+    #
+    # - [Build a rule
+    #   set](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-rulesets.html)
+    cbor_operation delete_matchmaking_rule_set, "DeleteMatchmakingRuleSet", ::AWS::GameLift::DeleteMatchmakingRuleSetRequest, ::AWS::GameLift::DeleteMatchmakingRuleSetResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Deletes a fleet scaling policy. Once deleted, the policy is no longer
+    # in force and Amazon GameLift Servers removes all record of it. To
+    # delete a scaling policy, specify both the scaling policy name and the
+    # fleet ID it is associated with.
+    #
+    # To temporarily suspend scaling policies, use
+    # [StopFleetActions](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StopFleetActions.html).
+    # This operation suspends all policies for the fleet.
+    cbor_operation delete_scaling_policy, "DeleteScalingPolicy", ::AWS::GameLift::DeleteScalingPolicyRequest, nil, return_type: Nil,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Deletes a Realtime script. This operation permanently deletes the
+    # script record. If script files were uploaded, they are also deleted
+    # (files stored in an S3 bucket are not deleted).
+    #
+    # To delete a script, specify the script ID. Before deleting a script,
+    # be sure to terminate all fleets that are deployed with the script
+    # being deleted. Fleet instances periodically check for script updates,
+    # and if the script record no longer exists, the instance will go into
+    # an error state and be unable to host game sessions.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers Amazon GameLift Servers
+    # Realtime](https://docs.aws.amazon.com/gamelift/latest/developerguide/realtime-intro.html)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation delete_script, "DeleteScript", ::AWS::GameLift::DeleteScriptRequest, nil, return_type: Nil,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Cancels a pending VPC peering authorization for the specified VPC. If
+    # you need to delete an existing VPC peering connection, use
+    # [DeleteVpcPeeringConnection](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DeleteVpcPeeringConnection.html).
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation delete_vpc_peering_authorization, "DeleteVpcPeeringAuthorization", ::AWS::GameLift::DeleteVpcPeeringAuthorizationRequest, ::AWS::GameLift::DeleteVpcPeeringAuthorizationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Removes a VPC peering connection. To delete the connection, you must
+    # have a valid authorization for the VPC peering connection that you
+    # want to delete.
+    #
+    # Once a valid authorization exists, call this operation from the Amazon
+    # Web Services account that is used to manage the Amazon GameLift
+    # Servers fleets. Identify the connection to delete by the connection ID
+    # and fleet ID. If successful, the connection is removed.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation delete_vpc_peering_connection, "DeleteVpcPeeringConnection", ::AWS::GameLift::DeleteVpcPeeringConnectionRequest, ::AWS::GameLift::DeleteVpcPeeringConnectionResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** Anywhere
+    #
+    # Removes a compute resource from an Anywhere fleet. Deregistered
+    # computes can no longer host game sessions through Amazon GameLift
+    # Servers. Use this operation with an Anywhere fleet that doesn't use
+    # the Amazon GameLift Servers Agent. For Anywhere fleets with the Agent,
+    # the Agent handles all compute registry tasks for you.
+    #
+    # To deregister a compute, call this operation from the compute that's
+    # being deregistered and specify the compute name and the fleet ID.
+    cbor_operation deregister_compute, "DeregisterCompute", ::AWS::GameLift::DeregisterComputeRequest, ::AWS::GameLift::DeregisterComputeResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Removes the game server from a game server group. As a result of this
+    # operation, the deregistered game server can no longer be claimed and
+    # will not be returned in a list of active game servers.
+    #
+    # To deregister a game server, specify the game server group and game
+    # server ID. If successful, this operation emits a CloudWatch event with
+    # termination timestamp and reason.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation deregister_game_server, "DeregisterGameServer", ::AWS::GameLift::DeregisterGameServerRequest, nil, return_type: Nil,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves properties for an alias. This operation returns all alias
+    # metadata and settings. To get an alias's target fleet ID only, use
+    # `ResolveAlias`.
+    #
+    # To get alias properties, specify the alias ID. If successful, the
+    # requested alias record is returned.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_alias, "DescribeAlias", ::AWS::GameLift::DescribeAliasRequest, ::AWS::GameLift::DescribeAliasResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves properties for a custom game build. To request a build
+    # resource, specify a build ID. If successful, an object containing the
+    # build properties is returned.
+    #
+    # **Learn more**
+    #
+    # [Upload a Custom Server
+    # Build](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-build-intro.html)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_build, "DescribeBuild", ::AWS::GameLift::DescribeBuildRequest, ::AWS::GameLift::DescribeBuildResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves properties for a specific compute resource in an Amazon
+    # GameLift Servers fleet. You can list all computes in a fleet by
+    # calling
+    # [ListCompute](https://docs.aws.amazon.com/gamelift/latest/apireference/API_ListCompute.html).
+    #
+    # **Request options**
+    #
+    # Provide the fleet ID and compute name. The compute name varies
+    # depending on the type of fleet.
+    #
+    # - For a compute in a managed EC2 fleet, provide an instance ID. Each
+    #   instance in the fleet is a compute.
+    # - For a compute in a managed container fleet, provide a compute name.
+    #   In a container fleet, each game server container group on a fleet
+    #   instance is assigned a compute name.
+    # - For a compute in an Anywhere fleet, provide a registered compute
+    #   name. Anywhere fleet computes are created when you register a
+    #   hosting resource with the fleet.
+    #
+    # **Results**
+    #
+    # If successful, this operation returns details for the requested
+    # compute resource. Depending on the fleet's compute type, the result
+    # includes the following information:
+    #
+    # - For a managed EC2 fleet, this operation returns information about
+    #   the EC2 instance.
+    # - For a managed container fleet, this operation returns information
+    #   about the container group and the instance it's running on.
+    # - For an Anywhere fleet, this operation returns information about the
+    #   registered compute.
+    cbor_operation describe_compute, "DescribeCompute", ::AWS::GameLift::DescribeComputeRequest, ::AWS::GameLift::DescribeComputeResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves the properties for a container fleet. When requesting
+    # attributes for multiple fleets, use the pagination parameters to
+    # retrieve results as a set of sequential pages.
+    #
+    # **Request options**
+    #
+    # - Get container fleet properties for a single fleet. Provide either
+    #   the fleet ID or ARN value.
+    #
+    # **Results**
+    #
+    # If successful, a `ContainerFleet` object is returned. This object
+    # includes the fleet properties, including information about the most
+    # recent deployment.
+    #
+    # **Note:**
+    #
+    # Some API operations limit the number of fleet IDs that are allowed in
+    # one request. If a request exceeds this limit, the request fails and
+    # the error message contains the maximum allowed number.
+    cbor_operation describe_container_fleet, "DescribeContainerFleet", ::AWS::GameLift::DescribeContainerFleetRequest, ::AWS::GameLift::DescribeContainerFleetResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves the properties of a container group definition, including
+    # all container definitions in the group.
+    #
+    # **Request options:**
+    #
+    # - Retrieve the latest version of a container group definition. Specify
+    #   the container group definition name only, or use an ARN value
+    #   without a version number.
+    # - Retrieve a particular version. Specify the container group
+    #   definition name and a version number, or use an ARN value that
+    #   includes the version number.
+    #
+    # **Results:**
+    #
+    # If successful, this operation returns the complete properties of a
+    # container group definition version.
+    #
+    # **Learn more**
+    #
+    # - [Manage a container group
+    #   definition](https://docs.aws.amazon.com/gamelift/latest/developerguide/containers-create-groups.html)
+    cbor_operation describe_container_group_definition, "DescribeContainerGroupDefinition", ::AWS::GameLift::DescribeContainerGroupDefinitionRequest, ::AWS::GameLift::DescribeContainerGroupDefinitionResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves the port mappings for a container group running on a
+    # container fleet. Port mappings show how container ports are mapped to
+    # connection ports on the fleet instance. Use this operation to find the
+    # connection port for a specific container on a fleet instance.
+    #
+    # **Request options**
+    #
+    # - Get port mappings for a game server container group. Provide the
+    #   fleet ID, set `ContainerGroupType` to `GAME_SERVER`, and specify the
+    #   `ComputeName` for the game server container group.
+    # - Get port mappings for a per-instance container group. Provide the
+    #   fleet ID, set `ContainerGroupType` to `PER_INSTANCE`, and specify
+    #   the `InstanceId` for the instance.
+    # - Optionally filter results to a single container by providing a
+    #   `ContainerName`.
+    #
+    # **Results**
+    #
+    # This operation returns the fleet ID, fleet ARN, location, container
+    # group definition ARN, container group type, compute name (for game
+    # server container groups), instance ID, and a list of
+    # `ContainerGroupPortMapping` objects. Each object contains the
+    # container name, runtime ID, and a list of port mappings that show how
+    # container ports map to connection ports on the instance.
+    #
+    # **Learn more**
+    #
+    # [Connect to
+    # containers](https://docs.aws.amazon.com/gamelift/latest/developerguide/containers-remote-access.html)
+    #
+    # [Create a container group
+    # definition](https://docs.aws.amazon.com/gamelift/latest/developerguide/containers-create-groups.html)
+    cbor_operation describe_container_group_port_mappings, "DescribeContainerGroupPortMappings", ::AWS::GameLift::DescribeContainerGroupPortMappingsRequest, ::AWS::GameLift::DescribeContainerGroupPortMappingsResponse,
+      errors: [InternalServiceException, InvalidRequestException, LimitExceededException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves the instance limits and current utilization for an Amazon
+    # Web Services Region or location. Instance limits control the number of
+    # instances, per instance type, per location, that your Amazon Web
+    # Services account can use. Learn more at [Amazon EC2 Instance
+    # Types](http://aws.amazon.com/ec2/instance-types/). The information
+    # returned includes the maximum number of instances allowed and your
+    # account's current usage across all fleets. This information can affect
+    # your ability to scale your Amazon GameLift Servers fleets. You can
+    # request a limit increase for your account by using the **Service
+    # limits** page in the Amazon GameLift Servers console.
+    #
+    # Instance limits differ based on whether the instances are deployed in
+    # a fleet's home Region or in a remote location. For remote locations,
+    # limits also differ based on the combination of home Region and remote
+    # location. All requests must specify an Amazon Web Services Region
+    # (either explicitly or as your default settings). To get the limit for
+    # a remote location, you must also specify the location. To learn more
+    # about how Amazon GameLift Servers handles locations, see [Amazon
+    # GameLift Servers service
+    # locations](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/gamelift-regions.html).
+    # For example, the following requests all return different results:
+    #
+    # - Request specifies the Region `ap-northeast-1` with no location. The
+    #   result is limits and usage data on all of the fleets that reside in
+    #   `ap-northeast-1`, for all instance types that are deployed in
+    #   `ap-northeast-1`.
+    # - Request specifies the Region `ap-northeast-1` with location
+    #   `us-west-2`. The result is limits and usage data on all of the
+    #   fleets that reside in `ap-northeast-1`, for all instance types that
+    #   are deployed in `us-west-2`.
+    # - Request specifies the Region `us-east-1` with location
+    #   `ap-northeast-1`. The result is limits and usage data on all of the
+    #   fleets that reside in `us-east-1`, for all instance types that are
+    #   deployed in `ap-northeast-1`. These limits do not affect fleets in
+    #   any other Regions that deploy instances to `ap-northeast-1`.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To get limit and usage data for all instance types that are deployed
+    #   in an Amazon Web Services Region by fleets that reside in the same
+    #   Region: Specify the Region only. Optionally, specify a single
+    #   instance type to retrieve information for.
+    # - To get limit and usage data for all instance types that are deployed
+    #   to a remote location by fleets that reside in different Amazon Web
+    #   Services Region: Provide both the Amazon Web Services Region and the
+    #   remote location. Optionally, specify a single instance type to
+    #   retrieve information for.
+    #
+    # If successful, an `EC2InstanceLimits` object is returned with limits
+    # and usage data for each requested instance type.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation describe_ec2_instance_limits, "DescribeEC2InstanceLimits", ::AWS::GameLift::DescribeEC2InstanceLimitsRequest, ::AWS::GameLift::DescribeEC2InstanceLimitsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere
+    #
+    # Retrieves core fleet-wide properties for fleets in an Amazon Web
+    # Services Region. Properties include the computing hardware and
+    # deployment configuration for instances in the fleet.
+    #
+    # You can use this operation in the following ways:
+    #
+    # - To get attributes for specific fleets, provide a list of fleet IDs
+    #   or fleet ARNs.
+    # - To get attributes for all fleets, do not provide a fleet identifier.
+    #
+    # When requesting attributes for multiple fleets, use the pagination
+    # parameters to retrieve results as a set of sequential pages.
+    #
+    # If successful, a `FleetAttributes` object is returned for each fleet
+    # requested, unless the fleet identifier is not found.
+    #
+    # **Note:**
+    #
+    # Some API operations limit the number of fleet IDs that are allowed in
+    # one request. If a request exceeds this limit, the request fails and
+    # the error message contains the maximum allowed number.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation describe_fleet_attributes, "DescribeFleetAttributes", ::AWS::GameLift::DescribeFleetAttributesRequest, ::AWS::GameLift::DescribeFleetAttributesResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Retrieves the resource capacity settings for one or more fleets. For a
+    # container fleet, this operation also returns counts for game server
+    # container groups.
+    #
+    # With multi-location fleets, this operation retrieves data for the
+    # fleet's home Region only. To retrieve capacity for remote locations,
+    # see
+    # [https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetLocationCapacity.html](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetLocationCapacity.html).
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To get capacity data for one or more specific fleets, provide a list
+    #   of fleet IDs or fleet ARNs.
+    # - To get capacity data for all fleets, do not provide a fleet
+    #   identifier.
+    #
+    # When requesting multiple fleets, use the pagination parameters to
+    # retrieve results as a set of sequential pages.
+    #
+    # If successful, a `FleetCapacity` object is returned for each requested
+    # fleet ID. Each `FleetCapacity` object includes a `Location` property,
+    # which is set to the fleet's home Region. Capacity values are returned
+    # only for fleets that currently exist.
+    #
+    # **Note:**
+    #
+    # Some API operations may limit the number of fleet IDs that are allowed
+    # in one request. If a request exceeds this limit, the request fails and
+    # the error message includes the maximum allowed.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [GameLift metrics for
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/monitoring-cloudwatch.html#gamelift-metrics-fleet)
+    cbor_operation describe_fleet_capacity, "DescribeFleetCapacity", ::AWS::GameLift::DescribeFleetCapacityRequest, ::AWS::GameLift::DescribeFleetCapacityResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves information about a managed container fleet deployment.
+    #
+    # **Request options**
+    #
+    # - Get information about the latest deployment for a specific fleet.
+    #   Provide the fleet ID or ARN.
+    # - Get information about a specific deployment. Provide the fleet ID or
+    #   ARN and the deployment ID.
+    #
+    # **Results**
+    #
+    # If successful, a `FleetDeployment` object is returned.
+    cbor_operation describe_fleet_deployment, "DescribeFleetDeployment", ::AWS::GameLift::DescribeFleetDeploymentRequest, ::AWS::GameLift::DescribeFleetDeploymentResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves entries from a fleet's event log. Fleet events are initiated
+    # by changes in status, such as during fleet creation and termination,
+    # changes in capacity, etc. If a fleet has multiple locations, events
+    # are also initiated by changes to status and capacity in remote
+    # locations.
+    #
+    # You can specify a time range to limit the result set. Use the
+    # pagination parameters to retrieve results as a set of sequential
+    # pages.
+    #
+    # If successful, a collection of event log entries matching the request
+    # are returned.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation describe_fleet_events, "DescribeFleetEvents", ::AWS::GameLift::DescribeFleetEventsRequest, ::AWS::GameLift::DescribeFleetEventsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves information on a fleet's remote locations, including
+    # life-cycle status and any suspended fleet activity.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To get data for specific locations, provide a fleet identifier and a
+    #   list of locations. Location data is returned in the order that it is
+    #   requested.
+    # - To get data for all locations, provide a fleet identifier only.
+    #   Location data is returned in no particular order.
+    #
+    # When requesting attributes for multiple locations, use the pagination
+    # parameters to retrieve results as a set of sequential pages.
+    #
+    # If successful, a `LocationAttributes` object is returned for each
+    # requested location. If the fleet does not have a requested location,
+    # no information is returned.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [Amazon GameLift Servers service
+    # locations](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-regions.html)
+    # for managed hosting
+    cbor_operation describe_fleet_location_attributes, "DescribeFleetLocationAttributes", ::AWS::GameLift::DescribeFleetLocationAttributesRequest, ::AWS::GameLift::DescribeFleetLocationAttributesResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves the resource capacity settings for a fleet location. The
+    # data returned includes the current capacity (number of EC2 instances)
+    # and some scaling settings for the requested fleet location. For a
+    # managed container fleet, this operation also returns counts for game
+    # server container groups.
+    #
+    # Use this operation to retrieve capacity information for a fleet's
+    # remote location or home Region (you can also retrieve home Region
+    # capacity by calling `DescribeFleetCapacity`).
+    #
+    # To retrieve capacity data, identify a fleet and location.
+    #
+    # If successful, a `FleetCapacity` object is returned for the requested
+    # fleet location.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [Amazon GameLift Servers service
+    # locations](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-regions.html)
+    # for managed hosting
+    #
+    # [GameLift metrics for
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/monitoring-cloudwatch.html#gamelift-metrics-fleet)
+    cbor_operation describe_fleet_location_capacity, "DescribeFleetLocationCapacity", ::AWS::GameLift::DescribeFleetLocationCapacityRequest, ::AWS::GameLift::DescribeFleetLocationCapacityResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere
+    #
+    # Retrieves current usage data for a fleet location. Utilization data
+    # provides a snapshot of current game hosting activity at the requested
+    # location. Use this operation to retrieve utilization information for a
+    # fleet's remote location or home Region (you can also retrieve home
+    # Region utilization by calling `DescribeFleetUtilization`).
+    #
+    # To retrieve utilization data, identify a fleet and location.
+    #
+    # If successful, a `FleetUtilization` object is returned for the
+    # requested fleet location.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [Amazon GameLift Servers service
+    # locations](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-regions.html)
+    # for managed hosting
+    #
+    # [GameLift metrics for
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/monitoring-cloudwatch.html#gamelift-metrics-fleet)
+    cbor_operation describe_fleet_location_utilization, "DescribeFleetLocationUtilization", ::AWS::GameLift::DescribeFleetLocationUtilizationRequest, ::AWS::GameLift::DescribeFleetLocationUtilizationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves a fleet's inbound connection permissions. Connection
+    # permissions specify IP addresses and port settings that incoming
+    # traffic can use to access server processes in the fleet. Game server
+    # processes that are running in the fleet must use a port that falls
+    # within this range.
+    #
+    # Use this operation in the following ways:
+    #
+    # - To retrieve the port settings for a fleet, identify the fleet's
+    #   unique identifier.
+    # - To check the status of recent updates to a fleet remote location,
+    #   specify the fleet ID and a location. Port setting updates can take
+    #   time to propagate across all locations.
+    #
+    # If successful, a set of `IpPermission` objects is returned for the
+    # requested fleet ID. When specifying a location, this operation returns
+    # a pending status. If the requested fleet has been deleted, the result
+    # set is empty.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation describe_fleet_port_settings, "DescribeFleetPortSettings", ::AWS::GameLift::DescribeFleetPortSettingsRequest, ::AWS::GameLift::DescribeFleetPortSettingsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves utilization statistics for one or more fleets. Utilization
+    # data provides a snapshot of how the fleet's hosting resources are
+    # currently being used. For fleets with remote locations, this operation
+    # retrieves data for the fleet's home Region only. See
+    # [DescribeFleetLocationUtilization](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetLocationUtilization.html)
+    # to get utilization statistics for a fleet's remote locations.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To get utilization data for one or more specific fleets, provide a
+    #   list of fleet IDs or fleet ARNs.
+    # - To get utilization data for all fleets, do not provide a fleet
+    #   identifier.
+    #
+    # When requesting multiple fleets, use the pagination parameters to
+    # retrieve results as a set of sequential pages.
+    #
+    # If successful, a
+    # [FleetUtilization](https://docs.aws.amazon.com/gamelift/latest/apireference/API_FleetUtilization.html)
+    # object is returned for each requested fleet ID, unless the fleet
+    # identifier is not found. Each fleet utilization object includes a
+    # `Location` property, which is set to the fleet's home Region.
+    #
+    # **Note:**
+    #
+    # Some API operations may limit the number of fleet IDs allowed in one
+    # request. If a request exceeds this limit, the request fails and the
+    # error message includes the maximum allowed.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # Fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [GameLift Metrics for
+    # Fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/monitoring-cloudwatch.html#gamelift-metrics-fleet)
+    cbor_operation describe_fleet_utilization, "DescribeFleetUtilization", ::AWS::GameLift::DescribeFleetUtilizationRequest, ::AWS::GameLift::DescribeFleetUtilizationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Retrieves information for a registered game server. Information
+    # includes game server status, health check info, and the instance that
+    # the game server is running on.
+    #
+    # To retrieve game server information, specify the game server ID. If
+    # successful, the requested game server object is returned.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation describe_game_server, "DescribeGameServer", ::AWS::GameLift::DescribeGameServerRequest, ::AWS::GameLift::DescribeGameServerResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Retrieves information on a game server group. This operation returns
+    # only properties related to Amazon GameLift Servers FleetIQ. To view or
+    # update properties for the corresponding Auto Scaling group, such as
+    # launch template, auto scaling policies, and maximum/minimum group
+    # size, access the Auto Scaling group directly.
+    #
+    # To get attributes for a game server group, provide a group name or ARN
+    # value. If successful, a `GameServerGroup` object is returned.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation describe_game_server_group, "DescribeGameServerGroup", ::AWS::GameLift::DescribeGameServerGroupRequest, ::AWS::GameLift::DescribeGameServerGroupResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Retrieves status information about the Amazon EC2 instances associated
+    # with a Amazon GameLift Servers FleetIQ game server group. Use this
+    # operation to detect when instances are active or not available to host
+    # new game servers.
+    #
+    # To request status for all instances in the game server group, provide
+    # a game server group ID only. To request status for specific instances,
+    # provide the game server group ID and one or more instance IDs. Use the
+    # pagination parameters to retrieve results in sequential segments. If
+    # successful, a collection of `GameServerInstance` objects is returned.
+    #
+    # This operation is not designed to be called with every game server
+    # claim request; this practice can cause you to exceed your API limit,
+    # which results in errors. Instead, as a best practice, cache the
+    # results and refresh your cache no more than once every 10 seconds.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation describe_game_server_instances, "DescribeGameServerInstances", ::AWS::GameLift::DescribeGameServerInstancesRequest, ::AWS::GameLift::DescribeGameServerInstancesResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves additional game session properties, including the game
+    # session protection policy in force, for a set of one or more game
+    # sessions in a specific fleet location. You can optionally filter the
+    # results by current game session status.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To retrieve details for all game sessions that are currently running
+    #   on all locations in a fleet, provide a fleet or alias ID, with an
+    #   optional status filter. This approach returns details from the
+    #   fleet's home Region and all remote locations.
+    # - To retrieve details for all game sessions that are currently running
+    #   on a specific fleet location, provide a fleet or alias ID and a
+    #   location name, with optional status filter. The location can be the
+    #   fleet's home Region or any remote location.
+    # - To retrieve details for a specific game session, provide the game
+    #   session ID. This approach looks for the game session ID in all
+    #   fleets that reside in the Amazon Web Services Region defined in the
+    #   request.
+    #
+    # Use the pagination parameters to retrieve results as a set of
+    # sequential pages.
+    #
+    # If successful, a `GameSessionDetail` object is returned for each game
+    # session that matches the request.
+    #
+    # **Learn more**
+    #
+    # [Find a game
+    # session](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-sdk-client-api.html#gamelift-sdk-client-api-find)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_game_session_details, "DescribeGameSessionDetails", ::AWS::GameLift::DescribeGameSessionDetailsRequest, ::AWS::GameLift::DescribeGameSessionDetailsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TerminalRoutingStrategyException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves information, including current status, about a game session
+    # placement request.
+    #
+    # To get game session placement details, specify the placement ID.
+    #
+    # This operation is not designed to be continually called to track game
+    # session status. This practice can cause you to exceed your API limit,
+    # which results in errors. Instead, you must configure an Amazon Simple
+    # Notification Service (SNS) topic to receive notifications from
+    # FlexMatch or queues. Continuously polling with
+    # `DescribeGameSessionPlacement` should only be used for games in
+    # development with low game session usage. For a reference
+    # implementation of event-based game session placement tracking, see
+    # [Event-based game session placement
+    # guidance](https://github.com/amazon-gamelift/amazon-gamelift-toolkit/tree/main/event-based-session-placement)
+    # in the Amazon GameLift Toolkit.
+    cbor_operation describe_game_session_placement, "DescribeGameSessionPlacement", ::AWS::GameLift::DescribeGameSessionPlacementRequest, ::AWS::GameLift::DescribeGameSessionPlacementResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves the properties for one or more game session queues. When
+    # requesting multiple queues, use the pagination parameters to retrieve
+    # results as a set of sequential pages. When specifying a list of
+    # queues, objects are returned only for queues that currently exist in
+    # the Region.
+    #
+    # **Learn more**
+    #
+    # [View Your
+    # Queues](https://docs.aws.amazon.com/gamelift/latest/developerguide/queues-console.html)
+    cbor_operation describe_game_session_queues, "DescribeGameSessionQueues", ::AWS::GameLift::DescribeGameSessionQueuesRequest, ::AWS::GameLift::DescribeGameSessionQueuesResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves a set of one or more game sessions in a specific fleet
+    # location. You can optionally filter the results by current game
+    # session status.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To retrieve all game sessions that are currently running on all
+    #   locations in a fleet, provide a fleet or alias ID, with an optional
+    #   status filter. This approach returns all game sessions in the
+    #   fleet's home Region and all remote locations.
+    # - To retrieve all game sessions that are currently running on a
+    #   specific fleet location, provide a fleet or alias ID and a location
+    #   name, with optional status filter. The location can be the fleet's
+    #   home Region or any remote location.
+    # - To retrieve a specific game session, provide the game session ID.
+    #   This approach looks for the game session ID in all fleets that
+    #   reside in the Amazon Web Services Region defined in the request.
+    #
+    # Use the pagination parameters to retrieve results as a set of
+    # sequential pages.
+    #
+    # If successful, a `GameSession` object is returned for each game
+    # session that matches the request.
+    #
+    # This operation is not designed to be continually called to track game
+    # session status. This practice can cause you to exceed your API limit,
+    # which results in errors. Instead, you must configure an Amazon Simple
+    # Notification Service (SNS) topic to receive notifications from
+    # FlexMatch or queues. Continuously polling with `DescribeGameSessions`
+    # should only be used for games in development with low game session
+    # usage.
+    #
+    # *Available in Amazon GameLift Servers Local.*
+    #
+    # **Learn more**
+    #
+    # [Find a game
+    # session](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-sdk-client-api.html#gamelift-sdk-client-api-find)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_game_sessions, "DescribeGameSessions", ::AWS::GameLift::DescribeGameSessionsRequest, ::AWS::GameLift::DescribeGameSessionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TerminalRoutingStrategyException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Retrieves information about the EC2 instances in an Amazon GameLift
+    # Servers managed fleet, including instance ID, connection data, and
+    # status. You can use this operation with a multi-location fleet to get
+    # location-specific instance information. As an alternative, use the
+    # operations
+    # [https://docs.aws.amazon.com/gamelift/latest/apireference/API_ListCompute](https://docs.aws.amazon.com/gamelift/latest/apireference/API_ListCompute)
+    # and
+    # [https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeCompute](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeCompute)
+    # to retrieve information for compute resources, including EC2 and
+    # Anywhere fleets.
+    #
+    # You can call this operation in the following ways:
+    #
+    # - To get information on all instances in a fleet's home Region,
+    #   specify the fleet ID.
+    # - To get information on all instances in a fleet's remote location,
+    #   specify the fleet ID and location name.
+    # - To get information on a specific instance in a fleet, specify the
+    #   fleet ID and instance ID.
+    #
+    # Use the pagination parameters to retrieve results as a set of
+    # sequential pages.
+    #
+    # If successful, this operation returns `Instance` objects for each
+    # requested instance, listed in no particular order. If you call this
+    # operation for an Anywhere fleet, you receive an
+    # InvalidRequestException.
+    #
+    # **Learn more**
+    #
+    # [Remotely connect to fleet
+    # instances](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-remote-access.html)
+    #
+    # [Debug fleet
+    # issues](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-creating-debug.html)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_instances, "DescribeInstances", ::AWS::GameLift::DescribeInstancesRequest, ::AWS::GameLift::DescribeInstancesResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves one or more matchmaking tickets. Use this operation to
+    # retrieve ticket information, including--after a successful match is
+    # made--connection information for the resulting new game session.
+    #
+    # To request matchmaking tickets, provide a list of up to 10 ticket IDs.
+    # If the request is successful, a ticket object is returned for each
+    # requested ID that currently exists.
+    #
+    # This operation is not designed to be continually called to track
+    # matchmaking ticket status. This practice can cause you to exceed your
+    # API limit, which results in errors. Instead, as a best practice, set
+    # up an Amazon Simple Notification Service to receive notifications, and
+    # provide the topic ARN in the matchmaking configuration.
+    #
+    # **Learn more**
+    #
+    # [Add FlexMatch to a game
+    # client](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-client.html)
+    #
+    # [Set Up FlexMatch event
+    # notification](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-notification.html)
+    cbor_operation describe_matchmaking, "DescribeMatchmaking", ::AWS::GameLift::DescribeMatchmakingRequest, ::AWS::GameLift::DescribeMatchmakingResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves the details of FlexMatch matchmaking configurations.
+    #
+    # This operation offers the following options: (1) retrieve all
+    # matchmaking configurations, (2) retrieve configurations for a
+    # specified list, or (3) retrieve all configurations that use a
+    # specified rule set name. When requesting multiple items, use the
+    # pagination parameters to retrieve results as a set of sequential
+    # pages.
+    #
+    # If successful, a configuration is returned for each requested name.
+    # When specifying a list of names, only configurations that currently
+    # exist are returned.
+    #
+    # **Learn more**
+    #
+    # [Setting up FlexMatch
+    # matchmakers](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/matchmaker-build.html)
+    cbor_operation describe_matchmaking_configurations, "DescribeMatchmakingConfigurations", ::AWS::GameLift::DescribeMatchmakingConfigurationsRequest, ::AWS::GameLift::DescribeMatchmakingConfigurationsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves the details for FlexMatch matchmaking rule sets. You can
+    # request all existing rule sets for the Region, or provide a list of
+    # one or more rule set names. When requesting multiple items, use the
+    # pagination parameters to retrieve results as a set of sequential
+    # pages. If successful, a rule set is returned for each requested name.
+    #
+    # **Learn more**
+    #
+    # - [Build a rule
+    #   set](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-rulesets.html)
+    cbor_operation describe_matchmaking_rule_sets, "DescribeMatchmakingRuleSets", ::AWS::GameLift::DescribeMatchmakingRuleSetsRequest, ::AWS::GameLift::DescribeMatchmakingRuleSetsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves properties for one or more player sessions.
+    #
+    # This action can be used in the following ways:
+    #
+    # - To retrieve a specific player session, provide the player session ID
+    #   only.
+    # - To retrieve all player sessions in a game session, provide the game
+    #   session ID only.
+    # - To retrieve all player sessions for a specific player, provide a
+    #   player ID only.
+    #
+    # To request player sessions, specify either a player session ID, game
+    # session ID, or player ID. You can filter this request by player
+    # session status. If you provide a specific `PlayerSessionId` or
+    # `PlayerId`, Amazon GameLift Servers ignores the filter criteria. Use
+    # the pagination parameters to retrieve results as a set of sequential
+    # pages.
+    #
+    # If successful, a `PlayerSession` object is returned for each session
+    # that matches the request.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_player_sessions, "DescribePlayerSessions", ::AWS::GameLift::DescribePlayerSessionsRequest, ::AWS::GameLift::DescribePlayerSessionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves a fleet's runtime configuration settings. The runtime
+    # configuration determines which server processes run, and how, on
+    # computes in the fleet. For managed EC2 fleets, the runtime
+    # configuration describes server processes that run on each fleet
+    # instance. You can update a fleet's runtime configuration at any time
+    # using
+    # [UpdateRuntimeConfiguration](https://docs.aws.amazon.com/gamelift/latest/apireference/API_UpdateRuntimeConfiguration.html).
+    #
+    # To get the current runtime configuration for a fleet, provide the
+    # fleet ID.
+    #
+    # If successful, a `RuntimeConfiguration` object is returned for the
+    # requested fleet. If the requested fleet has been deleted, the result
+    # set is empty.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    #
+    # [Running multiple processes on a
+    # fleet](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-multiprocess.html)
+    cbor_operation describe_runtime_configuration, "DescribeRuntimeConfiguration", ::AWS::GameLift::DescribeRuntimeConfigurationRequest, ::AWS::GameLift::DescribeRuntimeConfigurationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Retrieves all scaling policies applied to a fleet.
+    #
+    # To get a fleet's scaling policies, specify the fleet ID. You can
+    # filter this request by policy status, such as to retrieve only active
+    # scaling policies. Use the pagination parameters to retrieve results as
+    # a set of sequential pages. If successful, set of `ScalingPolicy`
+    # objects is returned for the fleet.
+    #
+    # A fleet may have all of its scaling policies suspended. This operation
+    # does not affect the status of the scaling policies, which remains
+    # ACTIVE.
+    cbor_operation describe_scaling_policies, "DescribeScalingPolicies", ::AWS::GameLift::DescribeScalingPoliciesRequest, ::AWS::GameLift::DescribeScalingPoliciesResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves properties for a Realtime script.
+    #
+    # To request a script record, specify the script ID. If successful, an
+    # object containing the script properties is returned.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers Amazon GameLift Servers
+    # Realtime](https://docs.aws.amazon.com/gamelift/latest/developerguide/realtime-intro.html)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_script, "DescribeScript", ::AWS::GameLift::DescribeScriptRequest, ::AWS::GameLift::DescribeScriptResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves valid VPC peering authorizations that are pending for the
+    # Amazon Web Services account. This operation returns all VPC peering
+    # authorizations and requests for peering. This includes those initiated
+    # and received by this account.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_vpc_peering_authorizations, "DescribeVpcPeeringAuthorizations", ::AWS::GameLift::DescribeVpcPeeringAuthorizationsRequest, ::AWS::GameLift::DescribeVpcPeeringAuthorizationsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves information on VPC peering connections. Use this operation
+    # to get peering information for all fleets or for one specific fleet
+    # ID.
+    #
+    # To retrieve connection information, call this operation from the
+    # Amazon Web Services account that is used to manage the Amazon GameLift
+    # Servers fleets. Specify a fleet ID or leave the parameter empty to
+    # retrieve all connection records. If successful, the retrieved
+    # information includes both active and pending connections. Active
+    # connections identify the IpV4 CIDR block that the VPC uses to connect.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation describe_vpc_peering_connections, "DescribeVpcPeeringConnections", ::AWS::GameLift::DescribeVpcPeeringConnectionsRequest, ::AWS::GameLift::DescribeVpcPeeringConnectionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Requests authorization to remotely connect to a hosting resource in a
+    # Amazon GameLift Servers managed fleet. This operation is not used with
+    # Amazon GameLift Servers Anywhere fleets.
+    #
+    # **Request options**
+    #
+    # Provide the fleet ID and compute name. The compute name varies
+    # depending on the type of fleet.
+    #
+    # - For a compute in a managed EC2 fleet, provide an instance ID. Each
+    #   instance in the fleet is a compute.
+    # - For a compute in a managed container fleet, provide a compute name.
+    #   In a container fleet, each game server container group on a fleet
+    #   instance is assigned a compute name.
+    #
+    # **Results**
+    #
+    # If successful, this operation returns a set of temporary Amazon Web
+    # Services credentials, including a two-part access key and a session
+    # token.
+    #
+    # - With a managed EC2 fleet (where compute type is `EC2`), use these
+    #   credentials with Amazon EC2 Systems Manager (SSM) to start a session
+    #   with the compute. For more details, see [Starting a session
+    #   (CLI)](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-sessions-start.html#sessions-start-cli)
+    #   in the *Amazon EC2 Systems Manager User Guide*.
+    # - With a managed container fleet, use these credentials and the target
+    #   value with SSM to connect to the fleet instance with the container
+    #   group. When connected to the instance, use Docker commands to
+    #   interact with the container using the container name and runtime ID.
+    cbor_operation get_compute_access, "GetComputeAccess", ::AWS::GameLift::GetComputeAccessRequest, ::AWS::GameLift::GetComputeAccessResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Requests an authentication token from Amazon GameLift Servers for a
+    # compute resource in an Amazon GameLift Servers fleet. Game servers
+    # that are running on the compute use this token to communicate with the
+    # Amazon GameLift Servers service, such as when calling the Amazon
+    # GameLift Servers server SDK action `InitSDK()`. Authentication tokens
+    # are valid for a limited time span, so you need to request a fresh
+    # token before the current token expires.
+    #
+    # **Request options**
+    #
+    # - For managed EC2 fleets (compute type `EC2`), auth token retrieval
+    #   and refresh is handled automatically. All game servers that are
+    #   running on all fleet instances have access to a valid auth token.
+    # - For Anywhere fleets (compute type `ANYWHERE`), if you're using the
+    #   Amazon GameLift Servers Agent, auth token retrieval and refresh is
+    #   handled automatically for any compute where the Agent is running. If
+    #   you're not using the Agent, create a mechanism to retrieve and
+    #   refresh auth tokens for computes that are running game server
+    #   processes.
+    # - For managed container fleets, if you're using the Amazon GameLift
+    #   Servers Agent, auth token retrieval and refresh is handled
+    #   automatically for any container or Anywhere compute where the Agent
+    #   is running. If you're not using the Agent, use the alternative
+    #   authentication method instead of using this operation.
+    #
+    # **Learn more**
+    #
+    # - [Create an Anywhere
+    #   fleet](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-creating-anywhere.html)
+    # - [Test your
+    #   integration](https://docs.aws.amazon.com/gamelift/latest/developerguide/integration-testing.html)
+    # - [Server SDK reference
+    #   guides](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-serversdk.html)
+    #   (for version 5.x)
+    cbor_operation get_compute_auth_token, "GetComputeAuthToken", ::AWS::GameLift::GetComputeAuthTokenRequest, ::AWS::GameLift::GetComputeAuthTokenResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves the location of stored game session logs for a specified
+    # game session on Amazon GameLift Servers managed fleets. When a game
+    # session is terminated, Amazon GameLift Servers automatically stores
+    # the logs in Amazon S3 and retains them for 14 days. Use this URL to
+    # download the logs.
+    #
+    # **Note:**
+    #
+    # See the [Amazon Web Services Service
+    # Limits](https://docs.aws.amazon.com/general/latest/gr/aws_service_limits.html#limits_gamelift)
+    # page for maximum log file sizes. Log files that exceed this limit are
+    # not saved.
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation get_game_session_log_url, "GetGameSessionLogUrl", ::AWS::GameLift::GetGameSessionLogUrlRequest, ::AWS::GameLift::GetGameSessionLogUrlResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Requests authorization to remotely connect to an instance in an Amazon
+    # GameLift Servers managed fleet. Use this operation to connect to
+    # instances with game servers that use Amazon GameLift Servers server
+    # SDK 4.x or earlier. To connect to instances with game servers that use
+    # server SDK 5.x or later, call
+    # [https://docs.aws.amazon.com/gamelift/latest/apireference/API_GetComputeAccess](https://docs.aws.amazon.com/gamelift/latest/apireference/API_GetComputeAccess).
+    #
+    # To request access to an instance, specify IDs for the instance and the
+    # fleet it belongs to. You can retrieve instance IDs for a fleet by
+    # calling
+    # [DescribeInstances](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeInstances.html)
+    # with the fleet ID.
+    #
+    # If successful, this operation returns an IP address and credentials.
+    # The returned credentials match the operating system of the instance,
+    # as follows:
+    #
+    # - For a Windows instance: returns a user name and secret (password)
+    #   for use with a Windows Remote Desktop client.
+    # - For a Linux instance: returns a user name and secret (RSA private
+    #   key) for use with an SSH client. You must save the secret to a
+    #   `.pem` file. If you're using the CLI, see the example [Get
+    #   credentials for a Linux
+    #   instance](https://docs.aws.amazon.com/gamelift/latest/apireference/API_GetInstanceAccess.html#API_GetInstanceAccess_Examples)
+    #   for tips on automatically saving the secret to a `.pem` file.
+    #
+    # **Learn more**
+    #
+    # [Remotely connect to fleet
+    # instances](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-remote-access.html)
+    #
+    # [Debug fleet
+    # issues](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-creating-debug.html)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation get_instance_access, "GetInstanceAccess", ::AWS::GameLift::GetInstanceAccessRequest, ::AWS::GameLift::GetInstanceAccessResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2 (server SDK 5.x
+    # or later), Container
+    #
+    # Retrieves connection details for game clients to connect to game
+    # sessions.
+    #
+    # **Player gateway benefits:** DDoS protection with negligible impact to
+    # latency.
+    #
+    # To enable player gateway on your fleet, set `PlayerGatewayMode` to
+    # `ENABLED` or `REQUIRED` when calling
+    # [CreateFleet](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateFleet.html)
+    # or
+    # [CreateContainerFleet](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateContainerFleet.html).
+    #
+    # **How to use:** After creating a game session and adding players, call
+    # this operation with the game session ID and player IDs. When player
+    # gateway is enabled, the response includes connection endpoints and
+    # player gateway tokens that your game clients can use to connect to the
+    # game session through player gateway. To learn more about player
+    # gateway integration, see [DDoS protection with Amazon GameLift Servers
+    # player
+    # gateway](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/ddos-protection-intro.html).
+    #
+    # When player gateway is disabled or in locations where player gateway
+    # is not supported, this operation returns game server connection
+    # information without player gateway tokens, so that your game clients
+    # directly connect to the game server endpoint.
+    cbor_operation get_player_connection_details, "GetPlayerConnectionDetails", ::AWS::GameLift::GetPlayerConnectionDetailsRequest, ::AWS::GameLift::GetPlayerConnectionDetailsResponse,
+      errors: [InternalServiceException, InvalidGameSessionStatusException, InvalidRequestException, LimitExceededException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves all aliases for this Amazon Web Services account. You can
+    # filter the result set by alias name and/or routing strategy type. Use
+    # the pagination parameters to retrieve results in sequential pages.
+    #
+    # **Note:**
+    #
+    # Returned aliases are not listed in any particular order.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation list_aliases, "ListAliases", ::AWS::GameLift::ListAliasesRequest, ::AWS::GameLift::ListAliasesResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves build resources for all builds associated with the Amazon
+    # Web Services account in use. You can limit results to builds that are
+    # in a specific status by using the `Status` parameter. Use the
+    # pagination parameters to retrieve results in
+    #
+    # **Note:**
+    #
+    # Build resources are not listed in any particular order.
+    #
+    # **Learn more**
+    #
+    # [Upload a Custom Server
+    # Build](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-build-intro.html)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation list_builds, "ListBuilds", ::AWS::GameLift::ListBuildsRequest, ::AWS::GameLift::ListBuildsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves information on the compute resources in an Amazon GameLift
+    # Servers fleet. Use the pagination parameters to retrieve results in a
+    # set of sequential pages.
+    #
+    # **Request options**
+    #
+    # - Retrieve a list of all computes in a fleet. Specify a fleet ID.
+    # - Retrieve a list of all computes in a specific fleet location.
+    #   Specify a fleet ID and location.
+    # - Retrieve a list of managed container fleets based on compute status.
+    #   Specify a fleet ID, status, and (optionally) location.
+    #
+    # **Results**
+    #
+    # If successful, this operation returns information on a set of
+    # computes. Depending on the type of fleet, the result includes the
+    # following information:
+    #
+    # - For a managed EC2 fleet (compute type `EC2`), this operation returns
+    #   information about the EC2 instance. Compute names are EC2 instance
+    #   IDs.
+    # - For an Anywhere fleet (compute type `ANYWHERE`), this operation
+    #   returns compute names and details from when the compute was
+    #   registered with `RegisterCompute`. This includes
+    #   `GameLiftServiceSdkEndpoint` or `GameLiftAgentEndpoint`.
+    # - For a managed container fleet, this operation returns information
+    #   about the fleet's container groups and the instances they're running
+    #   on. Compute names refer to game server container groups, which can
+    #   include multiple containers.
+    cbor_operation list_compute, "ListCompute", ::AWS::GameLift::ListComputeRequest, ::AWS::GameLift::ListComputeResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves a collection of container fleet resources in an Amazon Web
+    # Services Region. For fleets that have multiple locations, this
+    # operation retrieves fleets based on their home Region only.
+    #
+    # **Request options**
+    #
+    # - Get a list of all fleets. Call this operation without specifying a
+    #   container group definition.
+    # - Get a list of fleets filtered by container group definition. Provide
+    #   the container group definition name or ARN value.
+    # - To get a list of all Amazon GameLift Servers Realtime fleets with a
+    #   specific configuration script, provide the script ID.
+    #
+    # Use the pagination parameters to retrieve results as a set of
+    # sequential pages.
+    #
+    # If successful, this operation returns a collection of container fleets
+    # that match the request parameters. A NextToken value is also returned
+    # if there are more result pages to retrieve.
+    #
+    # **Note:**
+    #
+    # Fleet IDs are returned in no particular order.
+    cbor_operation list_container_fleets, "ListContainerFleets", ::AWS::GameLift::ListContainerFleetsRequest, ::AWS::GameLift::ListContainerFleetsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves container group definitions for the Amazon Web Services
+    # account and Amazon Web Services Region. Use the pagination parameters
+    # to retrieve results in a set of sequential pages.
+    #
+    # This operation returns only the latest version of each definition. To
+    # retrieve all versions of a container group definition, use
+    # [ListContainerGroupDefinitionVersions](https://docs.aws.amazon.com/gamelift/latest/apireference/API_ListContainerGroupDefinitionVersions.html).
+    #
+    # **Request options:**
+    #
+    # - Retrieve the most recent versions of all container group
+    #   definitions.
+    # - Retrieve the most recent versions of all container group
+    #   definitions, filtered by type. Specify the container group type to
+    #   filter on.
+    #
+    # **Results:**
+    #
+    # If successful, this operation returns the complete properties of a set
+    # of container group definition versions that match the request.
+    #
+    # **Note:**
+    #
+    # This operation returns the list of container group definitions in no
+    # particular order.
+    cbor_operation list_container_group_definitions, "ListContainerGroupDefinitions", ::AWS::GameLift::ListContainerGroupDefinitionsRequest, ::AWS::GameLift::ListContainerGroupDefinitionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves all versions of a container group definition. Use the
+    # pagination parameters to retrieve results in a set of sequential
+    # pages.
+    #
+    # **Request options:**
+    #
+    # - Get all versions of a specified container group definition. Specify
+    #   the container group definition name or ARN value. (If the ARN value
+    #   has a version number, it's ignored.)
+    #
+    # **Results:**
+    #
+    # If successful, this operation returns the complete properties of a set
+    # of container group definition versions that match the request.
+    #
+    # **Note:**
+    #
+    # This operation returns the list of container group definitions in
+    # descending version order (latest first).
+    #
+    # **Learn more**
+    #
+    # - [Manage a container group
+    #   definition](https://docs.aws.amazon.com/gamelift/latest/developerguide/containers-create-groups.html)
+    cbor_operation list_container_group_definition_versions, "ListContainerGroupDefinitionVersions", ::AWS::GameLift::ListContainerGroupDefinitionVersionsRequest, ::AWS::GameLift::ListContainerGroupDefinitionVersionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Retrieves a collection of container fleet deployments in an Amazon Web
+    # Services Region. Use the pagination parameters to retrieve results as
+    # a set of sequential pages.
+    #
+    # **Request options**
+    #
+    # - Get a list of all deployments. Call this operation without
+    #   specifying a fleet ID.
+    # - Get a list of all deployments for a fleet. Specify the container
+    #   fleet ID or ARN value.
+    #
+    # **Results**
+    #
+    # If successful, this operation returns a list of deployments that match
+    # the request parameters. A NextToken value is also returned if there
+    # are more result pages to retrieve.
+    #
+    # **Note:**
+    #
+    # Deployments are returned starting with the latest.
+    cbor_operation list_fleet_deployments, "ListFleetDeployments", ::AWS::GameLift::ListFleetDeploymentsRequest, ::AWS::GameLift::ListFleetDeploymentsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves a collection of fleet resources in an Amazon Web Services
+    # Region. You can filter the result set to find only those fleets that
+    # are deployed with a specific build or script. For fleets that have
+    # multiple locations, this operation retrieves fleets based on their
+    # home Region only.
+    #
+    # You can use this operation in the following ways:
+    #
+    # - To get a list of all fleets in a Region, don't provide a build or
+    #   script identifier.
+    # - To get a list of all fleets where a specific game build is deployed,
+    #   provide the build ID.
+    # - To get a list of all Amazon GameLift Servers Realtime fleets with a
+    #   specific configuration script, provide the script ID.
+    #
+    # Use the pagination parameters to retrieve results as a set of
+    # sequential pages.
+    #
+    # If successful, this operation returns a list of fleet IDs that match
+    # the request parameters. A NextToken value is also returned if there
+    # are more result pages to retrieve.
+    #
+    # **Note:**
+    #
+    # Fleet IDs are returned in no particular order.
+    cbor_operation list_fleets, "ListFleets", ::AWS::GameLift::ListFleetsRequest, ::AWS::GameLift::ListFleetsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Lists game server groups.
+    cbor_operation list_game_server_groups, "ListGameServerGroups", ::AWS::GameLift::ListGameServerGroupsRequest, ::AWS::GameLift::ListGameServerGroupsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Retrieves information on all game servers that are currently active in
+    # a specified game server group. You can opt to sort the list by game
+    # server age. Use the pagination parameters to retrieve results in a set
+    # of sequential segments.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation list_game_servers, "ListGameServers", ::AWS::GameLift::ListGameServersRequest, ::AWS::GameLift::ListGameServersResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Lists all custom and Amazon Web Services locations where Amazon
+    # GameLift Servers can host game servers. This operation also returns
+    # UDP ping beacon information for locations, which you can use to
+    # measure network latency between player devices and potential hosting
+    # locations.
+    #
+    # **Learn more**
+    #
+    # [Service
+    # locations](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-regions.html)
+    cbor_operation list_locations, "ListLocations", ::AWS::GameLift::ListLocationsRequest, ::AWS::GameLift::ListLocationsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves script records for all Realtime scripts that are associated
+    # with the Amazon Web Services account in use.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers Amazon GameLift Servers
+    # Realtime](https://docs.aws.amazon.com/gamelift/latest/developerguide/realtime-intro.html)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation list_scripts, "ListScripts", ::AWS::GameLift::ListScriptsRequest, ::AWS::GameLift::ListScriptsResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves all tags assigned to a Amazon GameLift Servers resource. Use
+    # resource tags to organize Amazon Web Services resources for a range of
+    # purposes. This operation handles the permissions necessary to manage
+    # tags for Amazon GameLift Servers resources that support tagging.
+    #
+    # To list tags for a resource, specify the unique ARN value for the
+    # resource.
+    #
+    # **Learn more**
+    #
+    # [Tagging Amazon Web Services
+    # Resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html)
+    # in the *Amazon Web Services General Reference*
+    #
+    # [Amazon Web Services Tagging
+    # Strategies](http://aws.amazon.com/answers/account-management/aws-tagging-strategies/)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation list_tags_for_resource, "ListTagsForResource", ::AWS::GameLift::ListTagsForResourceRequest, ::AWS::GameLift::ListTagsForResourceResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Creates or updates a scaling policy for a fleet. Scaling policies are
+    # used to automatically scale a fleet's hosting capacity to meet player
+    # demand. An active scaling policy instructs Amazon GameLift Servers to
+    # track a fleet metric and automatically change the fleet's capacity
+    # when a certain threshold is reached. There are two types of scaling
+    # policies: target-based and rule-based. Use a target-based policy to
+    # quickly and efficiently manage fleet scaling; this option is the most
+    # commonly used. Use rule-based policies when you need to exert
+    # fine-grained control over auto-scaling.
+    #
+    # Fleets can have multiple scaling policies of each type in force at the
+    # same time; you can have one target-based policy, one or multiple
+    # rule-based scaling policies, or both. We recommend caution, however,
+    # because multiple auto-scaling policies can have unintended
+    # consequences.
+    #
+    # Learn more about how to work with auto-scaling in [Set Up Fleet
+    # Automatic
+    # Scaling](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-autoscaling.html).
+    #
+    # **Target-based policy**
+    #
+    # A target-based policy tracks a single metric:
+    # PercentAvailableGameSessions. This metric tells us how much of a
+    # fleet's hosting capacity is ready to host game sessions but is not
+    # currently in use. This is the fleet's buffer; it measures the
+    # additional player demand that the fleet could handle at current
+    # capacity. With a target-based policy, you set your ideal buffer size
+    # and leave it to Amazon GameLift Servers to take whatever action is
+    # needed to maintain that target.
+    #
+    # For example, you might choose to maintain a 10% buffer for a fleet
+    # that has the capacity to host 100 simultaneous game sessions. This
+    # policy tells Amazon GameLift Servers to take action whenever the
+    # fleet's available capacity falls below or rises above 10 game
+    # sessions. Amazon GameLift Servers will start new instances or stop
+    # unused instances in order to return to the 10% buffer.
+    #
+    # To create or update a target-based policy, specify a fleet ID and
+    # name, and set the policy type to "TargetBased". Specify the metric to
+    # track (PercentAvailableGameSessions) and reference a
+    # `TargetConfiguration` object with your desired buffer value. Exclude
+    # all other parameters. On a successful request, the policy name is
+    # returned. The scaling policy is automatically in force as soon as it's
+    # successfully created. If the fleet's auto-scaling actions are
+    # temporarily suspended, the new policy will be in force once the fleet
+    # actions are restarted.
+    #
+    # **Rule-based policy**
+    #
+    # A rule-based policy tracks specified fleet metric, sets a threshold
+    # value, and specifies the type of action to initiate when triggered.
+    # With a rule-based policy, you can select from several available fleet
+    # metrics. Each policy specifies whether to scale up or scale down (and
+    # by how much), so you need one policy for each type of action.
+    #
+    # For example, a policy may make the following statement: "If the
+    # percentage of idle instances is greater than 20% for more than 15
+    # minutes, then reduce the fleet capacity by 10%."
+    #
+    # A policy's rule statement has the following structure:
+    #
+    # If `[MetricName]` is `[ComparisonOperator]` `[Threshold]` for
+    # `[EvaluationPeriods]` minutes, then `[ScalingAdjustmentType]` to/by
+    # `[ScalingAdjustment]`.
+    #
+    # To implement the example, the rule statement would look like this:
+    #
+    # If `[PercentIdleInstances]` is `[GreaterThanThreshold]` `[20]` for
+    # `[15]` minutes, then `[PercentChangeInCapacity]` to/by `[10]`.
+    #
+    # To create or update a scaling policy, specify a unique combination of
+    # name and fleet ID, and set the policy type to "RuleBased". Specify the
+    # parameter values for a policy rule statement. On a successful request,
+    # the policy name is returned. Scaling policies are automatically in
+    # force as soon as they're successfully created. If the fleet's
+    # auto-scaling actions are temporarily suspended, the new policy will be
+    # in force once the fleet actions are restarted.
+    cbor_operation put_scaling_policy, "PutScalingPolicy", ::AWS::GameLift::PutScalingPolicyRequest, ::AWS::GameLift::PutScalingPolicyResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** Anywhere
+    #
+    # Registers a compute resource in an Amazon GameLift Servers Anywhere
+    # fleet.
+    #
+    # For an Anywhere fleet that's running the Amazon GameLift Servers
+    # Agent, the Agent handles all compute registry tasks for you. For an
+    # Anywhere fleet that doesn't use the Agent, call this operation to
+    # register fleet computes.
+    #
+    # To register a compute, give the compute a name (must be unique within
+    # the fleet) and specify the compute resource's DNS name or IP address.
+    # Provide a fleet ID and a fleet location to associate with the compute
+    # being registered. You can optionally include the path to a TLS
+    # certificate on the compute resource.
+    #
+    # If successful, this operation returns compute details, including an
+    # Amazon GameLift Servers SDK endpoint or Agent endpoint. Game server
+    # processes running on the compute can use this endpoint to communicate
+    # with the Amazon GameLift Servers service. Each server process includes
+    # the SDK endpoint in its call to the Amazon GameLift Servers server SDK
+    # action `InitSDK()`.
+    #
+    # To view compute details, call
+    # [DescribeCompute](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeCompute.html)
+    # with the compute name.
+    #
+    # **Learn more**
+    #
+    # - [Create an Anywhere
+    #   fleet](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-creating-anywhere.html)
+    # - [Test your
+    #   integration](https://docs.aws.amazon.com/gamelift/latest/developerguide/integration-testing.html)
+    # - [Server SDK reference
+    #   guides](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-serversdk.html)
+    #   (for version 5.x)
+    cbor_operation register_compute, "RegisterCompute", ::AWS::GameLift::RegisterComputeRequest, ::AWS::GameLift::RegisterComputeResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, NotReadyException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Creates a new game server resource and notifies Amazon GameLift
+    # Servers FleetIQ that the game server is ready to host gameplay and
+    # players. This operation is called by a game server process that is
+    # running on an instance in a game server group. Registering game
+    # servers enables Amazon GameLift Servers FleetIQ to track available
+    # game servers and enables game clients and services to claim a game
+    # server for a new game session.
+    #
+    # To register a game server, identify the game server group and instance
+    # where the game server is running, and provide a unique identifier for
+    # the game server. You can also include connection and game server data.
+    #
+    # Once a game server is successfully registered, it is put in status
+    # `AVAILABLE`. A request to register a game server may fail if the
+    # instance it is running on is in the process of shutting down as part
+    # of instance balancing or scale-down activity.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation register_game_server, "RegisterGameServer", ::AWS::GameLift::RegisterGameServerRequest, ::AWS::GameLift::RegisterGameServerResponse,
+      errors: [ConflictException, InternalServiceException, InvalidRequestException, LimitExceededException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Retrieves a fresh set of credentials for use when uploading a new set
+    # of game build files to Amazon GameLift Servers's Amazon S3. This is
+    # done as part of the build creation process; see
+    # [CreateBuild](https://docs.aws.amazon.com/gamelift/latest/apireference/API_CreateBuild.html).
+    #
+    # To request new credentials, specify the build ID as returned with an
+    # initial `CreateBuild` request. If successful, a new set of credentials
+    # are returned, along with the S3 storage location associated with the
+    # build ID.
+    #
+    # **Learn more**
+    #
+    # [Create a Build with Files in
+    # S3](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-build-cli-uploading.html#gamelift-build-cli-uploading-create-build)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation request_upload_credentials, "RequestUploadCredentials", ::AWS::GameLift::RequestUploadCredentialsRequest, ::AWS::GameLift::RequestUploadCredentialsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Attempts to retrieve a fleet ID that is associated with an alias.
+    # Specify a unique alias identifier.
+    #
+    # If the alias has a `SIMPLE` routing strategy, Amazon GameLift Servers
+    # returns a fleet ID. If the alias has a `TERMINAL` routing strategy,
+    # the result is a `TerminalRoutingStrategyException`.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation resolve_alias, "ResolveAlias", ::AWS::GameLift::ResolveAliasRequest, ::AWS::GameLift::ResolveAliasResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TerminalRoutingStrategyException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Reinstates activity on a game server group after it has been
+    # suspended. A game server group might be suspended by the
+    # [SuspendGameServerGroup](gamelift/latest/apireference/API_SuspendGameServerGroup.html)
+    # operation, or it might be suspended involuntarily due to a
+    # configuration problem. In the second case, you can manually resume
+    # activity on the group once the configuration problem has been
+    # resolved. Refer to the game server group status and status reason for
+    # more information on why group activity is suspended.
+    #
+    # To resume activity, specify a game server group ARN and the type of
+    # activity to be resumed. If successful, a `GameServerGroup` object is
+    # returned showing that the resumed activity is no longer listed in
+    # `SuspendedActions`.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation resume_game_server_group, "ResumeGameServerGroup", ::AWS::GameLift::ResumeGameServerGroupRequest, ::AWS::GameLift::ResumeGameServerGroupResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Retrieves all active game sessions that match a set of search criteria
+    # and sorts them into a specified order.
+    #
+    # This operation is not designed to continually track game session
+    # status because that practice can cause you to exceed your API limit
+    # and generate errors. Instead, configure an Amazon Simple Notification
+    # Service (Amazon SNS) topic to receive notifications from a matchmaker
+    # or a game session placement queue.
+    #
+    # When searching for game sessions, you specify exactly where you want
+    # to search and provide a search filter expression, a sort expression,
+    # or both. A search request can search only one fleet, but it can search
+    # all of a fleet's locations.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To search all game sessions that are currently running on all
+    #   locations in a fleet, provide a fleet or alias ID. This approach
+    #   returns game sessions in the fleet's home Region and all remote
+    #   locations that fit the search criteria.
+    # - To search all game sessions that are currently running on a specific
+    #   fleet location, provide a fleet or alias ID and a location name. For
+    #   location, you can specify a fleet's home Region or any remote
+    #   location.
+    #
+    # Use the pagination parameters to retrieve results as a set of
+    # sequential pages.
+    #
+    # If successful, a `GameSession` object is returned for each game
+    # session that matches the request. Search finds game sessions that are
+    # in `ACTIVE` status only. To retrieve information on game sessions in
+    # other statuses, use
+    # [DescribeGameSessions](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeGameSessions.html).
+    #
+    # To set search and sort criteria, create a filter expression using the
+    # following game session attributes. For game session search examples,
+    # see the Examples section of this topic.
+    #
+    # - **gameSessionId** -- An identifier for the game session that is
+    #   unique across all regions. You must use the full ARN value.
+    # - **gameSessionName** -- Name assigned to a game session. Game session
+    #   names do not need to be unique to a game session.
+    # - **gameSessionProperties** -- A set of key-value pairs that can store
+    #   custom data in a game session. For example: `{"Key": "difficulty",
+    #   "Value": "novice"}`. The filter expression must specify the
+    #   [GameProperty](https://docs.aws.amazon.com/gamelift/latest/apireference/API_GameProperty.html)
+    #   -- a `Key` and a string `Value` to search for the game sessions. For
+    #   example, to search for the above key-value pair, specify the
+    #   following search filter: `gameSessionProperties.difficulty =
+    #   "novice"`. All game property values are searched as strings. For
+    #   examples of searching game sessions, see the ones below, and also
+    #   see [Search game sessions by game
+    #   property](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-sdk-client-api.html#game-properties-search).
+    #   Avoid using periods (".") in property keys if you plan to search for
+    #   game sessions by properties. Property keys containing periods cannot
+    #   be searched and will be filtered out from search results due to
+    #   search index limitations.
+    # - If you use SearchGameSessions API, there is a limit of 500 game
+    #   property keys across all game sessions and all fleets per region. If
+    #   the limit is exceeded, there will potentially be game session
+    #   entries missing from SearchGameSessions API results.
+    #
+    # **maximumSessions** -- Maximum number of player sessions allowed for a
+    # game session.
+    #
+    # **creationTimeMillis** -- Value indicating when a game session was
+    # created. It is expressed in Unix time as milliseconds.
+    #
+    # **playerSessionCount** -- Number of players currently connected to a
+    # game session. This value changes rapidly as players join the session
+    # or drop out.
+    #
+    # **hasAvailablePlayerSessions** -- Boolean value indicating whether a
+    # game session has reached its maximum number of players. It is highly
+    # recommended that all search requests include this filter attribute to
+    # optimize search performance and return only sessions that players can
+    # join.
+    #
+    # **Note:**
+    #
+    # Returned values for `playerSessionCount` and
+    # `hasAvailablePlayerSessions` change quickly as players join sessions
+    # and others drop out. Results should be considered a snapshot in time.
+    # Be sure to refresh search results often, and handle sessions that fill
+    # up before a player can join.
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation search_game_sessions, "SearchGameSessions", ::AWS::GameLift::SearchGameSessionsRequest, ::AWS::GameLift::SearchGameSessionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TerminalRoutingStrategyException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Resumes certain types of activity on fleet instances that were
+    # suspended with
+    # [StopFleetActions](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StopFleetActions.html).
+    # For multi-location fleets, fleet actions are managed separately for
+    # each location. Currently, this operation is used to restart a fleet's
+    # auto-scaling activity.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To restart actions on instances in the fleet's home Region, provide
+    #   a fleet ID and the type of actions to resume.
+    # - To restart actions on instances in one of the fleet's remote
+    #   locations, provide a fleet ID, a location name, and the type of
+    #   actions to resume.
+    #
+    # If successful, Amazon GameLift Servers once again initiates scaling
+    # events as triggered by the fleet's scaling policies. If actions on the
+    # fleet location were never stopped, this operation will have no effect.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation start_fleet_actions, "StartFleetActions", ::AWS::GameLift::StartFleetActionsRequest, ::AWS::GameLift::StartFleetActionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Makes a request to start a new game session using a game session
+    # queue. When processing a placement request, Amazon GameLift Servers
+    # looks for the best possible available resource to host the game
+    # session, based on how the queue is configured to prioritize factors
+    # such as resource cost, latency, and location. After selecting an
+    # available resource, Amazon GameLift Servers prompts the resource to
+    # start a game session. A placement request can include a list of
+    # players to create a set of player sessions. The request can also
+    # include information to pass to the new game session, such as to
+    # specify a game map or other options.
+    #
+    # **Request options**
+    #
+    # Use this operation to make the following types of requests.
+    #
+    # - Request a placement using the queue's default prioritization process
+    #   (see the default prioritization described in
+    #   [PriorityConfiguration](https://docs.aws.amazon.com/gamelift/latest/apireference/API_PriorityConfiguration.html)).
+    #   Include these required parameters: `GameSessionQueueName`
+    # - `MaximumPlayerSessionCount`
+    # - `PlacementID`
+    #
+    # Request a placement and prioritize based on latency. Include these
+    # parameters:
+    #
+    # - Required parameters `GameSessionQueueName`,
+    #   `MaximumPlayerSessionCount`, `PlacementID`.
+    # - `PlayerLatencies`. Include a set of latency values for destinations
+    #   in the queue. When a request includes latency data, Amazon GameLift
+    #   Servers automatically reorders the queue's locations priority list
+    #   based on lowest available latency values. If a request includes
+    #   latency data for multiple players, Amazon GameLift Servers
+    #   calculates each location's average latency for all players and
+    #   reorders to find the lowest latency across all players.
+    # - Don't include `PriorityConfigurationOverride`.
+    #
+    # - Prioritize based on a custom list of locations. If you're using a
+    #   queue that's configured to prioritize location first (see
+    #   [PriorityConfiguration](https://docs.aws.amazon.com/gamelift/latest/apireference/API_PriorityConfiguration.html)
+    #   for game session queues), you can optionally use the
+    #   *PriorityConfigurationOverride* parameter to substitute a different
+    #   location priority list for this placement request. Amazon GameLift
+    #   Servers searches each location on the priority override list to find
+    #   an available hosting resource for the new game session. Specify a
+    #   fallback strategy to use in the event that Amazon GameLift Servers
+    #   fails to place the game session in any of the locations on the
+    #   override list.
+    #
+    # Request a placement and prioritize based on a custom list of
+    # locations.
+    #
+    # You can request new player sessions for a group of players. Include
+    # the *DesiredPlayerSessions* parameter and include at minimum a unique
+    # player ID for each. You can also include player-specific data to pass
+    # to the new game session.
+    #
+    # **Result**
+    #
+    # If successful, this operation generates a new game session placement
+    # request and adds it to the game session queue for processing. You can
+    # track the status of individual placement requests by calling
+    # [DescribeGameSessionPlacement](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeGameSessionPlacement.html)
+    # or by monitoring queue notifications. When the request status is
+    # `FULFILLED`, a new game session has started and the placement request
+    # is updated with connection information for the game session (IP
+    # address and port). If the request included player session data, Amazon
+    # GameLift Servers creates a player session for each player ID in the
+    # request.
+    #
+    # The request results in a `InvalidRequestException` in the following
+    # situations:
+    #
+    # - If the request includes both *PlayerLatencies* and
+    #   *PriorityConfigurationOverride* parameters.
+    # - If the request includes the *PriorityConfigurationOverride*
+    #   parameter and specifies a queue that doesn't prioritize locations.
+    #
+    # Amazon GameLift Servers continues to retry each placement request
+    # until it reaches the queue's timeout setting. If a request times out,
+    # you can resubmit the request to the same queue or try a different
+    # queue.
+    cbor_operation start_game_session_placement, "StartGameSessionPlacement", ::AWS::GameLift::StartGameSessionPlacementRequest, ::AWS::GameLift::StartGameSessionPlacementResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Finds new players to fill open slots in currently running game
+    # sessions. The backfill match process is essentially identical to the
+    # process of forming new matches. Backfill requests use the same
+    # matchmaker that was used to make the original match, and they provide
+    # matchmaking data for all players currently in the game session.
+    # FlexMatch uses this information to select new players so that the
+    # backfilled match continues to meet the original match requirements.
+    #
+    # When using FlexMatch with Amazon GameLift Servers managed hosting, you
+    # can request a backfill match from a client service by calling this
+    # operation with a `GameSessions` ID. You also have the option of making
+    # backfill requests directly from your game server. In response to a
+    # request, FlexMatch creates player sessions for the new players,
+    # updates the `GameSession` resource, and sends updated matchmaking data
+    # to the game server. You can request a backfill match at any point
+    # after a game session is started. Each game session can have only one
+    # active backfill request at a time; a subsequent request automatically
+    # replaces the earlier request.
+    #
+    # When using FlexMatch as a standalone component, request a backfill
+    # match by calling this operation without a game session identifier. As
+    # with newly formed matches, matchmaking results are returned in a
+    # matchmaking event so that your game can update the game session that
+    # is being backfilled.
+    #
+    # To request a backfill match, specify a unique ticket ID, the original
+    # matchmaking configuration, and matchmaking data for all current
+    # players in the game session being backfilled. Optionally, specify the
+    # `GameSession` ARN. If successful, a match backfill ticket is created
+    # and returned with status set to QUEUED. Track the status of backfill
+    # tickets using the same method for tracking tickets for new matches.
+    #
+    # Only game sessions created by FlexMatch are supported for match
+    # backfill.
+    #
+    # **Learn more**
+    #
+    # [Backfill existing games with
+    # FlexMatch](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-backfill.html)
+    #
+    # [Matchmaking
+    # events](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-events.html)
+    # (reference)
+    #
+    # [How Amazon GameLift Servers FlexMatch
+    # works](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/gamelift-match.html)
+    cbor_operation start_match_backfill, "StartMatchBackfill", ::AWS::GameLift::StartMatchBackfillRequest, ::AWS::GameLift::StartMatchBackfillResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Uses FlexMatch to create a game match for a group of players based on
+    # custom matchmaking rules. With games that use Amazon GameLift Servers
+    # managed hosting, this operation also triggers Amazon GameLift Servers
+    # to find hosting resources and start a new game session for the new
+    # match. Each matchmaking request includes information on one or more
+    # players and specifies the FlexMatch matchmaker to use. When a request
+    # is for multiple players, FlexMatch attempts to build a match that
+    # includes all players in the request, placing them in the same team and
+    # finding additional players as needed to fill the match.
+    #
+    # To start matchmaking, provide a unique ticket ID, specify a
+    # matchmaking configuration, and include the players to be matched. You
+    # must also include any player attributes that are required by the
+    # matchmaking configuration's rule set. If successful, a matchmaking
+    # ticket is returned with status set to `QUEUED`.
+    #
+    # Track matchmaking events to respond as needed and acquire game session
+    # connection information for successfully completed matches. Ticket
+    # status updates are tracked using event notification through Amazon
+    # Simple Notification Service, which is defined in the matchmaking
+    # configuration.
+    #
+    # **Learn more**
+    #
+    # [Add FlexMatch to a game
+    # client](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-client.html)
+    #
+    # [Set Up FlexMatch event
+    # notification](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-notification.html)
+    #
+    # [How Amazon GameLift Servers FlexMatch
+    # works](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/gamelift-match.html)
+    cbor_operation start_matchmaking, "StartMatchmaking", ::AWS::GameLift::StartMatchmakingRequest, ::AWS::GameLift::StartMatchmakingResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Suspends certain types of activity in a fleet location. Currently,
+    # this operation is used to stop auto-scaling activity. For
+    # multi-location fleets, fleet actions are managed separately for each
+    # location.
+    #
+    # Stopping fleet actions has several potential purposes. It allows you
+    # to temporarily stop auto-scaling activity but retain your scaling
+    # policies for use in the future. For multi-location fleets, you can set
+    # up fleet-wide auto-scaling, and then opt out of it for certain
+    # locations.
+    #
+    # This operation can be used in the following ways:
+    #
+    # - To stop actions on instances in the fleet's home Region, provide a
+    #   fleet ID and the type of actions to suspend.
+    # - To stop actions on instances in one of the fleet's remote locations,
+    #   provide a fleet ID, a location name, and the type of actions to
+    #   suspend.
+    #
+    # If successful, Amazon GameLift Servers no longer initiates scaling
+    # events except in response to manual changes using
+    # [UpdateFleetCapacity](https://docs.aws.amazon.com/gamelift/latest/apireference/API_UpdateFleetCapacity.html).
+    # To restart fleet actions again, call
+    # [StartFleetActions](https://docs.aws.amazon.com/gamelift/latest/apireference/API_StartFleetActions.html).
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # Fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation stop_fleet_actions, "StopFleetActions", ::AWS::GameLift::StopFleetActionsRequest, ::AWS::GameLift::StopFleetActionsResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Cancels a game session placement that's in `PENDING` status. To stop a
+    # placement, provide the placement ID value.
+    #
+    # Results
+    #
+    # If successful, this operation removes the placement request from the
+    # queue and moves the `GameSessionPlacement` to `CANCELLED` status.
+    #
+    # This operation results in an `InvalidRequestException` (400) error if
+    # a game session has already been created for this placement. You can
+    # clean up an unneeded game session by calling
+    # [TerminateGameSession](https://docs.aws.amazon.com/gamelift/latest/apireference/API_TerminateGameSession).
+    cbor_operation stop_game_session_placement, "StopGameSessionPlacement", ::AWS::GameLift::StopGameSessionPlacementRequest, ::AWS::GameLift::StopGameSessionPlacementResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Cancels a matchmaking ticket or match backfill ticket that is
+    # currently being processed. To stop the matchmaking operation, specify
+    # the ticket ID. If successful, work on the ticket is stopped, and the
+    # ticket status is changed to `CANCELLED`.
+    #
+    # This call is also used to turn off automatic backfill for an
+    # individual game session. This is for game sessions that are created
+    # with a matchmaking configuration that has automatic backfill enabled.
+    # The ticket ID is included in the `MatchmakerData` of an updated game
+    # session object, which is provided to the game server.
+    #
+    # **Note:**
+    #
+    # If the operation is successful, the service sends back an empty JSON
+    # struct with the HTTP 200 response (not an empty HTTP body).
+    #
+    # **Learn more**
+    #
+    # [Add FlexMatch to a game
+    # client](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-client.html)
+    cbor_operation stop_matchmaking, "StopMatchmaking", ::AWS::GameLift::StopMatchmakingRequest, ::AWS::GameLift::StopMatchmakingResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Temporarily stops activity on a game server group without terminating
+    # instances or the game server group. You can restart activity by
+    # calling
+    # [ResumeGameServerGroup](gamelift/latest/apireference/API_ResumeGameServerGroup.html).
+    # You can suspend the following activity:
+    #
+    # - **Instance type replacement** - This activity evaluates the current
+    #   game hosting viability of all Spot instance types that are defined
+    #   for the game server group. It updates the Auto Scaling group to
+    #   remove nonviable Spot Instance types, which have a higher chance of
+    #   game server interruptions. It then balances capacity across the
+    #   remaining viable Spot Instance types. When this activity is
+    #   suspended, the Auto Scaling group continues with its current
+    #   balance, regardless of viability. Instance protection, utilization
+    #   metrics, and capacity scaling activities continue to be active.
+    #
+    # To suspend activity, specify a game server group ARN and the type of
+    # activity to be suspended. If successful, a `GameServerGroup` object is
+    # returned showing that the activity is listed in `SuspendedActions`.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation suspend_game_server_group, "SuspendGameServerGroup", ::AWS::GameLift::SuspendGameServerGroupRequest, ::AWS::GameLift::SuspendGameServerGroupResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Assigns a tag to an Amazon GameLift Servers resource. You can use tags
+    # to organize resources, create IAM permissions policies to manage
+    # access to groups of resources, customize Amazon Web Services cost
+    # breakdowns, and more. This operation handles the permissions necessary
+    # to manage tags for Amazon GameLift Servers resources that support
+    # tagging.
+    #
+    # To add a tag to a resource, specify the unique ARN value for the
+    # resource and provide a tag list containing one or more tags. The
+    # operation succeeds even if the list includes tags that are already
+    # assigned to the resource.
+    #
+    # **Learn more**
+    #
+    # [Tagging Amazon Web Services
+    # Resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html)
+    # in the *Amazon Web Services General Reference*
+    #
+    # [Amazon Web Services Tagging
+    # Strategies](http://aws.amazon.com/answers/account-management/aws-tagging-strategies/)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation tag_resource, "TagResource", ::AWS::GameLift::TagResourceRequest, ::AWS::GameLift::TagResourceResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Ends a game session that's currently in progress. Use this action to
+    # terminate any game session that isn't in `ERROR` status. Terminating a
+    # game session is the most efficient way to free up a server process
+    # when it's hosting a game session that's in a bad state or not ending
+    # properly. You can use this action to terminate a game session that's
+    # being hosted on any type of Amazon GameLift Servers fleet compute,
+    # including computes for managed EC2, managed container, and Anywhere
+    # fleets. The game server must be integrated with Amazon GameLift
+    # Servers server SDK 5.x or greater.
+    #
+    # **Request options**
+    #
+    # Request termination for a single game session. Provide the game
+    # session ID and the termination mode. There are two potential methods
+    # for terminating a game session:
+    #
+    # - Initiate a graceful termination using the normal game session
+    #   shutdown sequence. With this mode, the Amazon GameLift Servers
+    #   service prompts the server process that's hosting the game session
+    #   by calling the server SDK callback method `OnProcessTerminate()`.
+    #   The callback implementation is part of the custom game server code.
+    #   It might involve a variety of actions to gracefully end a game
+    #   session, such as notifying players, before stopping the server
+    #   process.
+    # - Force an immediate game session termination. With this mode, the
+    #   Amazon GameLift Servers service takes action to stop the server
+    #   process, which ends the game session without the normal game session
+    #   shutdown sequence.
+    #
+    # **Results**
+    #
+    # If successful, game session termination is initiated. During this
+    # activity, the game session status is changed to `TERMINATING`. When
+    # completed, the server process that was hosting the game session has
+    # been stopped and replaced with a new server process that's ready to
+    # host a new game session. The old game session's status is changed to
+    # `TERMINATED` with a status reason that indicates the termination
+    # method used.
+    #
+    # **Learn more**
+    #
+    # [Add Amazon GameLift Servers to your game
+    # server](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-sdk-server-api.html)
+    #
+    # Amazon GameLift Servers server SDK 5 reference guide for
+    # `OnProcessTerminate()`
+    # ([C++](https://docs.aws.amazon.com/gamelift/latest/developerguide/integration-server-sdk5-cpp-initsdk.html))
+    # ([C#](https://docs.aws.amazon.com/gamelift/latest/developerguide/integration-server-sdk5-csharp-initsdk.html))
+    # ([Unreal](https://docs.aws.amazon.com/gamelift/latest/developerguide/integration-server-sdk5-unreal-initsdk.html))
+    # ([Go](https://docs.aws.amazon.com/gamelift/latest/developerguide/integration-server-sdk-go-initsdk.html))
+    cbor_operation terminate_game_session, "TerminateGameSession", ::AWS::GameLift::TerminateGameSessionRequest, ::AWS::GameLift::TerminateGameSessionResponse,
+      errors: [InternalServiceException, InvalidGameSessionStatusException, InvalidRequestException, NotFoundException, NotReadyException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Removes a tag assigned to a Amazon GameLift Servers resource. You can
+    # use resource tags to organize Amazon Web Services resources for a
+    # range of purposes. This operation handles the permissions necessary to
+    # manage tags for Amazon GameLift Servers resources that support
+    # tagging.
+    #
+    # To remove a tag from a resource, specify the unique ARN value for the
+    # resource and provide a string list containing one or more tags to
+    # remove. This operation succeeds even if the list includes tags that
+    # aren't assigned to the resource.
+    #
+    # **Learn more**
+    #
+    # [Tagging Amazon Web Services
+    # Resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html)
+    # in the *Amazon Web Services General Reference*
+    #
+    # [Amazon Web Services Tagging
+    # Strategies](http://aws.amazon.com/answers/account-management/aws-tagging-strategies/)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation untag_resource, "UntagResource", ::AWS::GameLift::UntagResourceRequest, ::AWS::GameLift::UntagResourceResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, TaggingFailedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Updates properties for an alias. Specify the unique identifier of the
+    # alias to be updated and the new property values.
+    #
+    # When reassigning an alias to a new fleet, provide an updated routing
+    # strategy. If successful, the updated alias record is returned.
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation update_alias, "UpdateAlias", ::AWS::GameLift::UpdateAliasRequest, ::AWS::GameLift::UpdateAliasResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Updates metadata in a build resource, including the build name and
+    # version. To update the metadata, specify the build ID to update and
+    # provide the new values. If successful, a build object containing the
+    # updated metadata is returned.
+    #
+    # **Learn more**
+    #
+    # [Upload a Custom Server
+    # Build](https://docs.aws.amazon.com/gamelift/latest/developerguide/gamelift-build-intro.html)
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation update_build, "UpdateBuild", ::AWS::GameLift::UpdateBuildRequest, ::AWS::GameLift::UpdateBuildResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Updates the properties of a managed container fleet. Depending on the
+    # properties being updated, this operation might initiate a fleet
+    # deployment. You can track deployments for a fleet using
+    # [https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetDeployment.html](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetDeployment.html).
+    #
+    # **Note:**
+    #
+    # A managed fleet's runtime environment, which depends on the fleet's
+    # Amazon Machine Image (AMI) version, can't be updated. You must create
+    # a new fleet. As a best practice, we recommend replacing your managed
+    # fleets every 30 days to maintain a secure and up-to-date runtime
+    # environment for your hosted game servers. For guidance, see [Security
+    # best practices for Amazon GameLift
+    # Servers](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/security-best-practices.html).
+    #
+    # **Request options**
+    #
+    # As with CreateContainerFleet, many fleet properties use common
+    # defaults or are calculated based on the fleet's container group
+    # definitions.
+    #
+    # - Update fleet properties that result in a fleet deployment. Include
+    #   only those properties that you want to change. Specify deployment
+    #   configuration settings.
+    # - Update fleet properties that don't result in a fleet deployment.
+    #   Include only those properties that you want to change.
+    #
+    # Changes to the following properties initiate a fleet deployment:
+    #
+    # - `GameServerContainerGroupDefinition`
+    # - `PerInstanceContainerGroupDefinition`
+    # - `GameServerContainerGroupsPerInstance`
+    # - `InstanceInboundPermissions`
+    # - `InstanceConnectionPortRange`
+    # - `LogConfiguration`
+    #
+    # **Results**
+    #
+    # If successful, this operation updates the container fleet resource,
+    # and might initiate a new deployment of fleet resources using the
+    # deployment configuration provided. A deployment replaces existing
+    # fleet instances with new instances that are deployed with the updated
+    # fleet properties. The fleet is placed in `UPDATING` status until the
+    # deployment is complete, then returns to `ACTIVE`.
+    #
+    # You can have only one update deployment active at a time for a fleet.
+    # If a second update request initiates a deployment while another
+    # deployment is in progress, the first deployment is cancelled.
+    cbor_operation update_container_fleet, "UpdateContainerFleet", ::AWS::GameLift::UpdateContainerFleetRequest, ::AWS::GameLift::UpdateContainerFleetResponse,
+      errors: [InternalServiceException, InvalidRequestException, LimitExceededException, NotFoundException, NotReadyException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** Container
+    #
+    # Updates properties in an existing container group definition. This
+    # operation doesn't replace the definition. Instead, it creates a new
+    # version of the definition and saves it separately. You can access all
+    # versions that you choose to retain.
+    #
+    # The only property you can't update is the container group type.
+    #
+    # **Request options:**
+    #
+    # - Update based on the latest version of the container group
+    #   definition. Specify the container group definition name only, or use
+    #   an ARN value without a version number. Provide updated values for
+    #   the properties that you want to change only. All other values remain
+    #   the same as the latest version.
+    # - Update based on a specific version of the container group
+    #   definition. Specify the container group definition name and a source
+    #   version number, or use an ARN value with a version number. Provide
+    #   updated values for the properties that you want to change only. All
+    #   other values remain the same as the source version.
+    # - Change a game server container definition. Provide a complete set of
+    #   container definitions, including the updated definition.
+    # - Add or change a support container definition. Provide a complete set
+    #   of container definitions, including the updated definition.
+    # - Remove a support container definition. Provide a complete set of
+    #   container definitions, excluding the definition to remove. If the
+    #   container group has only one support container definition, provide
+    #   an empty set.
+    # - Remove the total vCPU limit from a game server container group so
+    #   that its containers can use up to the instance's available vCPU. Set
+    #   `RemoveAttributes` to `TOTAL_VCPU_LIMIT`. The game server container
+    #   must have a `Vcpu` value, because a game server container group
+    #   needs either a total vCPU limit or a game server `Vcpu` value.
+    #
+    # **Results:**
+    #
+    # If successful, this operation returns the complete properties of the
+    # new container group definition version.
+    #
+    # If the container group definition version is used in an active fleet,
+    # the update automatically initiates a new fleet deployment of the new
+    # version. You can track a fleet's deployments using
+    # [ListFleetDeployments](https://docs.aws.amazon.com/gamelift/latest/apireference/API_ListFleetDeployments.html).
+    cbor_operation update_container_group_definition, "UpdateContainerGroupDefinition", ::AWS::GameLift::UpdateContainerGroupDefinitionRequest, ::AWS::GameLift::UpdateContainerGroupDefinitionResponse,
+      errors: [InternalServiceException, InvalidRequestException, LimitExceededException, NotFoundException, UnauthorizedException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere
+    #
+    # Updates a fleet's mutable attributes, such as game session protection
+    # and resource creation limits.
+    #
+    # To update fleet attributes, specify the fleet ID and the property
+    # values that you want to change. If successful, Amazon GameLift Servers
+    # returns the identifiers for the updated fleet.
+    #
+    # **Note:**
+    #
+    # A managed fleet's runtime environment, which depends on the fleet's
+    # Amazon Machine Image (AMI) version, can't be updated. You must create
+    # a new fleet. As a best practice, we recommend replacing your managed
+    # fleets every 30 days to maintain a secure and up-to-date runtime
+    # environment for your hosted game servers. For guidance, see [Security
+    # best practices for Amazon GameLift
+    # Servers](https://docs.aws.amazon.com/gameliftservers/latest/developerguide/security-best-practices.html).
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation update_fleet_attributes, "UpdateFleetAttributes", ::AWS::GameLift::UpdateFleetAttributesRequest, ::AWS::GameLift::UpdateFleetAttributesResponse,
+      errors: [ConflictException, InternalServiceException, InvalidFleetStatusException, InvalidRequestException, LimitExceededException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Container
+    #
+    # Updates capacity settings for a managed EC2 fleet or managed container
+    # fleet. For these fleets, you adjust capacity by changing the number of
+    # instances in the fleet. Fleet capacity determines the number of game
+    # sessions and players that the fleet can host based on its
+    # configuration. For fleets with multiple locations, use this operation
+    # to manage capacity settings in each location individually.
+    #
+    # - Minimum/maximum size: Set hard limits on the number of Amazon EC2
+    #   instances allowed. If Amazon GameLift Servers receives a
+    #   request--either through manual update or automatic scaling--it won't
+    #   change the capacity to a value outside of this range.
+    # - Desired capacity: As an alternative to automatic scaling, manually
+    #   set the number of Amazon EC2 instances to be maintained. Before
+    #   changing a fleet's desired capacity, check the maximum capacity of
+    #   the fleet's Amazon EC2 instance type by calling
+    #   [DescribeEC2InstanceLimits](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeEC2InstanceLimits.html).
+    #
+    # To update capacity for a fleet's home Region, or if the fleet has no
+    # remote locations, omit the `Location` parameter. The fleet must be in
+    # `ACTIVE` status.
+    #
+    # To update capacity for a fleet's remote location, set the `Location`
+    # parameter to the location to update. The location must be in `ACTIVE`
+    # status.
+    #
+    # If successful, Amazon GameLift Servers updates the capacity settings
+    # and returns the identifiers for the updated fleet and/or location. If
+    # a requested change to desired capacity exceeds the instance type's
+    # limit, the `LimitExceeded` exception occurs.
+    #
+    # Updates often prompt an immediate change in fleet capacity, such as
+    # when current capacity is different than the new desired capacity or
+    # outside the new limits. In this scenario, Amazon GameLift Servers
+    # automatically initiates steps to add or remove instances in the fleet
+    # location. You can track a fleet's current capacity by calling
+    # [DescribeFleetCapacity](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetCapacity.html)
+    # or
+    # [DescribeFleetLocationCapacity](https://docs.aws.amazon.com/gamelift/latest/apireference/API_DescribeFleetLocationCapacity.html).
+    #
+    # Use ManagedCapacityConfiguration with the "SCALE_TO_AND_FROM_ZERO"
+    # ZeroCapacityStrategy to enable Amazon GameLift Servers to fully manage
+    # the MinSize value, switching between 0 and 1 based on game session
+    # activity. This is ideal for eliminating compute costs during periods
+    # of no game activity. It is particularly beneficial during development
+    # when you're away from your desk, iterating on builds for extended
+    # periods, in production environments serving low-traffic locations, or
+    # for games with long, predictable downtime windows. By automatically
+    # managing capacity between 0 and 1 instances, you avoid paying for idle
+    # instances while maintaining the ability to serve game sessions when
+    # demand arrives. Note that while scale-out is triggered immediately
+    # upon receiving a game session request, actual game session
+    # availability depends on your server process startup time, so this
+    # approach works best with multi-location Fleets where cold-start
+    # latency is tolerable. With a "MANUAL" ZeroCapacityStrategy Amazon
+    # GameLift Servers will not modify Fleet MinSize values automatically
+    # and will not scale out from zero instances in response to game
+    # sessions. This is configurable per-location.
+    #
+    # **Learn more**
+    #
+    # [Scaling fleet
+    # capacity](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-manage-capacity.html)
+    cbor_operation update_fleet_capacity, "UpdateFleetCapacity", ::AWS::GameLift::UpdateFleetCapacityRequest, ::AWS::GameLift::UpdateFleetCapacityResponse,
+      errors: [ConflictException, InternalServiceException, InvalidFleetStatusException, InvalidRequestException, LimitExceededException, NotFoundException, UnauthorizedException, UnsupportedRegionException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Updates permissions that allow inbound traffic to connect to game
+    # sessions in the fleet.
+    #
+    # To update settings, specify the fleet ID to be updated and specify the
+    # changes to be made. List the permissions you want to add in
+    # `InboundPermissionAuthorizations`, and permissions you want to remove
+    # in `InboundPermissionRevocations`. Permissions to be removed must
+    # match existing fleet permissions.
+    #
+    # If successful, the fleet identifiers for the updated fleet are
+    # returned. For fleets with remote locations, port setting updates can
+    # take time to propagate across all locations. You can check the status
+    # of updates in each location by calling `DescribeFleetPortSettings`
+    # with a location name.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation update_fleet_port_settings, "UpdateFleetPortSettings", ::AWS::GameLift::UpdateFleetPortSettingsRequest, ::AWS::GameLift::UpdateFleetPortSettingsResponse,
+      errors: [ConflictException, InternalServiceException, InvalidFleetStatusException, InvalidRequestException, LimitExceededException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Updates information about a registered game server to help Amazon
+    # GameLift Servers FleetIQ track game server availability. This
+    # operation is called by a game server process that is running on an
+    # instance in a game server group.
+    #
+    # Use this operation to update the following types of game server
+    # information. You can make all three types of updates in the same
+    # request:
+    #
+    # - To update the game server's utilization status from `AVAILABLE`
+    #   (when the game server is available to be claimed) to `UTILIZED`
+    #   (when the game server is currently hosting games). Identify the game
+    #   server and game server group and specify the new utilization status.
+    #   You can't change the status from `UTILIZED` to `AVAILABLE` .
+    # - To report health status, identify the game server and game server
+    #   group and set health check to `HEALTHY`. If a game server does not
+    #   report health status for a certain length of time, the game server
+    #   is no longer considered healthy. As a result, it will be eventually
+    #   deregistered from the game server group to avoid affecting
+    #   utilization metrics. The best practice is to report health every 60
+    #   seconds.
+    # - To change game server metadata, provide updated game server data.
+    #
+    # Once a game server is successfully updated, the relevant statuses and
+    # timestamps are updated.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation update_game_server, "UpdateGameServer", ::AWS::GameLift::UpdateGameServerRequest, ::AWS::GameLift::UpdateGameServerResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2 (FleetIQ)
+    #
+    # Updates Amazon GameLift Servers FleetIQ-specific properties for a game
+    # server group. Many Auto Scaling group properties are updated on the
+    # Auto Scaling group directly, including the launch template, Auto
+    # Scaling policies, and maximum/minimum/desired instance counts.
+    #
+    # To update the game server group, specify the game server group ID and
+    # provide the updated values. Before applying the updates, the new
+    # values are validated to ensure that Amazon GameLift Servers FleetIQ
+    # can continue to perform instance balancing activity. If successful, a
+    # `GameServerGroup` object is returned.
+    #
+    # **Note:**
+    #
+    # Target tracking Auto Scaling policies on the Auto Scaling group cannot
+    # be updated through the Amazon Web Services Management Console.
+    # Instead, use the Amazon Elastic Compute Cloud Auto Scaling
+    # [`PutScalingPolicy`](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutScalingPolicy.html)
+    # API action to update these policies.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers FleetIQ
+    # Guide](https://docs.aws.amazon.com/gamelift/latest/fleetiqguide/gsg-intro.html)
+    cbor_operation update_game_server_group, "UpdateGameServerGroup", ::AWS::GameLift::UpdateGameServerGroupRequest, ::AWS::GameLift::UpdateGameServerGroupResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Updates the mutable properties of a game session.
+    #
+    # To update a game session, specify the game session ID and the values
+    # you want to change.
+    #
+    # If successful, the updated `GameSession` object is returned.
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation update_game_session, "UpdateGameSession", ::AWS::GameLift::UpdateGameSessionRequest, ::AWS::GameLift::UpdateGameSessionResponse,
+      errors: [ConflictException, InternalServiceException, InvalidGameSessionStatusException, InvalidRequestException, NotFoundException, NotReadyException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Updates the configuration of a game session queue, which determines
+    # how the queue processes new game session requests. To update settings,
+    # specify the queue name to be updated and provide the new settings.
+    # When updating destinations, provide a complete list of destinations.
+    #
+    # **Learn more**
+    #
+    # [Using Multi-Region
+    # Queues](https://docs.aws.amazon.com/gamelift/latest/developerguide/queues-intro.html)
+    cbor_operation update_game_session_queue, "UpdateGameSessionQueue", ::AWS::GameLift::UpdateGameSessionQueueRequest, ::AWS::GameLift::UpdateGameSessionQueueResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Updates settings for a FlexMatch matchmaking configuration. These
+    # changes affect all matches and game sessions that are created after
+    # the update. To update settings, specify the configuration name to be
+    # updated and provide the new settings.
+    #
+    # **Learn more**
+    #
+    # [Design a FlexMatch
+    # matchmaker](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-configuration.html)
+    cbor_operation update_matchmaking_configuration, "UpdateMatchmakingConfiguration", ::AWS::GameLift::UpdateMatchmakingConfigurationRequest, ::AWS::GameLift::UpdateMatchmakingConfigurationResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnsupportedRegionException],
+      traits: {response_contains_sensitive: true}
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Updates the runtime configuration for the specified fleet. The runtime
+    # configuration tells Amazon GameLift Servers how to launch server
+    # processes on computes in managed EC2 and Anywhere fleets. You can
+    # update a fleet's runtime configuration at any time after the fleet is
+    # created; it does not need to be in `ACTIVE` status.
+    #
+    # To update runtime configuration, specify the fleet ID and provide a
+    # `RuntimeConfiguration` with an updated set of server process
+    # configurations.
+    #
+    # If successful, the fleet's runtime configuration settings are updated.
+    # Fleet computes that run game server processes regularly check for and
+    # receive updated runtime configurations. The computes immediately take
+    # action to comply with the new configuration by launching new server
+    # processes or by not replacing existing processes when they shut down.
+    # Updating a fleet's runtime configuration never affects existing server
+    # processes.
+    #
+    # **Learn more**
+    #
+    # [Setting up Amazon GameLift Servers
+    # fleets](https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-intro.html)
+    cbor_operation update_runtime_configuration, "UpdateRuntimeConfiguration", ::AWS::GameLift::UpdateRuntimeConfigurationRequest, ::AWS::GameLift::UpdateRuntimeConfigurationResponse,
+      errors: [InternalServiceException, InvalidFleetStatusException, InvalidRequestException, LimitExceededException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2
+    #
+    # Updates Realtime script metadata and content.
+    #
+    # To update script metadata, specify the script ID and provide updated
+    # name and/or version values.
+    #
+    # To update script content, provide an updated zip file by pointing to
+    # either a local file or an Amazon S3 bucket location. You can use
+    # either method regardless of how the original script was uploaded. Use
+    # the *Version* parameter to track updates to the script.
+    #
+    # If the call is successful, the updated metadata is stored in the
+    # script record and a revised script is uploaded to the Amazon GameLift
+    # Servers service. Once the script is updated and acquired by a fleet
+    # instance, the new version is used for all new game sessions.
+    #
+    # **Learn more**
+    #
+    # [Amazon GameLift Servers Amazon GameLift Servers
+    # Realtime](https://docs.aws.amazon.com/gamelift/latest/developerguide/realtime-intro.html)
+    #
+    # **Related actions**
+    #
+    # [All APIs by
+    # task](https://docs.aws.amazon.com/gamelift/latest/developerguide/reference-awssdk.html#reference-awssdk-resources-fleets)
+    cbor_operation update_script, "UpdateScript", ::AWS::GameLift::UpdateScriptRequest, ::AWS::GameLift::UpdateScriptResponse,
+      errors: [InternalServiceException, InvalidRequestException, NotFoundException, UnauthorizedException]
+
+    # **This API works with the following fleet types:** EC2, Anywhere,
+    # Container
+    #
+    # Validates the syntax of a matchmaking rule or rule set. This operation
+    # checks that the rule set is using syntactically correct JSON and that
+    # it conforms to allowed property expressions. To validate syntax,
+    # provide a rule set JSON string.
+    #
+    # **Learn more**
+    #
+    # - [Build a rule
+    #   set](https://docs.aws.amazon.com/gamelift/latest/flexmatchguide/match-rulesets.html)
+    cbor_operation validate_matchmaking_rule_set, "ValidateMatchmakingRuleSet", ::AWS::GameLift::ValidateMatchmakingRuleSetRequest, ::AWS::GameLift::ValidateMatchmakingRuleSetResponse,
+      errors: [InternalServiceException, InvalidRequestException, UnsupportedRegionException]
+
+    def describe_fleet_attributes_pages(input : DescribeFleetAttributesRequest) : ::Iterator(DescribeFleetAttributesResponse)
+      Paginators::DescribeFleetAttributes.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_fleet_attributes_pages, DescribeFleetAttributesRequest, ::Iterator(DescribeFleetAttributesResponse))
+
+    def describe_fleet_attributes_each_item(input : DescribeFleetAttributesRequest) : ::Iterator(FleetAttributes)
+      describe_fleet_attributes_pages(input).flat_map do |page|
+        page.fleet_attributes || ::Array(FleetAttributes?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_fleet_attributes_each_item, DescribeFleetAttributesRequest, ::Iterator(FleetAttributes))
+
+    def describe_fleet_capacity_pages(input : DescribeFleetCapacityRequest) : ::Iterator(DescribeFleetCapacityResponse)
+      Paginators::DescribeFleetCapacity.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_fleet_capacity_pages, DescribeFleetCapacityRequest, ::Iterator(DescribeFleetCapacityResponse))
+
+    def describe_fleet_capacity_each_item(input : DescribeFleetCapacityRequest) : ::Iterator(FleetCapacity)
+      describe_fleet_capacity_pages(input).flat_map do |page|
+        page.fleet_capacity || ::Array(FleetCapacity?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_fleet_capacity_each_item, DescribeFleetCapacityRequest, ::Iterator(FleetCapacity))
+
+    def describe_fleet_events_pages(input : DescribeFleetEventsRequest) : ::Iterator(DescribeFleetEventsResponse)
+      Paginators::DescribeFleetEvents.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_fleet_events_pages, DescribeFleetEventsRequest, ::Iterator(DescribeFleetEventsResponse))
+
+    def describe_fleet_events_each_item(input : DescribeFleetEventsRequest) : ::Iterator(Event)
+      describe_fleet_events_pages(input).flat_map do |page|
+        page.events || ::Array(Event?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_fleet_events_each_item, DescribeFleetEventsRequest, ::Iterator(Event))
+
+    def describe_fleet_location_attributes_pages(input : DescribeFleetLocationAttributesRequest) : ::Iterator(DescribeFleetLocationAttributesResponse)
+      Paginators::DescribeFleetLocationAttributes.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_fleet_location_attributes_pages, DescribeFleetLocationAttributesRequest, ::Iterator(DescribeFleetLocationAttributesResponse))
+
+    def describe_fleet_location_attributes_each_item(input : DescribeFleetLocationAttributesRequest) : ::Iterator(LocationAttributes)
+      describe_fleet_location_attributes_pages(input).flat_map do |page|
+        page.location_attributes || ::Array(LocationAttributes?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_fleet_location_attributes_each_item, DescribeFleetLocationAttributesRequest, ::Iterator(LocationAttributes))
+
+    def describe_fleet_utilization_pages(input : DescribeFleetUtilizationRequest) : ::Iterator(DescribeFleetUtilizationResponse)
+      Paginators::DescribeFleetUtilization.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_fleet_utilization_pages, DescribeFleetUtilizationRequest, ::Iterator(DescribeFleetUtilizationResponse))
+
+    def describe_fleet_utilization_each_item(input : DescribeFleetUtilizationRequest) : ::Iterator(FleetUtilization)
+      describe_fleet_utilization_pages(input).flat_map do |page|
+        page.fleet_utilization || ::Array(FleetUtilization?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_fleet_utilization_each_item, DescribeFleetUtilizationRequest, ::Iterator(FleetUtilization))
+
+    def describe_game_server_instances_pages(input : DescribeGameServerInstancesRequest) : ::Iterator(DescribeGameServerInstancesResponse)
+      Paginators::DescribeGameServerInstances.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_game_server_instances_pages, DescribeGameServerInstancesRequest, ::Iterator(DescribeGameServerInstancesResponse))
+
+    def describe_game_server_instances_each_item(input : DescribeGameServerInstancesRequest) : ::Iterator(GameServerInstance)
+      describe_game_server_instances_pages(input).flat_map do |page|
+        page.game_server_instances || ::Array(GameServerInstance?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_game_server_instances_each_item, DescribeGameServerInstancesRequest, ::Iterator(GameServerInstance))
+
+    def describe_game_session_details_pages(input : DescribeGameSessionDetailsRequest) : ::Iterator(DescribeGameSessionDetailsResponse)
+      Paginators::DescribeGameSessionDetails.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_game_session_details_pages, DescribeGameSessionDetailsRequest, ::Iterator(DescribeGameSessionDetailsResponse))
+
+    def describe_game_session_details_each_item(input : DescribeGameSessionDetailsRequest) : ::Iterator(GameSessionDetail)
+      describe_game_session_details_pages(input).flat_map do |page|
+        page.game_session_details || ::Array(GameSessionDetail?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_game_session_details_each_item, DescribeGameSessionDetailsRequest, ::Iterator(GameSessionDetail))
+
+    def describe_game_session_queues_pages(input : DescribeGameSessionQueuesRequest) : ::Iterator(DescribeGameSessionQueuesResponse)
+      Paginators::DescribeGameSessionQueues.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_game_session_queues_pages, DescribeGameSessionQueuesRequest, ::Iterator(DescribeGameSessionQueuesResponse))
+
+    def describe_game_session_queues_each_item(input : DescribeGameSessionQueuesRequest) : ::Iterator(GameSessionQueue)
+      describe_game_session_queues_pages(input).flat_map do |page|
+        page.game_session_queues || ::Array(GameSessionQueue?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_game_session_queues_each_item, DescribeGameSessionQueuesRequest, ::Iterator(GameSessionQueue))
+
+    def describe_game_sessions_pages(input : DescribeGameSessionsRequest) : ::Iterator(DescribeGameSessionsResponse)
+      Paginators::DescribeGameSessions.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_game_sessions_pages, DescribeGameSessionsRequest, ::Iterator(DescribeGameSessionsResponse))
+
+    def describe_game_sessions_each_item(input : DescribeGameSessionsRequest) : ::Iterator(GameSession)
+      describe_game_sessions_pages(input).flat_map do |page|
+        page.game_sessions || ::Array(GameSession?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_game_sessions_each_item, DescribeGameSessionsRequest, ::Iterator(GameSession))
+
+    def describe_instances_pages(input : DescribeInstancesRequest) : ::Iterator(DescribeInstancesResponse)
+      Paginators::DescribeInstances.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_instances_pages, DescribeInstancesRequest, ::Iterator(DescribeInstancesResponse))
+
+    def describe_instances_each_item(input : DescribeInstancesRequest) : ::Iterator(Instance)
+      describe_instances_pages(input).flat_map do |page|
+        page.instances || ::Array(Instance?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_instances_each_item, DescribeInstancesRequest, ::Iterator(Instance))
+
+    def describe_matchmaking_configurations_pages(input : DescribeMatchmakingConfigurationsRequest) : ::Iterator(DescribeMatchmakingConfigurationsResponse)
+      Paginators::DescribeMatchmakingConfigurations.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_matchmaking_configurations_pages, DescribeMatchmakingConfigurationsRequest, ::Iterator(DescribeMatchmakingConfigurationsResponse))
+
+    def describe_matchmaking_configurations_each_item(input : DescribeMatchmakingConfigurationsRequest) : ::Iterator(MatchmakingConfiguration)
+      describe_matchmaking_configurations_pages(input).flat_map do |page|
+        page.configurations || ::Array(MatchmakingConfiguration?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_matchmaking_configurations_each_item, DescribeMatchmakingConfigurationsRequest, ::Iterator(MatchmakingConfiguration))
+
+    def describe_matchmaking_rule_sets_pages(input : DescribeMatchmakingRuleSetsRequest) : ::Iterator(DescribeMatchmakingRuleSetsResponse)
+      Paginators::DescribeMatchmakingRuleSets.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_matchmaking_rule_sets_pages, DescribeMatchmakingRuleSetsRequest, ::Iterator(DescribeMatchmakingRuleSetsResponse))
+
+    def describe_matchmaking_rule_sets_each_item(input : DescribeMatchmakingRuleSetsRequest) : ::Iterator(MatchmakingRuleSet)
+      describe_matchmaking_rule_sets_pages(input).flat_map do |page|
+        page.rule_sets || ::Array(MatchmakingRuleSet?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_matchmaking_rule_sets_each_item, DescribeMatchmakingRuleSetsRequest, ::Iterator(MatchmakingRuleSet))
+
+    def describe_player_sessions_pages(input : DescribePlayerSessionsRequest) : ::Iterator(DescribePlayerSessionsResponse)
+      Paginators::DescribePlayerSessions.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_player_sessions_pages, DescribePlayerSessionsRequest, ::Iterator(DescribePlayerSessionsResponse))
+
+    def describe_player_sessions_each_item(input : DescribePlayerSessionsRequest) : ::Iterator(PlayerSession)
+      describe_player_sessions_pages(input).flat_map do |page|
+        page.player_sessions || ::Array(PlayerSession?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_player_sessions_each_item, DescribePlayerSessionsRequest, ::Iterator(PlayerSession))
+
+    def describe_scaling_policies_pages(input : DescribeScalingPoliciesRequest) : ::Iterator(DescribeScalingPoliciesResponse)
+      Paginators::DescribeScalingPolicies.new(self, input)
+    end
+
+    define_kwargs_overload(:describe_scaling_policies_pages, DescribeScalingPoliciesRequest, ::Iterator(DescribeScalingPoliciesResponse))
+
+    def describe_scaling_policies_each_item(input : DescribeScalingPoliciesRequest) : ::Iterator(ScalingPolicy)
+      describe_scaling_policies_pages(input).flat_map do |page|
+        page.scaling_policies || ::Array(ScalingPolicy?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:describe_scaling_policies_each_item, DescribeScalingPoliciesRequest, ::Iterator(ScalingPolicy))
+
+    def list_aliases_pages(input : ListAliasesRequest) : ::Iterator(ListAliasesResponse)
+      Paginators::ListAliases.new(self, input)
+    end
+
+    define_kwargs_overload(:list_aliases_pages, ListAliasesRequest, ::Iterator(ListAliasesResponse))
+
+    def list_aliases_each_item(input : ListAliasesRequest) : ::Iterator(Alias)
+      list_aliases_pages(input).flat_map do |page|
+        page.aliases || ::Array(Alias?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_aliases_each_item, ListAliasesRequest, ::Iterator(Alias))
+
+    def list_builds_pages(input : ListBuildsRequest) : ::Iterator(ListBuildsResponse)
+      Paginators::ListBuilds.new(self, input)
+    end
+
+    define_kwargs_overload(:list_builds_pages, ListBuildsRequest, ::Iterator(ListBuildsResponse))
+
+    def list_builds_each_item(input : ListBuildsRequest) : ::Iterator(Build)
+      list_builds_pages(input).flat_map do |page|
+        page.builds || ::Array(Build?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_builds_each_item, ListBuildsRequest, ::Iterator(Build))
+
+    def list_compute_pages(input : ListComputeRequest) : ::Iterator(ListComputeResponse)
+      Paginators::ListCompute.new(self, input)
+    end
+
+    define_kwargs_overload(:list_compute_pages, ListComputeRequest, ::Iterator(ListComputeResponse))
+
+    def list_compute_each_item(input : ListComputeRequest) : ::Iterator(Compute)
+      list_compute_pages(input).flat_map do |page|
+        page.compute_list || ::Array(Compute?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_compute_each_item, ListComputeRequest, ::Iterator(Compute))
+
+    def list_container_fleets_pages(input : ListContainerFleetsRequest) : ::Iterator(ListContainerFleetsResponse)
+      Paginators::ListContainerFleets.new(self, input)
+    end
+
+    define_kwargs_overload(:list_container_fleets_pages, ListContainerFleetsRequest, ::Iterator(ListContainerFleetsResponse))
+
+    def list_container_fleets_each_item(input : ListContainerFleetsRequest) : ::Iterator(ContainerFleet)
+      list_container_fleets_pages(input).flat_map do |page|
+        page.container_fleets || ::Array(ContainerFleet?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_container_fleets_each_item, ListContainerFleetsRequest, ::Iterator(ContainerFleet))
+
+    def list_container_group_definitions_pages(input : ListContainerGroupDefinitionsRequest) : ::Iterator(ListContainerGroupDefinitionsResponse)
+      Paginators::ListContainerGroupDefinitions.new(self, input)
+    end
+
+    define_kwargs_overload(:list_container_group_definitions_pages, ListContainerGroupDefinitionsRequest, ::Iterator(ListContainerGroupDefinitionsResponse))
+
+    def list_container_group_definitions_each_item(input : ListContainerGroupDefinitionsRequest) : ::Iterator(ContainerGroupDefinition)
+      list_container_group_definitions_pages(input).flat_map do |page|
+        page.container_group_definitions || ::Array(ContainerGroupDefinition?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_container_group_definitions_each_item, ListContainerGroupDefinitionsRequest, ::Iterator(ContainerGroupDefinition))
+
+    def list_container_group_definition_versions_pages(input : ListContainerGroupDefinitionVersionsRequest) : ::Iterator(ListContainerGroupDefinitionVersionsResponse)
+      Paginators::ListContainerGroupDefinitionVersions.new(self, input)
+    end
+
+    define_kwargs_overload(:list_container_group_definition_versions_pages, ListContainerGroupDefinitionVersionsRequest, ::Iterator(ListContainerGroupDefinitionVersionsResponse))
+
+    def list_container_group_definition_versions_each_item(input : ListContainerGroupDefinitionVersionsRequest) : ::Iterator(ContainerGroupDefinition)
+      list_container_group_definition_versions_pages(input).flat_map do |page|
+        page.container_group_definitions || ::Array(ContainerGroupDefinition?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_container_group_definition_versions_each_item, ListContainerGroupDefinitionVersionsRequest, ::Iterator(ContainerGroupDefinition))
+
+    def list_fleet_deployments_pages(input : ListFleetDeploymentsRequest) : ::Iterator(ListFleetDeploymentsResponse)
+      Paginators::ListFleetDeployments.new(self, input)
+    end
+
+    define_kwargs_overload(:list_fleet_deployments_pages, ListFleetDeploymentsRequest, ::Iterator(ListFleetDeploymentsResponse))
+
+    def list_fleet_deployments_each_item(input : ListFleetDeploymentsRequest) : ::Iterator(FleetDeployment)
+      list_fleet_deployments_pages(input).flat_map do |page|
+        page.fleet_deployments || ::Array(FleetDeployment?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_fleet_deployments_each_item, ListFleetDeploymentsRequest, ::Iterator(FleetDeployment))
+
+    def list_fleets_pages(input : ListFleetsRequest) : ::Iterator(ListFleetsResponse)
+      Paginators::ListFleets.new(self, input)
+    end
+
+    define_kwargs_overload(:list_fleets_pages, ListFleetsRequest, ::Iterator(ListFleetsResponse))
+
+    def list_fleets_each_item(input : ListFleetsRequest) : ::Iterator(::String)
+      list_fleets_pages(input).flat_map do |page|
+        page.fleet_ids || ::Array(::String?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_fleets_each_item, ListFleetsRequest, ::Iterator(::String))
+
+    def list_game_server_groups_pages(input : ListGameServerGroupsRequest) : ::Iterator(ListGameServerGroupsResponse)
+      Paginators::ListGameServerGroups.new(self, input)
+    end
+
+    define_kwargs_overload(:list_game_server_groups_pages, ListGameServerGroupsRequest, ::Iterator(ListGameServerGroupsResponse))
+
+    def list_game_server_groups_each_item(input : ListGameServerGroupsRequest) : ::Iterator(GameServerGroup)
+      list_game_server_groups_pages(input).flat_map do |page|
+        page.game_server_groups || ::Array(GameServerGroup?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_game_server_groups_each_item, ListGameServerGroupsRequest, ::Iterator(GameServerGroup))
+
+    def list_game_servers_pages(input : ListGameServersRequest) : ::Iterator(ListGameServersResponse)
+      Paginators::ListGameServers.new(self, input)
+    end
+
+    define_kwargs_overload(:list_game_servers_pages, ListGameServersRequest, ::Iterator(ListGameServersResponse))
+
+    def list_game_servers_each_item(input : ListGameServersRequest) : ::Iterator(GameServer)
+      list_game_servers_pages(input).flat_map do |page|
+        page.game_servers || ::Array(GameServer?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_game_servers_each_item, ListGameServersRequest, ::Iterator(GameServer))
+
+    def list_locations_pages(input : ListLocationsRequest) : ::Iterator(ListLocationsResponse)
+      Paginators::ListLocations.new(self, input)
+    end
+
+    define_kwargs_overload(:list_locations_pages, ListLocationsRequest, ::Iterator(ListLocationsResponse))
+
+    def list_locations_each_item(input : ListLocationsRequest) : ::Iterator(LocationModel)
+      list_locations_pages(input).flat_map do |page|
+        page.locations || ::Array(LocationModel?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_locations_each_item, ListLocationsRequest, ::Iterator(LocationModel))
+
+    def list_scripts_pages(input : ListScriptsRequest) : ::Iterator(ListScriptsResponse)
+      Paginators::ListScripts.new(self, input)
+    end
+
+    define_kwargs_overload(:list_scripts_pages, ListScriptsRequest, ::Iterator(ListScriptsResponse))
+
+    def list_scripts_each_item(input : ListScriptsRequest) : ::Iterator(Script)
+      list_scripts_pages(input).flat_map do |page|
+        page.scripts || ::Array(Script?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_scripts_each_item, ListScriptsRequest, ::Iterator(Script))
+
+    def search_game_sessions_pages(input : SearchGameSessionsRequest) : ::Iterator(SearchGameSessionsResponse)
+      Paginators::SearchGameSessions.new(self, input)
+    end
+
+    define_kwargs_overload(:search_game_sessions_pages, SearchGameSessionsRequest, ::Iterator(SearchGameSessionsResponse))
+
+    def search_game_sessions_each_item(input : SearchGameSessionsRequest) : ::Iterator(GameSession)
+      search_game_sessions_pages(input).flat_map do |page|
+        page.game_sessions || ::Array(GameSession?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:search_game_sessions_each_item, SearchGameSessionsRequest, ::Iterator(GameSession))
+    OPERATIONS = {
+      {name: :accept_match, input: AcceptMatchRequest, output: AcceptMatchResponse, kind: :request},
+      {name: :claim_game_server, input: ClaimGameServerRequest, output: ClaimGameServerResponse, kind: :request},
+      {name: :create_alias, input: CreateAliasRequest, output: CreateAliasResponse, kind: :request},
+      {name: :create_build, input: CreateBuildRequest, output: CreateBuildResponse, kind: :request},
+      {name: :create_container_fleet, input: CreateContainerFleetRequest, output: CreateContainerFleetResponse, kind: :request},
+      {name: :create_container_group_definition, input: CreateContainerGroupDefinitionRequest, output: CreateContainerGroupDefinitionResponse, kind: :request},
+      {name: :create_fleet, input: CreateFleetRequest, output: CreateFleetResponse, kind: :request},
+      {name: :create_fleet_locations, input: CreateFleetLocationsRequest, output: CreateFleetLocationsResponse, kind: :request},
+      {name: :create_game_server_group, input: CreateGameServerGroupRequest, output: CreateGameServerGroupResponse, kind: :request},
+      {name: :create_game_session, input: CreateGameSessionRequest, output: CreateGameSessionResponse, kind: :request},
+      {name: :create_game_session_queue, input: CreateGameSessionQueueRequest, output: CreateGameSessionQueueResponse, kind: :request},
+      {name: :create_location, input: CreateLocationRequest, output: CreateLocationResponse, kind: :request},
+      {name: :create_matchmaking_configuration, input: CreateMatchmakingConfigurationRequest, output: CreateMatchmakingConfigurationResponse, kind: :request},
+      {name: :create_matchmaking_rule_set, input: CreateMatchmakingRuleSetRequest, output: CreateMatchmakingRuleSetResponse, kind: :request},
+      {name: :create_player_session, input: CreatePlayerSessionRequest, output: CreatePlayerSessionResponse, kind: :request},
+      {name: :create_player_sessions, input: CreatePlayerSessionsRequest, output: CreatePlayerSessionsResponse, kind: :request},
+      {name: :create_script, input: CreateScriptRequest, output: CreateScriptResponse, kind: :request},
+      {name: :create_vpc_peering_authorization, input: CreateVpcPeeringAuthorizationRequest, output: CreateVpcPeeringAuthorizationResponse, kind: :request},
+      {name: :create_vpc_peering_connection, input: CreateVpcPeeringConnectionRequest, output: CreateVpcPeeringConnectionResponse, kind: :request},
+      {name: :delete_alias, input: DeleteAliasRequest, output: Nil, kind: :request},
+      {name: :delete_build, input: DeleteBuildRequest, output: Nil, kind: :request},
+      {name: :delete_container_fleet, input: DeleteContainerFleetRequest, output: DeleteContainerFleetResponse, kind: :request},
+      {name: :delete_container_group_definition, input: DeleteContainerGroupDefinitionRequest, output: DeleteContainerGroupDefinitionResponse, kind: :request},
+      {name: :delete_fleet, input: DeleteFleetRequest, output: Nil, kind: :request},
+      {name: :delete_fleet_locations, input: DeleteFleetLocationsRequest, output: DeleteFleetLocationsResponse, kind: :request},
+      {name: :delete_game_server_group, input: DeleteGameServerGroupRequest, output: DeleteGameServerGroupResponse, kind: :request},
+      {name: :delete_game_session_queue, input: DeleteGameSessionQueueRequest, output: DeleteGameSessionQueueResponse, kind: :request},
+      {name: :delete_location, input: DeleteLocationRequest, output: DeleteLocationResponse, kind: :request},
+      {name: :delete_matchmaking_configuration, input: DeleteMatchmakingConfigurationRequest, output: DeleteMatchmakingConfigurationResponse, kind: :request},
+      {name: :delete_matchmaking_rule_set, input: DeleteMatchmakingRuleSetRequest, output: DeleteMatchmakingRuleSetResponse, kind: :request},
+      {name: :delete_scaling_policy, input: DeleteScalingPolicyRequest, output: Nil, kind: :request},
+      {name: :delete_script, input: DeleteScriptRequest, output: Nil, kind: :request},
+      {name: :delete_vpc_peering_authorization, input: DeleteVpcPeeringAuthorizationRequest, output: DeleteVpcPeeringAuthorizationResponse, kind: :request},
+      {name: :delete_vpc_peering_connection, input: DeleteVpcPeeringConnectionRequest, output: DeleteVpcPeeringConnectionResponse, kind: :request},
+      {name: :deregister_compute, input: DeregisterComputeRequest, output: DeregisterComputeResponse, kind: :request},
+      {name: :deregister_game_server, input: DeregisterGameServerRequest, output: Nil, kind: :request},
+      {name: :describe_alias, input: DescribeAliasRequest, output: DescribeAliasResponse, kind: :request},
+      {name: :describe_build, input: DescribeBuildRequest, output: DescribeBuildResponse, kind: :request},
+      {name: :describe_compute, input: DescribeComputeRequest, output: DescribeComputeResponse, kind: :request},
+      {name: :describe_container_fleet, input: DescribeContainerFleetRequest, output: DescribeContainerFleetResponse, kind: :request},
+      {name: :describe_container_group_definition, input: DescribeContainerGroupDefinitionRequest, output: DescribeContainerGroupDefinitionResponse, kind: :request},
+      {name: :describe_container_group_port_mappings, input: DescribeContainerGroupPortMappingsRequest, output: DescribeContainerGroupPortMappingsResponse, kind: :request},
+      {name: :describe_ec2_instance_limits, input: DescribeEC2InstanceLimitsRequest, output: DescribeEC2InstanceLimitsResponse, kind: :request},
+      {name: :describe_fleet_attributes, input: DescribeFleetAttributesRequest, output: DescribeFleetAttributesResponse, kind: :request},
+      {name: :describe_fleet_capacity, input: DescribeFleetCapacityRequest, output: DescribeFleetCapacityResponse, kind: :request},
+      {name: :describe_fleet_deployment, input: DescribeFleetDeploymentRequest, output: DescribeFleetDeploymentResponse, kind: :request},
+      {name: :describe_fleet_events, input: DescribeFleetEventsRequest, output: DescribeFleetEventsResponse, kind: :request},
+      {name: :describe_fleet_location_attributes, input: DescribeFleetLocationAttributesRequest, output: DescribeFleetLocationAttributesResponse, kind: :request},
+      {name: :describe_fleet_location_capacity, input: DescribeFleetLocationCapacityRequest, output: DescribeFleetLocationCapacityResponse, kind: :request},
+      {name: :describe_fleet_location_utilization, input: DescribeFleetLocationUtilizationRequest, output: DescribeFleetLocationUtilizationResponse, kind: :request},
+      {name: :describe_fleet_port_settings, input: DescribeFleetPortSettingsRequest, output: DescribeFleetPortSettingsResponse, kind: :request},
+      {name: :describe_fleet_utilization, input: DescribeFleetUtilizationRequest, output: DescribeFleetUtilizationResponse, kind: :request},
+      {name: :describe_game_server, input: DescribeGameServerRequest, output: DescribeGameServerResponse, kind: :request},
+      {name: :describe_game_server_group, input: DescribeGameServerGroupRequest, output: DescribeGameServerGroupResponse, kind: :request},
+      {name: :describe_game_server_instances, input: DescribeGameServerInstancesRequest, output: DescribeGameServerInstancesResponse, kind: :request},
+      {name: :describe_game_session_details, input: DescribeGameSessionDetailsRequest, output: DescribeGameSessionDetailsResponse, kind: :request},
+      {name: :describe_game_session_placement, input: DescribeGameSessionPlacementRequest, output: DescribeGameSessionPlacementResponse, kind: :request},
+      {name: :describe_game_session_queues, input: DescribeGameSessionQueuesRequest, output: DescribeGameSessionQueuesResponse, kind: :request},
+      {name: :describe_game_sessions, input: DescribeGameSessionsRequest, output: DescribeGameSessionsResponse, kind: :request},
+      {name: :describe_instances, input: DescribeInstancesRequest, output: DescribeInstancesResponse, kind: :request},
+      {name: :describe_matchmaking, input: DescribeMatchmakingRequest, output: DescribeMatchmakingResponse, kind: :request},
+      {name: :describe_matchmaking_configurations, input: DescribeMatchmakingConfigurationsRequest, output: DescribeMatchmakingConfigurationsResponse, kind: :request},
+      {name: :describe_matchmaking_rule_sets, input: DescribeMatchmakingRuleSetsRequest, output: DescribeMatchmakingRuleSetsResponse, kind: :request},
+      {name: :describe_player_sessions, input: DescribePlayerSessionsRequest, output: DescribePlayerSessionsResponse, kind: :request},
+      {name: :describe_runtime_configuration, input: DescribeRuntimeConfigurationRequest, output: DescribeRuntimeConfigurationResponse, kind: :request},
+      {name: :describe_scaling_policies, input: DescribeScalingPoliciesRequest, output: DescribeScalingPoliciesResponse, kind: :request},
+      {name: :describe_script, input: DescribeScriptRequest, output: DescribeScriptResponse, kind: :request},
+      {name: :describe_vpc_peering_authorizations, input: DescribeVpcPeeringAuthorizationsRequest, output: DescribeVpcPeeringAuthorizationsResponse, kind: :request},
+      {name: :describe_vpc_peering_connections, input: DescribeVpcPeeringConnectionsRequest, output: DescribeVpcPeeringConnectionsResponse, kind: :request},
+      {name: :get_compute_access, input: GetComputeAccessRequest, output: GetComputeAccessResponse, kind: :request},
+      {name: :get_compute_auth_token, input: GetComputeAuthTokenRequest, output: GetComputeAuthTokenResponse, kind: :request},
+      {name: :get_game_session_log_url, input: GetGameSessionLogUrlRequest, output: GetGameSessionLogUrlResponse, kind: :request},
+      {name: :get_instance_access, input: GetInstanceAccessRequest, output: GetInstanceAccessResponse, kind: :request},
+      {name: :get_player_connection_details, input: GetPlayerConnectionDetailsRequest, output: GetPlayerConnectionDetailsResponse, kind: :request},
+      {name: :list_aliases, input: ListAliasesRequest, output: ListAliasesResponse, kind: :request},
+      {name: :list_builds, input: ListBuildsRequest, output: ListBuildsResponse, kind: :request},
+      {name: :list_compute, input: ListComputeRequest, output: ListComputeResponse, kind: :request},
+      {name: :list_container_fleets, input: ListContainerFleetsRequest, output: ListContainerFleetsResponse, kind: :request},
+      {name: :list_container_group_definitions, input: ListContainerGroupDefinitionsRequest, output: ListContainerGroupDefinitionsResponse, kind: :request},
+      {name: :list_container_group_definition_versions, input: ListContainerGroupDefinitionVersionsRequest, output: ListContainerGroupDefinitionVersionsResponse, kind: :request},
+      {name: :list_fleet_deployments, input: ListFleetDeploymentsRequest, output: ListFleetDeploymentsResponse, kind: :request},
+      {name: :list_fleets, input: ListFleetsRequest, output: ListFleetsResponse, kind: :request},
+      {name: :list_game_server_groups, input: ListGameServerGroupsRequest, output: ListGameServerGroupsResponse, kind: :request},
+      {name: :list_game_servers, input: ListGameServersRequest, output: ListGameServersResponse, kind: :request},
+      {name: :list_locations, input: ListLocationsRequest, output: ListLocationsResponse, kind: :request},
+      {name: :list_scripts, input: ListScriptsRequest, output: ListScriptsResponse, kind: :request},
+      {name: :list_tags_for_resource, input: ListTagsForResourceRequest, output: ListTagsForResourceResponse, kind: :request},
+      {name: :put_scaling_policy, input: PutScalingPolicyRequest, output: PutScalingPolicyResponse, kind: :request},
+      {name: :register_compute, input: RegisterComputeRequest, output: RegisterComputeResponse, kind: :request},
+      {name: :register_game_server, input: RegisterGameServerRequest, output: RegisterGameServerResponse, kind: :request},
+      {name: :request_upload_credentials, input: RequestUploadCredentialsRequest, output: RequestUploadCredentialsResponse, kind: :request},
+      {name: :resolve_alias, input: ResolveAliasRequest, output: ResolveAliasResponse, kind: :request},
+      {name: :resume_game_server_group, input: ResumeGameServerGroupRequest, output: ResumeGameServerGroupResponse, kind: :request},
+      {name: :search_game_sessions, input: SearchGameSessionsRequest, output: SearchGameSessionsResponse, kind: :request},
+      {name: :start_fleet_actions, input: StartFleetActionsRequest, output: StartFleetActionsResponse, kind: :request},
+      {name: :start_game_session_placement, input: StartGameSessionPlacementRequest, output: StartGameSessionPlacementResponse, kind: :request},
+      {name: :start_match_backfill, input: StartMatchBackfillRequest, output: StartMatchBackfillResponse, kind: :request},
+      {name: :start_matchmaking, input: StartMatchmakingRequest, output: StartMatchmakingResponse, kind: :request},
+      {name: :stop_fleet_actions, input: StopFleetActionsRequest, output: StopFleetActionsResponse, kind: :request},
+      {name: :stop_game_session_placement, input: StopGameSessionPlacementRequest, output: StopGameSessionPlacementResponse, kind: :request},
+      {name: :stop_matchmaking, input: StopMatchmakingRequest, output: StopMatchmakingResponse, kind: :request},
+      {name: :suspend_game_server_group, input: SuspendGameServerGroupRequest, output: SuspendGameServerGroupResponse, kind: :request},
+      {name: :tag_resource, input: TagResourceRequest, output: TagResourceResponse, kind: :request},
+      {name: :terminate_game_session, input: TerminateGameSessionRequest, output: TerminateGameSessionResponse, kind: :request},
+      {name: :untag_resource, input: UntagResourceRequest, output: UntagResourceResponse, kind: :request},
+      {name: :update_alias, input: UpdateAliasRequest, output: UpdateAliasResponse, kind: :request},
+      {name: :update_build, input: UpdateBuildRequest, output: UpdateBuildResponse, kind: :request},
+      {name: :update_container_fleet, input: UpdateContainerFleetRequest, output: UpdateContainerFleetResponse, kind: :request},
+      {name: :update_container_group_definition, input: UpdateContainerGroupDefinitionRequest, output: UpdateContainerGroupDefinitionResponse, kind: :request},
+      {name: :update_fleet_attributes, input: UpdateFleetAttributesRequest, output: UpdateFleetAttributesResponse, kind: :request},
+      {name: :update_fleet_capacity, input: UpdateFleetCapacityRequest, output: UpdateFleetCapacityResponse, kind: :request},
+      {name: :update_fleet_port_settings, input: UpdateFleetPortSettingsRequest, output: UpdateFleetPortSettingsResponse, kind: :request},
+      {name: :update_game_server, input: UpdateGameServerRequest, output: UpdateGameServerResponse, kind: :request},
+      {name: :update_game_server_group, input: UpdateGameServerGroupRequest, output: UpdateGameServerGroupResponse, kind: :request},
+      {name: :update_game_session, input: UpdateGameSessionRequest, output: UpdateGameSessionResponse, kind: :request},
+      {name: :update_game_session_queue, input: UpdateGameSessionQueueRequest, output: UpdateGameSessionQueueResponse, kind: :request},
+      {name: :update_matchmaking_configuration, input: UpdateMatchmakingConfigurationRequest, output: UpdateMatchmakingConfigurationResponse, kind: :request},
+      {name: :update_runtime_configuration, input: UpdateRuntimeConfigurationRequest, output: UpdateRuntimeConfigurationResponse, kind: :request},
+      {name: :update_script, input: UpdateScriptRequest, output: UpdateScriptResponse, kind: :request},
+      {name: :validate_matchmaking_rule_set, input: ValidateMatchmakingRuleSetRequest, output: ValidateMatchmakingRuleSetResponse, kind: :request},
+    }
+  end
+end

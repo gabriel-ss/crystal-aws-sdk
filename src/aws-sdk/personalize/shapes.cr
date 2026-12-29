@@ -1,0 +1,4976 @@
+require "../core/macros/aws_enum"
+require "../core/macros/error_dsl"
+require "../core/macros/shape_dsl"
+
+module AWS::Personalize
+  # Describes a custom algorithm.
+  class Algorithm
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the algorithm.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the algorithm.
+    member algorithm_arn : ::String, "algorithmArn"
+
+    # The URI of the Docker container for the algorithm image.
+    member algorithm_image : AWS::Personalize::AlgorithmImage, "algorithmImage"
+
+    # Specifies the default hyperparameters.
+    member default_hyper_parameters : ::Hash(::String, ::String), "defaultHyperParameters"
+
+    # Specifies the default hyperparameters, their ranges, and whether they
+    # are tunable. A tunable hyperparameter can have its value determined
+    # during hyperparameter optimization (HPO).
+    member default_hyper_parameter_ranges : AWS::Personalize::DefaultHyperParameterRanges, "defaultHyperParameterRanges"
+
+    # Specifies the default maximum number of training jobs and parallel
+    # training jobs.
+    member default_resource_config : ::Hash(::String, ::String), "defaultResourceConfig"
+
+    # The training input mode.
+    member training_input_mode : ::String, "trainingInputMode"
+
+    # The Amazon Resource Name (ARN) of the role.
+    member role_arn : ::String, "roleArn"
+
+    # The date and time (in Unix time) that the algorithm was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the algorithm was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # Describes an algorithm image.
+  class AlgorithmImage
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The URI of the Docker container for the algorithm image.
+    member docker_uri : ::String, "dockerURI", required: true
+
+    # The name of the algorithm image.
+    member name : ::String, "name"
+
+    define_shape_methods
+  end
+
+  # When the solution performs AutoML (`performAutoML` is true in
+  # [CreateSolution](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateSolution.html)),
+  # Amazon Personalize determines which recipe, from the specified list,
+  # optimizes the given metric. Amazon Personalize then uses that recipe for
+  # the solution.
+  class AutoMLConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The metric to optimize.
+    member metric_name : ::String, "metricName"
+
+    # The list of candidate recipes.
+    member recipe_list : ::Array(::String), "recipeList"
+
+    define_shape_methods
+  end
+
+  # When the solution performs AutoML (`performAutoML` is true in
+  # [CreateSolution](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateSolution.html)),
+  # specifies the recipe that best optimized the specified metric.
+  class AutoMLResult
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the best recipe.
+    member best_recipe_arn : ::String, "bestRecipeArn"
+
+    define_shape_methods
+  end
+
+  # The automatic training configuration to use when `performAutoTraining`
+  # is true.
+  class AutoTrainingConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Specifies how often to automatically train new solution versions.
+    # Specify a rate expression in rate(*value* *unit*) format. For value,
+    # specify a number between 1 and 30. For unit, specify `day` or `days`.
+    # For example, to automatically create a new solution version every 5
+    # days, specify `rate(5 days)`. The default is every 7 days.
+    #
+    # For more information about auto training, see [Creating and
+    # configuring a
+    # solution](https://docs.aws.amazon.com/personalize/latest/dg/customizing-solution-config.html).
+    member scheduling_expression : ::String, "schedulingExpression"
+
+    define_shape_methods
+  end
+
+  # Contains information on a batch inference job.
+  class BatchInferenceJob
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the batch inference job.
+    member job_name : ::String, "jobName"
+
+    # The Amazon Resource Name (ARN) of the batch inference job.
+    member batch_inference_job_arn : ::String, "batchInferenceJobArn"
+
+    # The ARN of the filter used on the batch inference job.
+    member filter_arn : ::String, "filterArn"
+
+    # If the batch inference job failed, the reason for the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The Amazon Resource Name (ARN) of the solution version from which the
+    # batch inference job was created.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The number of recommendations generated by the batch inference job.
+    # This number includes the error messages generated for failed input
+    # records.
+    member num_results : ::Int32, "numResults"
+
+    # The Amazon S3 path that leads to the input data used to generate the
+    # batch inference job.
+    member job_input : AWS::Personalize::BatchInferenceJobInput, "jobInput"
+
+    # The Amazon S3 bucket that contains the output data generated by the
+    # batch inference job.
+    member job_output : AWS::Personalize::BatchInferenceJobOutput, "jobOutput"
+
+    # A string to string map of the configuration details of a batch
+    # inference job.
+    member batch_inference_job_config : AWS::Personalize::BatchInferenceJobConfig, "batchInferenceJobConfig"
+
+    # The ARN of the Amazon Identity and Access Management (IAM) role that
+    # requested the batch inference job.
+    member role_arn : ::String, "roleArn"
+
+    # The job's mode.
+    member batch_inference_job_mode : (AWS::Personalize::BatchInferenceJobMode | ::String), "batchInferenceJobMode", converter: AWS::Personalize::Converters::BatchInferenceJobMode
+
+    # The job's theme generation settings.
+    member theme_generation_config : AWS::Personalize::ThemeGenerationConfig, "themeGenerationConfig"
+
+    # The status of the batch inference job. The status is one of the
+    # following values:
+    #
+    # - PENDING
+    # - IN PROGRESS
+    # - ACTIVE
+    # - CREATE FAILED
+    member status : ::String, "status"
+
+    # The time at which the batch inference job was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The time at which the batch inference job was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # The configuration details of a batch inference job.
+  class BatchInferenceJobConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A string to string map specifying the exploration configuration
+    # hyperparameters, including `explorationWeight` and
+    # `explorationItemAgeCutOff`, you want to use to configure the amount of
+    # item exploration Amazon Personalize uses when recommending items. See
+    # [User-Personalization](https://docs.aws.amazon.com/personalize/latest/dg/native-recipe-new-item-USER_PERSONALIZATION.html).
+    member item_exploration_config : ::Hash(::String, ::String), "itemExplorationConfig"
+
+    # A map of ranking influence values for POPULARITY and FRESHNESS. For
+    # each key, specify a numerical value between 0.0 and 1.0 that
+    # determines how much influence that ranking factor has on the final
+    # recommendations. A value closer to 1.0 gives more weight to the
+    # factor, while a value closer to 0.0 reduces its influence.
+    member ranking_influence : ::Hash((AWS::Personalize::RankingInfluenceType | ::String), ::Float64), "rankingInfluence", converter: AWS::JSON::EnumKeyedHashConverter(::AWS::Personalize::RankingInfluenceType, AWS::JSON::Float64Converter)
+
+    define_shape_methods
+  end
+
+  # The input configuration of a batch inference job.
+  class BatchInferenceJobInput
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The URI of the Amazon S3 location that contains your input data. The
+    # Amazon S3 bucket must be in the same region as the API endpoint you
+    # are calling.
+    member s3_data_source : AWS::Personalize::S3DataConfig, "s3DataSource", required: true
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::BatchInferenceJobMode, BatchInferenceJobMode,
+    {BatchInference, "BATCH_INFERENCE", ""},
+    {ThemeGeneration, "THEME_GENERATION", ""},
+  )
+
+  # The output configuration parameters of a batch inference job.
+  class BatchInferenceJobOutput
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # Information on the Amazon S3 bucket in which the batch inference job's
+    # output is stored.
+    member s3_data_destination : AWS::Personalize::S3DataConfig, "s3DataDestination", required: true
+
+    define_shape_methods
+  end
+
+  # A truncated version of the
+  # [BatchInferenceJob](https://docs.aws.amazon.com/personalize/latest/dg/API_BatchInferenceJob.html).
+  # The
+  # [ListBatchInferenceJobs](https://docs.aws.amazon.com/personalize/latest/dg/API_ListBatchInferenceJobs.html)
+  # operation returns a list of batch inference job summaries.
+  class BatchInferenceJobSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the batch inference job.
+    member batch_inference_job_arn : ::String, "batchInferenceJobArn"
+
+    # The name of the batch inference job.
+    member job_name : ::String, "jobName"
+
+    # The status of the batch inference job. The status is one of the
+    # following values:
+    #
+    # - PENDING
+    # - IN PROGRESS
+    # - ACTIVE
+    # - CREATE FAILED
+    member status : ::String, "status"
+
+    # The time at which the batch inference job was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The time at which the batch inference job was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If the batch inference job failed, the reason for the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The ARN of the solution version used by the batch inference job.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The job's mode.
+    member batch_inference_job_mode : (AWS::Personalize::BatchInferenceJobMode | ::String), "batchInferenceJobMode", converter: AWS::Personalize::Converters::BatchInferenceJobMode
+
+    define_shape_methods
+  end
+
+  # Contains information on a batch segment job.
+  class BatchSegmentJob
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the batch segment job.
+    member job_name : ::String, "jobName"
+
+    # The Amazon Resource Name (ARN) of the batch segment job.
+    member batch_segment_job_arn : ::String, "batchSegmentJobArn"
+
+    # The ARN of the filter used on the batch segment job.
+    member filter_arn : ::String, "filterArn"
+
+    # If the batch segment job failed, the reason for the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The Amazon Resource Name (ARN) of the solution version used by the
+    # batch segment job to generate batch segments.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The number of predicted users generated by the batch segment job for
+    # each line of input data. The maximum number of users per segment is 5
+    # million.
+    member num_results : ::Int32, "numResults"
+
+    # The Amazon S3 path that leads to the input data used to generate the
+    # batch segment job.
+    member job_input : AWS::Personalize::BatchSegmentJobInput, "jobInput"
+
+    # The Amazon S3 bucket that contains the output data generated by the
+    # batch segment job.
+    member job_output : AWS::Personalize::BatchSegmentJobOutput, "jobOutput"
+
+    # The ARN of the Amazon Identity and Access Management (IAM) role that
+    # requested the batch segment job.
+    member role_arn : ::String, "roleArn"
+
+    # The status of the batch segment job. The status is one of the
+    # following values:
+    #
+    # - PENDING
+    # - IN PROGRESS
+    # - ACTIVE
+    # - CREATE FAILED
+    member status : ::String, "status"
+
+    # The time at which the batch segment job was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The time at which the batch segment job last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # The input configuration of a batch segment job.
+  class BatchSegmentJobInput
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member s3_data_source : AWS::Personalize::S3DataConfig, "s3DataSource", required: true
+
+    define_shape_methods
+  end
+
+  # The output configuration parameters of a batch segment job.
+  class BatchSegmentJobOutput
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member s3_data_destination : AWS::Personalize::S3DataConfig, "s3DataDestination", required: true
+
+    define_shape_methods
+  end
+
+  # A truncated version of the
+  # [BatchSegmentJob](https://docs.aws.amazon.com/personalize/latest/dg/API_BatchSegmentJob.html)
+  # datatype.
+  # [ListBatchSegmentJobs](https://docs.aws.amazon.com/personalize/latest/dg/API_ListBatchSegmentJobs.html)
+  # operation returns a list of batch segment job summaries.
+  class BatchSegmentJobSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the batch segment job.
+    member batch_segment_job_arn : ::String, "batchSegmentJobArn"
+
+    # The name of the batch segment job.
+    member job_name : ::String, "jobName"
+
+    # The status of the batch segment job. The status is one of the
+    # following values:
+    #
+    # - PENDING
+    # - IN PROGRESS
+    # - ACTIVE
+    # - CREATE FAILED
+    member status : ::String, "status"
+
+    # The time at which the batch segment job was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The time at which the batch segment job was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If the batch segment job failed, the reason for the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The Amazon Resource Name (ARN) of the solution version used by the
+    # batch segment job to generate batch segments.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    define_shape_methods
+  end
+
+  # An object that describes the deployment of a solution version. For more
+  # information on campaigns, see
+  # [CreateCampaign](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateCampaign.html).
+  class Campaign
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the campaign.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the campaign.
+    member campaign_arn : ::String, "campaignArn"
+
+    # The Amazon Resource Name (ARN) of the solution version the campaign
+    # uses.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # Specifies the requested minimum provisioned transactions
+    # (recommendations) per second. A high `minProvisionedTPS` will increase
+    # your bill. We recommend starting with 1 for `minProvisionedTPS` (the
+    # default). Track your usage using Amazon CloudWatch metrics, and
+    # increase the `minProvisionedTPS` as necessary.
+    member min_provisioned_tps : ::Int32, "minProvisionedTPS"
+
+    # The configuration details of a campaign.
+    member campaign_config : AWS::Personalize::CampaignConfig, "campaignConfig"
+
+    # The status of the campaign.
+    #
+    # A campaign can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # If a campaign fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The date and time (in Unix format) that the campaign was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix format) that the campaign was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # Provides a summary of the properties of a campaign update. For a
+    # complete listing, call the
+    # [DescribeCampaign](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeCampaign.html)
+    # API.
+    #
+    # **Note:**
+    #
+    # The `latestCampaignUpdate` field is only returned when the campaign
+    # has had at least one `UpdateCampaign` call.
+    member latest_campaign_update : AWS::Personalize::CampaignUpdateSummary, "latestCampaignUpdate"
+
+    define_shape_methods
+  end
+
+  # The configuration details of a campaign.
+  class CampaignConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Specifies the exploration configuration hyperparameters, including
+    # `explorationWeight` and `explorationItemAgeCutOff`, you want to use to
+    # configure the amount of item exploration Amazon Personalize uses when
+    # recommending items. Provide `itemExplorationConfig` data only if your
+    # solution uses the
+    # [User-Personalization](https://docs.aws.amazon.com/personalize/latest/dg/native-recipe-new-item-USER_PERSONALIZATION.html)
+    # recipe.
+    member item_exploration_config : ::Hash(::String, ::String), "itemExplorationConfig"
+
+    # Whether metadata with recommendations is enabled for the campaign. If
+    # enabled, you can specify the columns from your Items dataset in your
+    # request for recommendations. Amazon Personalize returns this data for
+    # each item in the recommendation response. For information about
+    # enabling metadata for a campaign, see [Enabling metadata in
+    # recommendations for a
+    # campaign](https://docs.aws.amazon.com/personalize/latest/dg/campaigns.html#create-campaign-return-metadata).
+    #
+    # If you enable metadata in recommendations, you will incur additional
+    # costs. For more information, see [Amazon Personalize
+    # pricing](https://aws.amazon.com/personalize/pricing/).
+    member enable_metadata_with_recommendations : ::Bool, "enableMetadataWithRecommendations"
+
+    # Whether the campaign automatically updates to use the latest solution
+    # version (trained model) of a solution. If you specify `True`, you must
+    # specify the ARN of your *solution* for the `SolutionVersionArn`
+    # parameter. It must be in `SolutionArn/$LATEST` format. The default is
+    # `False` and you must manually update the campaign to deploy the latest
+    # solution version.
+    #
+    # For more information about automatic campaign updates, see [Enabling
+    # automatic campaign
+    # updates](https://docs.aws.amazon.com/personalize/latest/dg/campaigns.html#create-campaign-automatic-latest-sv-update).
+    member sync_with_latest_solution_version : ::Bool, "syncWithLatestSolutionVersion"
+
+    # A map of ranking influence values for POPULARITY and FRESHNESS. For
+    # each key, specify a numerical value between 0.0 and 1.0 that
+    # determines how much influence that ranking factor has on the final
+    # recommendations. A value closer to 1.0 gives more weight to the
+    # factor, while a value closer to 0.0 reduces its influence.
+    member ranking_influence : ::Hash((AWS::Personalize::RankingInfluenceType | ::String), ::Float64), "rankingInfluence", converter: AWS::JSON::EnumKeyedHashConverter(::AWS::Personalize::RankingInfluenceType, AWS::JSON::Float64Converter)
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a campaign. For a complete
+  # listing, call the
+  # [DescribeCampaign](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeCampaign.html)
+  # API.
+  class CampaignSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the campaign.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the campaign.
+    member campaign_arn : ::String, "campaignArn"
+
+    # The status of the campaign.
+    #
+    # A campaign can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the campaign was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the campaign was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a campaign fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a campaign update. For a
+  # complete listing, call the
+  # [DescribeCampaign](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeCampaign.html)
+  # API.
+  class CampaignUpdateSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the deployed solution version.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # Specifies the requested minimum provisioned transactions
+    # (recommendations) per second that Amazon Personalize will support.
+    member min_provisioned_tps : ::Int32, "minProvisionedTPS"
+
+    member campaign_config : AWS::Personalize::CampaignConfig, "campaignConfig"
+
+    # The status of the campaign update.
+    #
+    # A campaign update can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # If a campaign update fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The date and time (in Unix time) that the campaign update was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the campaign update was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # Provides the name and range of a categorical hyperparameter.
+  class CategoricalHyperParameterRange
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the hyperparameter.
+    member name : ::String, "name"
+
+    # A list of the categories for the hyperparameter.
+    member values : ::Array(::String), "values"
+
+    define_shape_methods
+  end
+
+  # Provides the name and range of a continuous hyperparameter.
+  class ContinuousHyperParameterRange
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the hyperparameter.
+    member name : ::String, "name"
+
+    # The minimum allowable value for the hyperparameter.
+    member min_value : ::Float64, "minValue", default: 0.0, converter: AWS::JSON::Float64Converter
+
+    # The maximum allowable value for the hyperparameter.
+    member max_value : ::Float64, "maxValue", default: 0.0, converter: AWS::JSON::Float64Converter
+
+    define_shape_methods
+  end
+
+  class CreateBatchInferenceJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name of the batch inference job to create.
+    member job_name : ::String, "jobName", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution version that will be
+    # used to generate the batch inference recommendations.
+    member solution_version_arn : ::String, "solutionVersionArn", required: true
+
+    # The ARN of the filter to apply to the batch inference job. For more
+    # information on using filters, see [Filtering batch
+    # recommendations](https://docs.aws.amazon.com/personalize/latest/dg/filter-batch.html).
+    member filter_arn : ::String, "filterArn"
+
+    # The number of recommendations to retrieve.
+    member num_results : ::Int32, "numResults"
+
+    # **Required.**
+    # The Amazon S3 path that leads to the input file to base your
+    # recommendations on. The input material must be in JSON format.
+    member job_input : AWS::Personalize::BatchInferenceJobInput, "jobInput", required: true
+
+    # **Required.**
+    # The path to the Amazon S3 bucket where the job's output will be
+    # stored.
+    member job_output : AWS::Personalize::BatchInferenceJobOutput, "jobOutput", required: true
+
+    # **Required.**
+    # The ARN of the Amazon Identity and Access Management role that has
+    # permissions to read and write to your input and output Amazon S3
+    # buckets respectively.
+    member role_arn : ::String, "roleArn", required: true
+
+    # The configuration details of a batch inference job.
+    member batch_inference_job_config : AWS::Personalize::BatchInferenceJobConfig, "batchInferenceJobConfig"
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the batch inference job.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    # The mode of the batch inference job. To generate descriptive themes
+    # for groups of similar items, set the job mode to `THEME_GENERATION`.
+    # If you don't want to generate themes, use the default
+    # `BATCH_INFERENCE`.
+    #
+    # When you get batch recommendations with themes, you will incur
+    # additional costs. For more information, see [Amazon Personalize
+    # pricing](https://aws.amazon.com/personalize/pricing/).
+    member batch_inference_job_mode : (AWS::Personalize::BatchInferenceJobMode | ::String), "batchInferenceJobMode", converter: AWS::Personalize::Converters::BatchInferenceJobMode
+
+    # For theme generation jobs, specify the name of the column in your
+    # Items dataset that contains each item's name.
+    member theme_generation_config : AWS::Personalize::ThemeGenerationConfig, "themeGenerationConfig"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " job_name="
+      @job_name.inspect(io)
+      io << ", solution_version_arn="
+      @solution_version_arn.inspect(io)
+      io << ", filter_arn="
+      @filter_arn.inspect(io)
+      io << ", num_results="
+      @num_results.inspect(io)
+      io << ", job_input="
+      @job_input.inspect(io)
+      io << ", job_output="
+      @job_output.inspect(io)
+      io << ", role_arn="
+      @role_arn.inspect(io)
+      io << ", batch_inference_job_config="
+      @batch_inference_job_config.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ", batch_inference_job_mode="
+      @batch_inference_job_mode.inspect(io)
+      io << ", theme_generation_config="
+      @theme_generation_config.inspect(io)
+      io << ">"
+    end
+  end
+
+  class CreateBatchInferenceJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the batch inference job.
+    member batch_inference_job_arn : ::String, "batchInferenceJobArn"
+
+    define_shape_methods
+  end
+
+  class CreateBatchSegmentJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name of the batch segment job to create.
+    member job_name : ::String, "jobName", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution version you want the
+    # batch segment job to use to generate batch segments.
+    member solution_version_arn : ::String, "solutionVersionArn", required: true
+
+    # The ARN of the filter to apply to the batch segment job. For more
+    # information on using filters, see [Filtering batch
+    # recommendations](https://docs.aws.amazon.com/personalize/latest/dg/filter-batch.html).
+    member filter_arn : ::String, "filterArn"
+
+    # The number of predicted users generated by the batch segment job for
+    # each line of input data. The maximum number of users per segment is 5
+    # million.
+    member num_results : ::Int32, "numResults"
+
+    # **Required.**
+    # The Amazon S3 path for the input data used to generate the batch
+    # segment job.
+    member job_input : AWS::Personalize::BatchSegmentJobInput, "jobInput", required: true
+
+    # **Required.**
+    # The Amazon S3 path for the bucket where the job's output will be
+    # stored.
+    member job_output : AWS::Personalize::BatchSegmentJobOutput, "jobOutput", required: true
+
+    # **Required.**
+    # The ARN of the Amazon Identity and Access Management role that has
+    # permissions to read and write to your input and output Amazon S3
+    # buckets respectively.
+    member role_arn : ::String, "roleArn", required: true
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the batch segment job.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " job_name="
+      @job_name.inspect(io)
+      io << ", solution_version_arn="
+      @solution_version_arn.inspect(io)
+      io << ", filter_arn="
+      @filter_arn.inspect(io)
+      io << ", num_results="
+      @num_results.inspect(io)
+      io << ", job_input="
+      @job_input.inspect(io)
+      io << ", job_output="
+      @job_output.inspect(io)
+      io << ", role_arn="
+      @role_arn.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateBatchSegmentJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the batch segment job.
+    member batch_segment_job_arn : ::String, "batchSegmentJobArn"
+
+    define_shape_methods
+  end
+
+  class CreateCampaignRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A name for the new campaign. The campaign name must be unique within
+    # your account.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the trained model to deploy with the
+    # campaign. To specify the latest solution version of your solution,
+    # specify the ARN of your *solution* in `SolutionArn/$LATEST` format.
+    # You must use this format if you set `syncWithLatestSolutionVersion` to
+    # `True` in the
+    # [CampaignConfig](https://docs.aws.amazon.com/personalize/latest/dg/API_CampaignConfig.html).
+    #
+    # To deploy a model that isn't the latest solution version of your
+    # solution, specify the ARN of the solution version.
+    #
+    # For more information about automatic campaign updates, see [Enabling
+    # automatic campaign
+    # updates](https://docs.aws.amazon.com/personalize/latest/dg/campaigns.html#create-campaign-automatic-latest-sv-update).
+    member solution_version_arn : ::String, "solutionVersionArn", required: true
+
+    # Specifies the requested minimum provisioned transactions
+    # (recommendations) per second that Amazon Personalize will support. A
+    # high `minProvisionedTPS` will increase your bill. We recommend
+    # starting with 1 for `minProvisionedTPS` (the default). Track your
+    # usage using Amazon CloudWatch metrics, and increase the
+    # `minProvisionedTPS` as necessary.
+    member min_provisioned_tps : ::Int32, "minProvisionedTPS"
+
+    # The configuration details of a campaign.
+    member campaign_config : AWS::Personalize::CampaignConfig, "campaignConfig"
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the campaign.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", solution_version_arn="
+      @solution_version_arn.inspect(io)
+      io << ", min_provisioned_tps="
+      @min_provisioned_tps.inspect(io)
+      io << ", campaign_config="
+      @campaign_config.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateCampaignResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the campaign.
+    member campaign_arn : ::String, "campaignArn"
+
+    define_shape_methods
+  end
+
+  class CreateDataDeletionJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the data deletion job.
+    member job_name : ::String, "jobName", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset group that has the
+    # datasets you want to delete records from.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    # **Required.**
+    # The Amazon S3 bucket that contains the list of userIds of the users to
+    # delete.
+    member data_source : AWS::Personalize::DataSource, "dataSource", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the IAM role that has permissions to
+    # read from the Amazon S3 data source.
+    member role_arn : ::String, "roleArn", required: true
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the data deletion job.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " job_name="
+      @job_name.inspect(io)
+      io << ", dataset_group_arn="
+      @dataset_group_arn.inspect(io)
+      io << ", data_source="
+      @data_source.inspect(io)
+      io << ", role_arn="
+      @role_arn.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateDataDeletionJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the data deletion job.
+    member data_deletion_job_arn : ::String, "dataDeletionJobArn"
+
+    define_shape_methods
+  end
+
+  class CreateDatasetExportJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the dataset export job.
+    member job_name : ::String, "jobName", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset that contains the data
+    # to export.
+    member dataset_arn : ::String, "datasetArn", required: true
+
+    # The data to export, based on how you imported the data. You can choose
+    # to export only `BULK` data that you imported using a dataset import
+    # job, only `PUT` data that you imported incrementally (using the
+    # console, PutEvents, PutUsers and PutItems operations), or `ALL` for
+    # both types. The default value is `PUT`.
+    member ingestion_mode : (AWS::Personalize::IngestionMode | ::String), "ingestionMode", converter: AWS::Personalize::Converters::IngestionMode
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the IAM service role that has
+    # permissions to add data to your output Amazon S3 bucket.
+    member role_arn : ::String, "roleArn", required: true
+
+    # **Required.**
+    # The path to the Amazon S3 bucket where the job's output is stored.
+    member job_output : AWS::Personalize::DatasetExportJobOutput, "jobOutput", required: true
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the dataset export job.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " job_name="
+      @job_name.inspect(io)
+      io << ", dataset_arn="
+      @dataset_arn.inspect(io)
+      io << ", ingestion_mode="
+      @ingestion_mode.inspect(io)
+      io << ", role_arn="
+      @role_arn.inspect(io)
+      io << ", job_output="
+      @job_output.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateDatasetExportJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset export job.
+    member dataset_export_job_arn : ::String, "datasetExportJobArn"
+
+    define_shape_methods
+  end
+
+  class CreateDatasetGroupRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the new dataset group.
+    member name : ::String, "name", required: true
+
+    # The ARN of the Identity and Access Management (IAM) role that has
+    # permissions to access the Key Management Service (KMS) key. Supplying
+    # an IAM role is only valid when also specifying a KMS key.
+    member role_arn : ::String, "roleArn"
+
+    # The Amazon Resource Name (ARN) of a Key Management Service (KMS) key
+    # used to encrypt the datasets.
+    member kms_key_arn : ::String, "kmsKeyArn"
+
+    # The domain of the dataset group. Specify a domain to create a Domain
+    # dataset group. The domain you specify determines the default schemas
+    # for datasets and the use cases available for recommenders. If you
+    # don't specify a domain, you create a Custom dataset group with
+    # solution versions that you deploy with a campaign.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the dataset group.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", role_arn="
+      @role_arn.inspect(io)
+      io << ", kms_key_arn="
+      @kms_key_arn.inspect(io)
+      io << ", domain="
+      @domain.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateDatasetGroupResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the new dataset group.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The domain for the new Domain dataset group.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  class CreateDatasetImportJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the dataset import job.
+    member job_name : ::String, "jobName", required: true
+
+    # **Required.**
+    # The ARN of the dataset that receives the imported data.
+    member dataset_arn : ::String, "datasetArn", required: true
+
+    # **Required.**
+    # The Amazon S3 bucket that contains the training data to import.
+    member data_source : AWS::Personalize::DataSource, "dataSource", required: true
+
+    # The ARN of the IAM role that has permissions to read from the Amazon
+    # S3 data source.
+    member role_arn : ::String, "roleArn"
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the dataset import job.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    # Specify how to add the new records to an existing dataset. The default
+    # import mode is `FULL`. If you haven't imported bulk records into the
+    # dataset previously, you can only specify `FULL`.
+    #
+    # - Specify `FULL` to overwrite all existing bulk data in your dataset.
+    #   Data you imported individually is not replaced.
+    # - Specify `INCREMENTAL` to append the new records to the existing data
+    #   in your dataset. Amazon Personalize replaces any record with the
+    #   same ID with the new one.
+    member import_mode : (AWS::Personalize::ImportMode | ::String), "importMode", converter: AWS::Personalize::Converters::ImportMode
+
+    # If you created a metric attribution, specify whether to publish
+    # metrics for this import job to Amazon S3
+    member publish_attribution_metrics_to_s3 : ::Bool, "publishAttributionMetricsToS3"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " job_name="
+      @job_name.inspect(io)
+      io << ", dataset_arn="
+      @dataset_arn.inspect(io)
+      io << ", data_source="
+      @data_source.inspect(io)
+      io << ", role_arn="
+      @role_arn.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ", import_mode="
+      @import_mode.inspect(io)
+      io << ", publish_attribution_metrics_to_s3="
+      @publish_attribution_metrics_to_s3.inspect(io)
+      io << ">"
+    end
+  end
+
+  class CreateDatasetImportJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the dataset import job.
+    member dataset_import_job_arn : ::String, "datasetImportJobArn"
+
+    define_shape_methods
+  end
+
+  class CreateDatasetRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the dataset.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # The ARN of the schema to associate with the dataset. The schema
+    # defines the dataset fields.
+    member schema_arn : ::String, "schemaArn", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset group to add the dataset
+    # to.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    # **Required.**
+    # The type of dataset.
+    #
+    # One of the following (case insensitive) values:
+    #
+    # - Interactions
+    # - Items
+    # - Users
+    # - Actions
+    # - Action_Interactions
+    member dataset_type : ::String, "datasetType", required: true
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the dataset.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", schema_arn="
+      @schema_arn.inspect(io)
+      io << ", dataset_group_arn="
+      @dataset_group_arn.inspect(io)
+      io << ", dataset_type="
+      @dataset_type.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateDatasetResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the dataset.
+    member dataset_arn : ::String, "datasetArn"
+
+    define_shape_methods
+  end
+
+  class CreateEventTrackerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the event tracker.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset group that receives the
+    # event data.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the event tracker.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", dataset_group_arn="
+      @dataset_group_arn.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateEventTrackerResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the event tracker.
+    member event_tracker_arn : ::String, "eventTrackerArn"
+
+    # The ID of the event tracker. Include this ID in requests to the
+    # [PutEvents](https://docs.aws.amazon.com/personalize/latest/dg/API_UBS_PutEvents.html)
+    # API.
+    member tracking_id : ::String, "trackingId"
+
+    define_shape_methods
+  end
+
+  class CreateFilterRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name of the filter to create.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # The ARN of the dataset group that the filter will belong to.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    # **Required.**
+    # The filter expression defines which items are included or excluded
+    # from recommendations. Filter expression must follow specific format
+    # rules. For information about filter expression structure and syntax,
+    # see [Filter
+    # expressions](https://docs.aws.amazon.com/personalize/latest/dg/filter-expressions.html).
+    member filter_expression : ::String, "filterExpression", required: true
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the filter.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", dataset_group_arn="
+      @dataset_group_arn.inspect(io)
+      io << ", filter_expression="
+      io << "[REDACTED]"
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateFilterResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the new filter.
+    member filter_arn : ::String, "filterArn"
+
+    define_shape_methods
+  end
+
+  class CreateMetricAttributionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A name for the metric attribution.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the destination dataset group for
+    # the metric attribution.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    # **Required.**
+    # A list of metric attributes for the metric attribution. Each metric
+    # attribute specifies an event type to track and a function. Available
+    # functions are `SUM()` or `SAMPLECOUNT()`. For SUM() functions, provide
+    # the dataset type (either Interactions or Items) and column to sum as a
+    # parameter. For example SUM(Items.PRICE).
+    member metrics : ::Array(AWS::Personalize::MetricAttribute), "metrics", required: true
+
+    # **Required.**
+    # The output configuration details for the metric attribution.
+    member metrics_output_config : AWS::Personalize::MetricAttributionOutput, "metricsOutputConfig", required: true
+
+    define_shape_methods
+  end
+
+  class CreateMetricAttributionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) for the new metric attribution.
+    member metric_attribution_arn : ::String, "metricAttributionArn"
+
+    define_shape_methods
+  end
+
+  class CreateRecommenderRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name of the recommender.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the destination domain dataset group
+    # for the recommender.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the recipe that the recommender will
+    # use. For a recommender, a recipe is a Domain dataset group use case.
+    # Only Domain dataset group use cases can be used to create a
+    # recommender. For information about use cases see [Choosing recommender
+    # use
+    # cases](https://docs.aws.amazon.com/personalize/latest/dg/domain-use-cases.html).
+    member recipe_arn : ::String, "recipeArn", required: true
+
+    # The configuration details of the recommender.
+    member recommender_config : AWS::Personalize::RecommenderConfig, "recommenderConfig"
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the recommender.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", dataset_group_arn="
+      @dataset_group_arn.inspect(io)
+      io << ", recipe_arn="
+      @recipe_arn.inspect(io)
+      io << ", recommender_config="
+      @recommender_config.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateRecommenderResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the recommender.
+    member recommender_arn : ::String, "recommenderArn"
+
+    define_shape_methods
+  end
+
+  class CreateSchemaRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the schema.
+    member name : ::String, "name", required: true
+
+    # **Required.**
+    # A schema in Avro JSON format.
+    member schema : ::String, "schema", required: true
+
+    # The domain for the schema. If you are creating a schema for a dataset
+    # in a Domain dataset group, specify the domain you chose when you
+    # created the Domain dataset group.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  class CreateSchemaResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the created schema.
+    member schema_arn : ::String, "schemaArn"
+
+    define_shape_methods
+  end
+
+  class CreateSolutionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name for the solution.
+    member name : ::String, "name", required: true
+
+    # Whether to perform hyperparameter optimization (HPO) on the specified
+    # or selected recipe. The default is `false`.
+    #
+    # When performing AutoML, this parameter is always `true` and you should
+    # not set it to `false`.
+    member perform_hpo : ::Bool, "performHPO"
+
+    # **Important:**
+    #
+    # We don't recommend enabling automated machine learning. Instead, match
+    # your use case to the available Amazon Personalize recipes. For more
+    # information, see [Choosing a
+    # recipe](https://docs.aws.amazon.com/personalize/latest/dg/working-with-predefined-recipes.html).
+    #
+    # Whether to perform automated machine learning (AutoML). The default is
+    # `false`. For this case, you must specify `recipeArn`.
+    #
+    # When set to `true`, Amazon Personalize analyzes your training data and
+    # selects the optimal USER_PERSONALIZATION recipe and hyperparameters.
+    # In this case, you must omit `recipeArn`. Amazon Personalize determines
+    # the optimal recipe by running tests with different values for the
+    # hyperparameters. AutoML lengthens the training process as compared to
+    # selecting a specific recipe.
+    member perform_auto_ml : ::Bool, "performAutoML"
+
+    # Whether the solution uses automatic training to create new solution
+    # versions (trained models). The default is `True` and the solution
+    # automatically creates new solution versions every 7 days. You can
+    # change the training frequency by specifying a `schedulingExpression`
+    # in the `AutoTrainingConfig` as part of solution configuration. For
+    # more information about automatic training, see [Configuring automatic
+    # training](https://docs.aws.amazon.com/personalize/latest/dg/solution-config-auto-training.html).
+    #
+    # Automatic solution version creation starts within one hour after the
+    # solution is ACTIVE. If you manually create a solution version within
+    # the hour, the solution skips the first automatic training.
+    #
+    # After training starts, you can get the solution version's Amazon
+    # Resource Name (ARN) with the
+    # [ListSolutionVersions](https://docs.aws.amazon.com/personalize/latest/dg/API_ListSolutionVersions.html)
+    # API operation. To get its status, use the
+    # [DescribeSolutionVersion](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeSolutionVersion.html).
+    member perform_auto_training : ::Bool, "performAutoTraining"
+
+    # Whether to perform incremental training updates on your model. When
+    # enabled, this allows the model to learn from new data more frequently
+    # without requiring full retraining, which enables near real-time
+    # personalization. This parameter is supported only for solutions that
+    # use the semantic-similarity recipe.
+    member perform_incremental_update : ::Bool, "performIncrementalUpdate"
+
+    # The Amazon Resource Name (ARN) of the recipe to use for model
+    # training. This is required when `performAutoML` is false. For
+    # information about different Amazon Personalize recipes and their ARNs,
+    # see [Choosing a
+    # recipe](https://docs.aws.amazon.com/personalize/latest/dg/working-with-predefined-recipes.html).
+    member recipe_arn : ::String, "recipeArn"
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset group that provides the
+    # training data.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    # When your have multiple event types (using an `EVENT_TYPE` schema
+    # field), this parameter specifies which event type (for example,
+    # 'click' or 'like') is used for training the model.
+    #
+    # If you do not provide an `eventType`, Amazon Personalize will use all
+    # interactions for training with equal weight regardless of type.
+    member event_type : ::String, "eventType"
+
+    # The configuration properties for the solution. When `performAutoML` is
+    # set to true, Amazon Personalize only evaluates the `autoMLConfig`
+    # section of the solution configuration.
+    #
+    # **Note:**
+    #
+    # Amazon Personalize doesn't support configuring the `hpoObjective` at
+    # this time.
+    member solution_config : AWS::Personalize::SolutionConfig, "solutionConfig"
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the solution.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", perform_hpo="
+      @perform_hpo.inspect(io)
+      io << ", perform_auto_ml="
+      @perform_auto_ml.inspect(io)
+      io << ", perform_auto_training="
+      @perform_auto_training.inspect(io)
+      io << ", perform_incremental_update="
+      @perform_incremental_update.inspect(io)
+      io << ", recipe_arn="
+      @recipe_arn.inspect(io)
+      io << ", dataset_group_arn="
+      @dataset_group_arn.inspect(io)
+      io << ", event_type="
+      @event_type.inspect(io)
+      io << ", solution_config="
+      @solution_config.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateSolutionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the solution.
+    member solution_arn : ::String, "solutionArn"
+
+    define_shape_methods
+  end
+
+  class CreateSolutionVersionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the solution version.
+    member name : ::String, "name"
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution containing the training
+    # configuration information.
+    member solution_arn : ::String, "solutionArn", required: true
+
+    # The scope of training to be performed when creating the solution
+    # version. The default is `FULL`. This creates a completely new model
+    # based on the entirety of the training data from the datasets in your
+    # dataset group.
+    #
+    # If you use
+    # [User-Personalization](https://docs.aws.amazon.com/personalize/latest/dg/native-recipe-new-item-USER_PERSONALIZATION.html),
+    # you can specify a training mode of `UPDATE`. This updates the model to
+    # consider new items for recommendations. It is not a full retraining.
+    # You should still complete a full retraining weekly. If you specify
+    # `UPDATE`, Amazon Personalize will stop automatic updates for the
+    # solution version. To resume updates, create a new solution with
+    # training mode set to `FULL` and deploy it in a campaign. For more
+    # information about automatic updates, see [Automatic
+    # updates](https://docs.aws.amazon.com/personalize/latest/dg/use-case-recipe-features.html#maintaining-with-automatic-updates).
+    #
+    # The `UPDATE` option can only be used when you already have an active
+    # solution version created from the input solution using the `FULL`
+    # option and the input solution was trained with the
+    # [User-Personalization](https://docs.aws.amazon.com/personalize/latest/dg/native-recipe-new-item-USER_PERSONALIZATION.html)
+    # recipe or the legacy
+    # [HRNN-Coldstart](https://docs.aws.amazon.com/personalize/latest/dg/native-recipe-hrnn-coldstart.html)
+    # recipe.
+    member training_mode : (AWS::Personalize::TrainingMode | ::String), "trainingMode", converter: AWS::Personalize::Converters::TrainingMode
+
+    # A list of
+    # [tags](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html)
+    # to apply to the solution version.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", solution_arn="
+      @solution_arn.inspect(io)
+      io << ", training_mode="
+      @training_mode.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class CreateSolutionVersionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the new solution version.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    define_shape_methods
+  end
+
+  # Describes a job that deletes all references to specific users from an
+  # Amazon Personalize dataset group in batches. For information about
+  # creating a data deletion job, see [Deleting
+  # users](https://docs.aws.amazon.com/personalize/latest/dg/delete-records.html).
+  class DataDeletionJob
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the data deletion job.
+    member job_name : ::String, "jobName"
+
+    # The Amazon Resource Name (ARN) of the data deletion job.
+    member data_deletion_job_arn : ::String, "dataDeletionJobArn"
+
+    # The Amazon Resource Name (ARN) of the dataset group the job deletes
+    # records from.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    member data_source : AWS::Personalize::DataSource, "dataSource"
+
+    # The Amazon Resource Name (ARN) of the IAM role that has permissions to
+    # read from the Amazon S3 data source.
+    member role_arn : ::String, "roleArn"
+
+    # The status of the data deletion job.
+    #
+    # A data deletion job can have one of the following statuses:
+    #
+    # - PENDING > IN_PROGRESS > COMPLETED -or- FAILED
+    member status : ::String, "status"
+
+    # The number of records deleted by a COMPLETED job.
+    member num_deleted : ::Int32, "numDeleted"
+
+    # The creation date and time (in Unix time) of the data deletion job.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) the data deletion job was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a data deletion job fails, provides the reason why.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a data deletion job. For a
+  # complete listing, call the
+  # [DescribeDataDeletionJob](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeDataDeletionJob.html)
+  # API operation.
+  class DataDeletionJobSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the data deletion job.
+    member data_deletion_job_arn : ::String, "dataDeletionJobArn"
+
+    # The Amazon Resource Name (ARN) of the dataset group the job deleted
+    # records from.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The name of the data deletion job.
+    member job_name : ::String, "jobName"
+
+    # The status of the data deletion job.
+    #
+    # A data deletion job can have one of the following statuses:
+    #
+    # - PENDING > IN_PROGRESS > COMPLETED -or- FAILED
+    member status : ::String, "status"
+
+    # The creation date and time (in Unix time) of the data deletion job.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) the data deletion job was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a data deletion job fails, provides the reason why.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  # Describes the data source that contains the data to upload to a dataset,
+  # or the list of records to delete from Amazon Personalize.
+  class DataSource
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # For dataset import jobs, the path to the Amazon S3 bucket where the
+    # data that you want to upload to your dataset is stored. For data
+    # deletion jobs, the path to the Amazon S3 bucket that stores the list
+    # of records to delete.
+    #
+    # For example:
+    #
+    # `s3://bucket-name/folder-name/fileName.csv`
+    #
+    # If your CSV files are in a folder in your Amazon S3 bucket and you
+    # want your import job or data deletion job to consider multiple files,
+    # you can specify the path to the folder. With a data deletion job,
+    # Amazon Personalize uses all files in the folder and any sub folder.
+    # Use the following syntax with a `/` after the folder name:
+    #
+    # `s3://bucket-name/folder-name/`
+    member data_location : ::String, "dataLocation"
+
+    define_shape_methods
+  end
+
+  # Provides metadata for a dataset.
+  class Dataset
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the dataset.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the dataset that you want metadata
+    # for.
+    member dataset_arn : ::String, "datasetArn"
+
+    # The Amazon Resource Name (ARN) of the dataset group.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # One of the following values:
+    #
+    # - Interactions
+    # - Items
+    # - Users
+    # - Actions
+    # - Action_Interactions
+    member dataset_type : ::String, "datasetType"
+
+    # The ARN of the associated schema.
+    member schema_arn : ::String, "schemaArn"
+
+    # The status of the dataset.
+    #
+    # A dataset can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The creation date and time (in Unix time) of the dataset.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # A time stamp that shows when the dataset was updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # Describes the latest update to the dataset.
+    member latest_dataset_update : AWS::Personalize::DatasetUpdateSummary, "latestDatasetUpdate"
+
+    # The ID of the event tracker for an Action interactions dataset. You
+    # specify the tracker's ID in the `PutActionInteractions` API operation.
+    # Amazon Personalize uses it to direct new data to the Action
+    # interactions dataset in your dataset group.
+    member tracking_id : ::String, "trackingId"
+
+    define_shape_methods
+  end
+
+  # Describes a job that exports a dataset to an Amazon S3 bucket. For more
+  # information, see
+  # [CreateDatasetExportJob](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateDatasetExportJob.html).
+  #
+  # A dataset export job can be in one of the following states:
+  #
+  # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+  class DatasetExportJob
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the export job.
+    member job_name : ::String, "jobName"
+
+    # The Amazon Resource Name (ARN) of the dataset export job.
+    member dataset_export_job_arn : ::String, "datasetExportJobArn"
+
+    # The Amazon Resource Name (ARN) of the dataset to export.
+    member dataset_arn : ::String, "datasetArn"
+
+    # The data to export, based on how you imported the data. You can choose
+    # to export `BULK` data that you imported using a dataset import job,
+    # `PUT` data that you imported incrementally (using the console,
+    # PutEvents, PutUsers and PutItems operations), or `ALL` for both types.
+    # The default value is `PUT`.
+    member ingestion_mode : (AWS::Personalize::IngestionMode | ::String), "ingestionMode", converter: AWS::Personalize::Converters::IngestionMode
+
+    # The Amazon Resource Name (ARN) of the IAM service role that has
+    # permissions to add data to your output Amazon S3 bucket.
+    member role_arn : ::String, "roleArn"
+
+    # The status of the dataset export job.
+    #
+    # A dataset export job can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    # The path to the Amazon S3 bucket where the job's output is stored. For
+    # example:
+    #
+    # `s3://bucket-name/folder-name/`
+    member job_output : AWS::Personalize::DatasetExportJobOutput, "jobOutput"
+
+    # The creation date and time (in Unix time) of the dataset export job.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) the status of the dataset export job
+    # was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a dataset export job fails, provides the reason why.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  # The output configuration parameters of a dataset export job.
+  class DatasetExportJobOutput
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    member s3_data_destination : AWS::Personalize::S3DataConfig, "s3DataDestination", required: true
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a dataset export job. For a
+  # complete listing, call the
+  # [DescribeDatasetExportJob](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeDatasetExportJob.html)
+  # API.
+  class DatasetExportJobSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset export job.
+    member dataset_export_job_arn : ::String, "datasetExportJobArn"
+
+    # The name of the dataset export job.
+    member job_name : ::String, "jobName"
+
+    # The status of the dataset export job.
+    #
+    # A dataset export job can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the dataset export job was
+    # created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the dataset export job status
+    # was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a dataset export job fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  # A dataset group is a collection of related datasets (Item interactions,
+  # Users, Items, Actions, Action interactions). You create a dataset group
+  # by calling
+  # [CreateDatasetGroup](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateDatasetGroup.html).
+  # You then create a dataset and add it to a dataset group by calling
+  # [CreateDataset](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateDataset.html).
+  # The dataset group is used to create and train a solution by calling
+  # [CreateSolution](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateSolution.html).
+  # A dataset group can contain only one of each type of dataset.
+  #
+  # You can specify an Key Management Service (KMS) key to encrypt the
+  # datasets in the group.
+  class DatasetGroup
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the dataset group.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the dataset group.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The current status of the dataset group.
+    #
+    # A dataset group can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING
+    member status : ::String, "status"
+
+    # The ARN of the Identity and Access Management (IAM) role that has
+    # permissions to access the Key Management Service (KMS) key. Supplying
+    # an IAM role is only valid when also specifying a KMS key.
+    member role_arn : ::String, "roleArn"
+
+    # The Amazon Resource Name (ARN) of the Key Management Service (KMS) key
+    # used to encrypt the datasets.
+    member kms_key_arn : ::String, "kmsKeyArn"
+
+    # The creation date and time (in Unix time) of the dataset group.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The last update date and time (in Unix time) of the dataset group.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If creating a dataset group fails, provides the reason why.
+    member failure_reason : ::String, "failureReason"
+
+    # The domain of a Domain dataset group.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a dataset group. For a complete
+  # listing, call the
+  # [DescribeDatasetGroup](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeDatasetGroup.html)
+  # API.
+  class DatasetGroupSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the dataset group.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the dataset group.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The status of the dataset group.
+    #
+    # A dataset group can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the dataset group was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the dataset group was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If creating a dataset group fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The domain of a Domain dataset group.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  # Describes a job that imports training data from a data source (Amazon S3
+  # bucket) to an Amazon Personalize dataset. For more information, see
+  # [CreateDatasetImportJob](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateDatasetImportJob.html).
+  #
+  # A dataset import job can be in one of the following states:
+  #
+  # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+  class DatasetImportJob
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the import job.
+    member job_name : ::String, "jobName"
+
+    # The ARN of the dataset import job.
+    member dataset_import_job_arn : ::String, "datasetImportJobArn"
+
+    # The Amazon Resource Name (ARN) of the dataset that receives the
+    # imported data.
+    member dataset_arn : ::String, "datasetArn"
+
+    # The Amazon S3 bucket that contains the training data to import.
+    member data_source : AWS::Personalize::DataSource, "dataSource"
+
+    # The ARN of the IAM role that has permissions to read from the Amazon
+    # S3 data source.
+    member role_arn : ::String, "roleArn"
+
+    # The status of the dataset import job.
+    #
+    # A dataset import job can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    # The creation date and time (in Unix time) of the dataset import job.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) the dataset was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a dataset import job fails, provides the reason why.
+    member failure_reason : ::String, "failureReason"
+
+    # The import mode used by the dataset import job to import new records.
+    member import_mode : (AWS::Personalize::ImportMode | ::String), "importMode", converter: AWS::Personalize::Converters::ImportMode
+
+    # Whether the job publishes metrics to Amazon S3 for a metric
+    # attribution.
+    member publish_attribution_metrics_to_s3 : ::Bool, "publishAttributionMetricsToS3"
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a dataset import job. For a
+  # complete listing, call the
+  # [DescribeDatasetImportJob](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeDatasetImportJob.html)
+  # API.
+  class DatasetImportJobSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset import job.
+    member dataset_import_job_arn : ::String, "datasetImportJobArn"
+
+    # The name of the dataset import job.
+    member job_name : ::String, "jobName"
+
+    # The status of the dataset import job.
+    #
+    # A dataset import job can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the dataset import job was
+    # created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the dataset import job status
+    # was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a dataset import job fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The import mode the dataset import job used to update the data in the
+    # dataset. For more information see [Updating existing bulk
+    # data](https://docs.aws.amazon.com/personalize/latest/dg/updating-existing-bulk-data.html).
+    member import_mode : (AWS::Personalize::ImportMode | ::String), "importMode", converter: AWS::Personalize::Converters::ImportMode
+
+    define_shape_methods
+  end
+
+  # Describes the schema for a dataset. For more information on schemas, see
+  # [CreateSchema](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateSchema.html).
+  class DatasetSchema
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the schema.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the schema.
+    member schema_arn : ::String, "schemaArn"
+
+    # The schema.
+    member schema : ::String, "schema"
+
+    # The date and time (in Unix time) that the schema was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the schema was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The domain of a schema that you created for a dataset in a Domain
+    # dataset group.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a dataset schema. For a complete
+  # listing, call the
+  # [DescribeSchema](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeSchema.html)
+  # API.
+  class DatasetSchemaSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the schema.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the schema.
+    member schema_arn : ::String, "schemaArn"
+
+    # The date and time (in Unix time) that the schema was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the schema was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The domain of a schema that you created for a dataset in a Domain
+    # dataset group.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a dataset. For a complete
+  # listing, call the
+  # [DescribeDataset](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeDataset.html)
+  # API.
+  class DatasetSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the dataset.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the dataset.
+    member dataset_arn : ::String, "datasetArn"
+
+    # The dataset type. One of the following values:
+    #
+    # - Interactions
+    # - Items
+    # - Users
+    # - Event-Interactions
+    member dataset_type : ::String, "datasetType"
+
+    # The status of the dataset.
+    #
+    # A dataset can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the dataset was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the dataset was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # Describes an update to a dataset.
+  class DatasetUpdateSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the schema that replaced the
+    # previous schema of the dataset.
+    member schema_arn : ::String, "schemaArn"
+
+    # The status of the dataset update.
+    member status : ::String, "status"
+
+    # If updating a dataset fails, provides the reason why.
+    member failure_reason : ::String, "failureReason"
+
+    # The creation date and time (in Unix time) of the dataset update.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The last update date and time (in Unix time) of the dataset.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # Provides the name and default range of a categorical hyperparameter and
+  # whether the hyperparameter is tunable. A tunable hyperparameter can have
+  # its value determined during hyperparameter optimization (HPO).
+  class DefaultCategoricalHyperParameterRange
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the hyperparameter.
+    member name : ::String, "name"
+
+    # A list of the categories for the hyperparameter.
+    member values : ::Array(::String), "values"
+
+    # Whether the hyperparameter is tunable.
+    member is_tunable : ::Bool, "isTunable", default: false
+
+    define_shape_methods
+  end
+
+  # Provides the name and default range of a continuous hyperparameter and
+  # whether the hyperparameter is tunable. A tunable hyperparameter can have
+  # its value determined during hyperparameter optimization (HPO).
+  class DefaultContinuousHyperParameterRange
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the hyperparameter.
+    member name : ::String, "name"
+
+    # The minimum allowable value for the hyperparameter.
+    member min_value : ::Float64, "minValue", default: 0.0, converter: AWS::JSON::Float64Converter
+
+    # The maximum allowable value for the hyperparameter.
+    member max_value : ::Float64, "maxValue", default: 0.0, converter: AWS::JSON::Float64Converter
+
+    # Whether the hyperparameter is tunable.
+    member is_tunable : ::Bool, "isTunable", default: false
+
+    define_shape_methods
+  end
+
+  # Specifies the hyperparameters and their default ranges. Hyperparameters
+  # can be categorical, continuous, or integer-valued.
+  class DefaultHyperParameterRanges
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The integer-valued hyperparameters and their default ranges.
+    member integer_hyper_parameter_ranges : ::Array(AWS::Personalize::DefaultIntegerHyperParameterRange), "integerHyperParameterRanges"
+
+    # The continuous hyperparameters and their default ranges.
+    member continuous_hyper_parameter_ranges : ::Array(AWS::Personalize::DefaultContinuousHyperParameterRange), "continuousHyperParameterRanges"
+
+    # The categorical hyperparameters and their default ranges.
+    member categorical_hyper_parameter_ranges : ::Array(AWS::Personalize::DefaultCategoricalHyperParameterRange), "categoricalHyperParameterRanges"
+
+    define_shape_methods
+  end
+
+  # Provides the name and default range of a integer-valued hyperparameter
+  # and whether the hyperparameter is tunable. A tunable hyperparameter can
+  # have its value determined during hyperparameter optimization (HPO).
+  class DefaultIntegerHyperParameterRange
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the hyperparameter.
+    member name : ::String, "name"
+
+    # The minimum allowable value for the hyperparameter.
+    member min_value : ::Int32, "minValue", default: 0
+
+    # The maximum allowable value for the hyperparameter.
+    member max_value : ::Int32, "maxValue", default: 0
+
+    # Indicates whether the hyperparameter is tunable.
+    member is_tunable : ::Bool, "isTunable", default: false
+
+    define_shape_methods
+  end
+
+  class DeleteCampaignRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the campaign to delete.
+    member campaign_arn : ::String, "campaignArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteDatasetGroupRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the dataset group to delete.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteDatasetRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset to delete.
+    member dataset_arn : ::String, "datasetArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteEventTrackerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the event tracker to delete.
+    member event_tracker_arn : ::String, "eventTrackerArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteFilterRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the filter to delete.
+    member filter_arn : ::String, "filterArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteMetricAttributionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The metric attribution's Amazon Resource Name (ARN).
+    member metric_attribution_arn : ::String, "metricAttributionArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteRecommenderRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the recommender to delete.
+    member recommender_arn : ::String, "recommenderArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteSchemaRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the schema to delete.
+    member schema_arn : ::String, "schemaArn", required: true
+
+    define_shape_methods
+  end
+
+  class DeleteSolutionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the solution to delete.
+    member solution_arn : ::String, "solutionArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeAlgorithmRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the algorithm to describe.
+    member algorithm_arn : ::String, "algorithmArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeAlgorithmResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A listing of the properties of the algorithm.
+    member algorithm : AWS::Personalize::Algorithm, "algorithm"
+
+    define_shape_methods
+  end
+
+  class DescribeBatchInferenceJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the batch inference job to describe.
+    member batch_inference_job_arn : ::String, "batchInferenceJobArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeBatchInferenceJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Information on the specified batch inference job.
+    member batch_inference_job : AWS::Personalize::BatchInferenceJob, "batchInferenceJob"
+
+    define_shape_methods
+  end
+
+  class DescribeBatchSegmentJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the batch segment job to describe.
+    member batch_segment_job_arn : ::String, "batchSegmentJobArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeBatchSegmentJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Information on the specified batch segment job.
+    member batch_segment_job : AWS::Personalize::BatchSegmentJob, "batchSegmentJob"
+
+    define_shape_methods
+  end
+
+  class DescribeCampaignRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the campaign.
+    member campaign_arn : ::String, "campaignArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeCampaignResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Note:**
+    #
+    # The `latestCampaignUpdate` field is only returned when the campaign
+    # has had at least one `UpdateCampaign` call.
+    #
+    # The properties of the campaign.
+    #
+    # **Note:**
+    #
+    # The `latestCampaignUpdate` field is only returned when the campaign
+    # has had at least one `UpdateCampaign` call.
+    member campaign : AWS::Personalize::Campaign, "campaign"
+
+    define_shape_methods
+  end
+
+  class DescribeDataDeletionJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the data deletion job.
+    member data_deletion_job_arn : ::String, "dataDeletionJobArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeDataDeletionJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Information about the data deletion job, including the status.
+    #
+    # The status is one of the following values:
+    #
+    # - PENDING
+    # - IN_PROGRESS
+    # - COMPLETED
+    # - FAILED
+    member data_deletion_job : AWS::Personalize::DataDeletionJob, "dataDeletionJob"
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetExportJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset export job to describe.
+    member dataset_export_job_arn : ::String, "datasetExportJobArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetExportJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Information about the dataset export job, including the status.
+    #
+    # The status is one of the following values:
+    #
+    # - CREATE PENDING
+    # - CREATE IN_PROGRESS
+    # - ACTIVE
+    # - CREATE FAILED
+    member dataset_export_job : AWS::Personalize::DatasetExportJob, "datasetExportJob"
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetGroupRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset group to describe.
+    member dataset_group_arn : ::String, "datasetGroupArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetGroupResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A listing of the dataset group's properties.
+    member dataset_group : AWS::Personalize::DatasetGroup, "datasetGroup"
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetImportJobRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset import job to describe.
+    member dataset_import_job_arn : ::String, "datasetImportJobArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetImportJobResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Information about the dataset import job, including the status.
+    #
+    # The status is one of the following values:
+    #
+    # - CREATE PENDING
+    # - CREATE IN_PROGRESS
+    # - ACTIVE
+    # - CREATE FAILED
+    member dataset_import_job : AWS::Personalize::DatasetImportJob, "datasetImportJob"
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset to describe.
+    member dataset_arn : ::String, "datasetArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeDatasetResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A listing of the dataset's properties.
+    member dataset : AWS::Personalize::Dataset, "dataset"
+
+    define_shape_methods
+  end
+
+  class DescribeEventTrackerRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the event tracker to describe.
+    member event_tracker_arn : ::String, "eventTrackerArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeEventTrackerResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # An object that describes the event tracker.
+    member event_tracker : AWS::Personalize::EventTracker, "eventTracker"
+
+    define_shape_methods
+  end
+
+  class DescribeFeatureTransformationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the feature transformation to
+    # describe.
+    member feature_transformation_arn : ::String, "featureTransformationArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeFeatureTransformationResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A listing of the FeatureTransformation properties.
+    member feature_transformation : AWS::Personalize::FeatureTransformation, "featureTransformation"
+
+    define_shape_methods
+  end
+
+  class DescribeFilterRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ARN of the filter to describe.
+    member filter_arn : ::String, "filterArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeFilterResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The filter's details.
+    member filter : AWS::Personalize::Filter, "filter"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " filter="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class DescribeMetricAttributionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The metric attribution's Amazon Resource Name (ARN).
+    member metric_attribution_arn : ::String, "metricAttributionArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeMetricAttributionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The details of the metric attribution.
+    member metric_attribution : AWS::Personalize::MetricAttribution, "metricAttribution"
+
+    define_shape_methods
+  end
+
+  class DescribeRecipeRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the recipe to describe.
+    member recipe_arn : ::String, "recipeArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeRecipeResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # An object that describes the recipe.
+    member recipe : AWS::Personalize::Recipe, "recipe"
+
+    define_shape_methods
+  end
+
+  class DescribeRecommenderRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the recommender to describe.
+    member recommender_arn : ::String, "recommenderArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeRecommenderResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The properties of the recommender.
+    member recommender : AWS::Personalize::Recommender, "recommender"
+
+    define_shape_methods
+  end
+
+  class DescribeSchemaRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the schema to retrieve.
+    member schema_arn : ::String, "schemaArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeSchemaResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The requested schema.
+    member schema : AWS::Personalize::DatasetSchema, "schema"
+
+    define_shape_methods
+  end
+
+  class DescribeSolutionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution to describe.
+    member solution_arn : ::String, "solutionArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeSolutionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # An object that describes the solution.
+    member solution : AWS::Personalize::Solution, "solution"
+
+    define_shape_methods
+  end
+
+  class DescribeSolutionVersionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution version.
+    member solution_version_arn : ::String, "solutionVersionArn", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeSolutionVersionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The solution version.
+    member solution_version : AWS::Personalize::SolutionVersion, "solutionVersion"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::Domain, Domain,
+    {Ecommerce, "ECOMMERCE", ""},
+    {VideoOnDemand, "VIDEO_ON_DEMAND", ""},
+  )
+
+  # Describes the parameters of events, which are used in solution creation.
+  class EventParameters
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the event type to be considered for solution creation.
+    member event_type : ::String, "eventType"
+
+    # The threshold of the event type. Only events with a value greater or
+    # equal to this threshold will be considered for solution creation.
+    member event_value_threshold : ::Float64, "eventValueThreshold", converter: AWS::JSON::Float64Converter
+
+    # The weight of the event type. A higher weight means higher importance
+    # of the event type for the created solution.
+    member weight : ::Float64, "weight", converter: AWS::JSON::Float64Converter
+
+    define_shape_methods
+  end
+
+  # Provides information about an event tracker.
+  class EventTracker
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the event tracker.
+    member name : ::String, "name"
+
+    # The ARN of the event tracker.
+    member event_tracker_arn : ::String, "eventTrackerArn"
+
+    # The Amazon Web Services account that owns the event tracker.
+    member account_id : ::String, "accountId"
+
+    # The ID of the event tracker. Include this ID in requests to the
+    # [PutEvents](https://docs.aws.amazon.com/personalize/latest/dg/API_UBS_PutEvents.html)
+    # API.
+    member tracking_id : ::String, "trackingId"
+
+    # The Amazon Resource Name (ARN) of the dataset group that receives the
+    # event data.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The status of the event tracker.
+    #
+    # An event tracker can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The date and time (in Unix format) that the event tracker was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the event tracker was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of an event tracker. For a complete
+  # listing, call the
+  # [DescribeEventTracker](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeEventTracker.html)
+  # API.
+  class EventTrackerSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the event tracker.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the event tracker.
+    member event_tracker_arn : ::String, "eventTrackerArn"
+
+    # The status of the event tracker.
+    #
+    # An event tracker can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the event tracker was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the event tracker was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # Describes the configuration of events, which are used in solution
+  # creation.
+  class EventsConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of event parameters, which includes event types and their event
+    # value thresholds and weights.
+    member event_parameters_list : ::Array(AWS::Personalize::EventParameters), "eventParametersList"
+
+    define_shape_methods
+  end
+
+  # Provides feature transformation information. Feature transformation is
+  # the process of modifying raw input data into a form more suitable for
+  # model training.
+  class FeatureTransformation
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the feature transformation.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the FeatureTransformation object.
+    member feature_transformation_arn : ::String, "featureTransformationArn"
+
+    # Provides the default parameters for feature transformation.
+    member default_parameters : ::Hash(::String, ::String), "defaultParameters"
+
+    # The creation date and time (in Unix time) of the feature
+    # transformation.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The last update date and time (in Unix time) of the feature
+    # transformation.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The status of the feature transformation.
+    #
+    # A feature transformation can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    define_shape_methods
+  end
+
+  # A string to string map of the configuration details for theme
+  # generation.
+  class FieldsForThemeGeneration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The name of the Items dataset column that stores the name of each item
+    # in the dataset.
+    member item_name : ::String, "itemName", required: true
+
+    define_shape_methods
+  end
+
+  # Contains information on a recommendation filter, including its ARN,
+  # status, and filter expression.
+  class Filter
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the filter.
+    member name : ::String, "name"
+
+    # The ARN of the filter.
+    member filter_arn : ::String, "filterArn"
+
+    # The time at which the filter was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The time at which the filter was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The ARN of the dataset group to which the filter belongs.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # If the filter failed, the reason for its failure.
+    member failure_reason : ::String, "failureReason"
+
+    # Specifies the type of item interactions to filter out of
+    # recommendation results. The filter expression must follow specific
+    # format rules. For information about filter expression structure and
+    # syntax, see [Filter
+    # expressions](https://docs.aws.amazon.com/personalize/latest/dg/filter-expressions.html).
+    member filter_expression : ::String, "filterExpression"
+
+    # The status of the filter.
+    member status : ::String, "status"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " name="
+      @name.inspect(io)
+      io << ", filter_arn="
+      @filter_arn.inspect(io)
+      io << ", creation_date_time="
+      @creation_date_time.inspect(io)
+      io << ", last_updated_date_time="
+      @last_updated_date_time.inspect(io)
+      io << ", dataset_group_arn="
+      @dataset_group_arn.inspect(io)
+      io << ", failure_reason="
+      @failure_reason.inspect(io)
+      io << ", filter_expression="
+      io << "[REDACTED]"
+      io << ", status="
+      @status.inspect(io)
+      io << ">"
+    end
+  end
+
+  # A short summary of a filter's attributes.
+  class FilterSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the filter.
+    member name : ::String, "name"
+
+    # The ARN of the filter.
+    member filter_arn : ::String, "filterArn"
+
+    # The time at which the filter was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The time at which the filter was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The ARN of the dataset group to which the filter belongs.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # If the filter failed, the reason for the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The status of the filter.
+    member status : ::String, "status"
+
+    define_shape_methods
+  end
+
+  class GetSolutionMetricsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution version for which to
+    # get metrics.
+    member solution_version_arn : ::String, "solutionVersionArn", required: true
+
+    define_shape_methods
+  end
+
+  class GetSolutionMetricsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The same solution version ARN as specified in the request.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The metrics for the solution version. For more information, see
+    # [Evaluating a solution version with
+    # metrics](https://docs.aws.amazon.com/personalize/latest/dg/working-with-training-metrics.html).
+    member metrics : ::Hash(::String, ::Float64), "metrics", converter: ::JSON::HashValueConverter(AWS::JSON::Float64Converter)
+
+    define_shape_methods
+  end
+
+  # Describes the properties for hyperparameter optimization (HPO).
+  class HPOConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The metric to optimize during HPO.
+    #
+    # **Note:**
+    #
+    # Amazon Personalize doesn't support configuring the `hpoObjective` at
+    # this time.
+    member hpo_objective : AWS::Personalize::HPOObjective, "hpoObjective"
+
+    # Describes the resource configuration for HPO.
+    member hpo_resource_config : AWS::Personalize::HPOResourceConfig, "hpoResourceConfig"
+
+    # The hyperparameters and their allowable ranges.
+    member algorithm_hyper_parameter_ranges : AWS::Personalize::HyperParameterRanges, "algorithmHyperParameterRanges"
+
+    define_shape_methods
+  end
+
+  # The metric to optimize during hyperparameter optimization (HPO).
+  #
+  # **Note:**
+  #
+  # Amazon Personalize doesn't support configuring the `hpoObjective` at
+  # this time.
+  class HPOObjective
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The type of the metric. Valid values are `Maximize` and `Minimize`.
+    member type_ : ::String, "type"
+
+    # The name of the metric.
+    member metric_name : ::String, "metricName"
+
+    # A regular expression for finding the metric in the training job logs.
+    member metric_regex : ::String, "metricRegex"
+
+    define_shape_methods
+  end
+
+  # Describes the resource configuration for hyperparameter optimization
+  # (HPO).
+  class HPOResourceConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The maximum number of training jobs when you create a solution
+    # version. The maximum value for `maxNumberOfTrainingJobs` is `40`.
+    member max_number_of_training_jobs : ::String, "maxNumberOfTrainingJobs"
+
+    # The maximum number of parallel training jobs when you create a
+    # solution version. The maximum value for `maxParallelTrainingJobs` is
+    # `10`.
+    member max_parallel_training_jobs : ::String, "maxParallelTrainingJobs"
+
+    define_shape_methods
+  end
+
+  # Specifies the hyperparameters and their ranges. Hyperparameters can be
+  # categorical, continuous, or integer-valued.
+  class HyperParameterRanges
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The integer-valued hyperparameters and their ranges.
+    member integer_hyper_parameter_ranges : ::Array(AWS::Personalize::IntegerHyperParameterRange), "integerHyperParameterRanges"
+
+    # The continuous hyperparameters and their ranges.
+    member continuous_hyper_parameter_ranges : ::Array(AWS::Personalize::ContinuousHyperParameterRange), "continuousHyperParameterRanges"
+
+    # The categorical hyperparameters and their ranges.
+    member categorical_hyper_parameter_ranges : ::Array(AWS::Personalize::CategoricalHyperParameterRange), "categoricalHyperParameterRanges"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::ImportMode, ImportMode,
+    {Full, "FULL", ""},
+    {Incremental, "INCREMENTAL", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::IngestionMode, IngestionMode,
+    {Bulk, "BULK", ""},
+    {Put, "PUT", ""},
+    {All, "ALL", ""},
+  )
+
+  # Provides the name and range of an integer-valued hyperparameter.
+  class IntegerHyperParameterRange
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the hyperparameter.
+    member name : ::String, "name"
+
+    # The minimum allowable value for the hyperparameter.
+    member min_value : ::Int32, "minValue", default: 0
+
+    # The maximum allowable value for the hyperparameter.
+    member max_value : ::Int32, "maxValue", default: 0
+
+    define_shape_methods
+  end
+
+  struct InvalidInputExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # Provide a valid value for the field or parameter.
+  class InvalidInputException < ServiceError
+    json_error InvalidInputExceptionPayload, message: message, message_key: "message"
+  end
+
+  struct InvalidNextTokenExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # The token is not valid.
+  class InvalidNextTokenException < ServiceError
+    json_error InvalidNextTokenExceptionPayload, message: message, message_key: "message"
+  end
+
+  struct LimitExceededExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # The limit on the number of requests per second has been exceeded.
+  class LimitExceededException < ServiceError
+    json_error LimitExceededExceptionPayload, message: message, message_key: "message"
+  end
+
+  class ListBatchInferenceJobsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the solution version from which the
+    # batch inference jobs were created.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The token to request the next page of results.
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of batch inference job results to return in each
+    # page. The default value is 100.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListBatchInferenceJobsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list containing information on each job that is returned.
+    member batch_inference_jobs : ::Array(AWS::Personalize::BatchInferenceJobSummary), "batchInferenceJobs"
+
+    # The token to use to retrieve the next page of results. The value is
+    # `null` when there are no more results to return.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListBatchSegmentJobsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the solution version that the batch
+    # segment jobs used to generate batch segments.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The token to request the next page of results.
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of batch segment job results to return in each
+    # page. The default value is 100.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListBatchSegmentJobsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list containing information on each job that is returned.
+    member batch_segment_jobs : ::Array(AWS::Personalize::BatchSegmentJobSummary), "batchSegmentJobs"
+
+    # The token to use to retrieve the next page of results. The value is
+    # `null` when there are no more results to return.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListCampaignsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the solution to list the campaigns
+    # for. When a solution is not specified, all the campaigns associated
+    # with the account are listed.
+    member solution_arn : ::String, "solutionArn"
+
+    # A token returned from the previous call to
+    # [ListCampaigns](https://docs.aws.amazon.com/personalize/latest/dg/API_ListCampaigns.html)
+    # for getting the next set of campaigns (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of campaigns to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListCampaignsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of the campaigns.
+    member campaigns : ::Array(AWS::Personalize::CampaignSummary), "campaigns"
+
+    # A token for getting the next set of campaigns (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListDataDeletionJobsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset group to list data
+    # deletion jobs for.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # A token returned from the previous call to `ListDataDeletionJobs` for
+    # getting the next set of jobs (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of data deletion jobs to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListDataDeletionJobsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The list of data deletion jobs.
+    member data_deletion_jobs : ::Array(AWS::Personalize::DataDeletionJobSummary), "dataDeletionJobs"
+
+    # A token for getting the next set of data deletion jobs (if they
+    # exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListDatasetExportJobsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset to list the dataset
+    # export jobs for.
+    member dataset_arn : ::String, "datasetArn"
+
+    # A token returned from the previous call to `ListDatasetExportJobs` for
+    # getting the next set of dataset export jobs (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of dataset export jobs to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListDatasetExportJobsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The list of dataset export jobs.
+    member dataset_export_jobs : ::Array(AWS::Personalize::DatasetExportJobSummary), "datasetExportJobs"
+
+    # A token for getting the next set of dataset export jobs (if they
+    # exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListDatasetGroupsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A token returned from the previous call to `ListDatasetGroups` for
+    # getting the next set of dataset groups (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of dataset groups to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListDatasetGroupsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The list of your dataset groups.
+    member dataset_groups : ::Array(AWS::Personalize::DatasetGroupSummary), "datasetGroups"
+
+    # A token for getting the next set of dataset groups (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListDatasetImportJobsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset to list the dataset
+    # import jobs for.
+    member dataset_arn : ::String, "datasetArn"
+
+    # A token returned from the previous call to `ListDatasetImportJobs` for
+    # getting the next set of dataset import jobs (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of dataset import jobs to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListDatasetImportJobsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The list of dataset import jobs.
+    member dataset_import_jobs : ::Array(AWS::Personalize::DatasetImportJobSummary), "datasetImportJobs"
+
+    # A token for getting the next set of dataset import jobs (if they
+    # exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListDatasetsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset group that contains the
+    # datasets to list.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # A token returned from the previous call to `ListDatasets` for getting
+    # the next set of dataset import jobs (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of datasets to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListDatasetsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # An array of `Dataset` objects. Each object provides metadata
+    # information.
+    member datasets : ::Array(AWS::Personalize::DatasetSummary), "datasets"
+
+    # A token for getting the next set of datasets (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListEventTrackersRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of a dataset group used to filter the response.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # A token returned from the previous call to `ListEventTrackers` for
+    # getting the next set of event trackers (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of event trackers to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListEventTrackersResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of event trackers.
+    member event_trackers : ::Array(AWS::Personalize::EventTrackerSummary), "eventTrackers"
+
+    # A token for getting the next set of event trackers (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListFiltersRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ARN of the dataset group that contains the filters.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # A token returned from the previous call to `ListFilters` for getting
+    # the next set of filters (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of filters to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListFiltersResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of returned filters.
+    member filters : ::Array(AWS::Personalize::FilterSummary), "Filters"
+
+    # A token for getting the next set of filters (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListMetricAttributionMetricsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the metric attribution to retrieve
+    # attributes for.
+    member metric_attribution_arn : ::String, "metricAttributionArn"
+
+    # Specify the pagination token from a previous request to retrieve the
+    # next page of results.
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of metrics to return in one page of results.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListMetricAttributionMetricsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The metrics for the specified metric attribution.
+    member metrics : ::Array(AWS::Personalize::MetricAttribute), "metrics"
+
+    # Specify the pagination token from a previous
+    # `ListMetricAttributionMetricsResponse` request to retrieve the next
+    # page of results.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListMetricAttributionsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The metric attributions' dataset group Amazon Resource Name (ARN).
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # Specify the pagination token from a previous request to retrieve the
+    # next page of results.
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of metric attributions to return in one page of
+    # results.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListMetricAttributionsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The list of metric attributions.
+    member metric_attributions : ::Array(AWS::Personalize::MetricAttributionSummary), "metricAttributions"
+
+    # Specify the pagination token from a previous request to retrieve the
+    # next page of results.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListRecipesRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The default is `SERVICE`.
+    member recipe_provider : (AWS::Personalize::RecipeProvider | ::String), "recipeProvider", converter: AWS::Personalize::Converters::RecipeProvider
+
+    # A token returned from the previous call to `ListRecipes` for getting
+    # the next set of recipes (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of recipes to return.
+    member max_results : ::Int32, "maxResults"
+
+    # Filters returned recipes by domain for a Domain dataset group. Only
+    # recipes (Domain dataset group use cases) for this domain are included
+    # in the response. If you don't specify a domain, all recipes are
+    # returned.
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  class ListRecipesResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The list of available recipes.
+    member recipes : ::Array(AWS::Personalize::RecipeSummary), "recipes"
+
+    # A token for getting the next set of recipes.
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListRecommendersRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the Domain dataset group to list the
+    # recommenders for. When a Domain dataset group is not specified, all
+    # the recommenders associated with the account are listed.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # A token returned from the previous call to `ListRecommenders` for
+    # getting the next set of recommenders (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of recommenders to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListRecommendersResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of the recommenders.
+    member recommenders : ::Array(AWS::Personalize::RecommenderSummary), "recommenders"
+
+    # A token for getting the next set of recommenders (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListSchemasRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A token returned from the previous call to `ListSchemas` for getting
+    # the next set of schemas (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of schemas to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListSchemasResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of schemas.
+    member schemas : ::Array(AWS::Personalize::DatasetSchemaSummary), "schemas"
+
+    # A token used to get the next set of schemas (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListSolutionVersionsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the solution.
+    member solution_arn : ::String, "solutionArn"
+
+    # A token returned from the previous call to `ListSolutionVersions` for
+    # getting the next set of solution versions (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of solution versions to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListSolutionVersionsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of solution versions describing the version properties.
+    member solution_versions : ::Array(AWS::Personalize::SolutionVersionSummary), "solutionVersions"
+
+    # A token for getting the next set of solution versions (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListSolutionsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset group.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # A token returned from the previous call to `ListSolutions` for getting
+    # the next set of solutions (if they exist).
+    member next_token : ::String, "nextToken"
+
+    # The maximum number of solutions to return.
+    member max_results : ::Int32, "maxResults"
+
+    define_shape_methods
+  end
+
+  class ListSolutionsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of the current solutions.
+    member solutions : ::Array(AWS::Personalize::SolutionSummary), "solutions"
+
+    # A token for getting the next set of solutions (if they exist).
+    member next_token : ::String, "nextToken"
+
+    define_shape_methods
+  end
+
+  class ListTagsForResourceRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The resource's Amazon Resource Name (ARN).
+    member resource_arn : ::String, "resourceArn", required: true
+
+    define_shape_methods
+  end
+
+  class ListTagsForResourceResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The resource's tags.
+    member tags : ::Array(AWS::Personalize::Tag), "tags"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  # Contains information on a metric that a metric attribution reports on.
+  # For more information, see [Measuring impact of
+  # recommendations](https://docs.aws.amazon.com/personalize/latest/dg/measuring-recommendation-impact.html).
+  class MetricAttribute
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The metric's event type.
+    member event_type : ::String, "eventType", required: true
+
+    # **Required.**
+    # The metric's name. The name helps you identify the metric in Amazon
+    # CloudWatch or Amazon S3.
+    member metric_name : ::String, "metricName", required: true
+
+    # **Required.**
+    # The attribute's expression. Available functions are `SUM()` or
+    # `SAMPLECOUNT()`. For SUM() functions, provide the dataset type (either
+    # Interactions or Items) and column to sum as a parameter. For example
+    # SUM(Items.PRICE).
+    member expression : ::String, "expression", required: true
+
+    define_shape_methods
+  end
+
+  # Contains information on a metric attribution. A metric attribution
+  # creates reports on the data that you import into Amazon Personalize.
+  # Depending on how you import the data, you can view reports in Amazon
+  # CloudWatch or Amazon S3. For more information, see [Measuring impact of
+  # recommendations](https://docs.aws.amazon.com/personalize/latest/dg/measuring-recommendation-impact.html).
+  class MetricAttribution
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The metric attribution's name.
+    member name : ::String, "name"
+
+    # The metric attribution's Amazon Resource Name (ARN).
+    member metric_attribution_arn : ::String, "metricAttributionArn"
+
+    # The metric attribution's dataset group Amazon Resource Name (ARN).
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The metric attribution's output configuration.
+    member metrics_output_config : AWS::Personalize::MetricAttributionOutput, "metricsOutputConfig"
+
+    # The metric attribution's status.
+    member status : ::String, "status"
+
+    # The metric attribution's creation date time.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The metric attribution's last updated date time.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The metric attribution's failure reason.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  # The output configuration details for a metric attribution.
+  class MetricAttributionOutput
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the IAM service role that has
+    # permissions to add data to your output Amazon S3 bucket and add
+    # metrics to Amazon CloudWatch. For more information, see [Measuring
+    # impact of
+    # recommendations](https://docs.aws.amazon.com/personalize/latest/dg/measuring-recommendation-impact.html).
+    member role_arn : ::String, "roleArn", required: true
+
+    member s3_data_destination : AWS::Personalize::S3DataConfig, "s3DataDestination"
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a metric attribution. For a
+  # complete listing, call the
+  # [DescribeMetricAttribution](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeMetricAttribution.html).
+  class MetricAttributionSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the metric attribution.
+    member name : ::String, "name"
+
+    # The metric attribution's Amazon Resource Name (ARN).
+    member metric_attribution_arn : ::String, "metricAttributionArn"
+
+    # The metric attribution's status.
+    member status : ::String, "status"
+
+    # The metric attribution's creation date time.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The metric attribution's last updated date time.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The metric attribution's failure reason.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::ObjectiveSensitivity, ObjectiveSensitivity,
+    {Low, "LOW", ""},
+    {Medium, "MEDIUM", ""},
+    {High, "HIGH", ""},
+    {Off, "OFF", ""},
+  )
+
+  # Describes the additional objective for the solution, such as maximizing
+  # streaming minutes or increasing revenue. For more information see
+  # [Optimizing a
+  # solution](https://docs.aws.amazon.com/personalize/latest/dg/optimizing-solution-for-objective.html).
+  class OptimizationObjective
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The numerical metadata column in an Items dataset related to the
+    # optimization objective. For example, VIDEO_LENGTH (to maximize
+    # streaming minutes), or PRICE (to maximize revenue).
+    member item_attribute : ::String, "itemAttribute"
+
+    # Specifies how Amazon Personalize balances the importance of your
+    # optimization objective versus relevance.
+    member objective_sensitivity : (AWS::Personalize::ObjectiveSensitivity | ::String), "objectiveSensitivity", converter: AWS::Personalize::Converters::ObjectiveSensitivity
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::RankingInfluenceType, RankingInfluenceType,
+    {Popularity, "POPULARITY", ""},
+    {Freshness, "FRESHNESS", ""},
+  )
+
+  # Provides information about a recipe. Each recipe provides an algorithm
+  # that Amazon Personalize uses in model training when you use the
+  # [CreateSolution](https://docs.aws.amazon.com/personalize/latest/dg/API_CreateSolution.html)
+  # operation.
+  class Recipe
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the recipe.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the recipe.
+    member recipe_arn : ::String, "recipeArn"
+
+    # The Amazon Resource Name (ARN) of the algorithm that Amazon
+    # Personalize uses to train the model.
+    member algorithm_arn : ::String, "algorithmArn"
+
+    # The ARN of the FeatureTransformation object.
+    member feature_transformation_arn : ::String, "featureTransformationArn"
+
+    # The status of the recipe.
+    member status : ::String, "status"
+
+    # The description of the recipe.
+    member description : ::String, "description"
+
+    # The date and time (in Unix format) that the recipe was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # One of the following values:
+    #
+    # - PERSONALIZED_RANKING
+    # - RELATED_ITEMS
+    # - USER_PERSONALIZATION
+    member recipe_type : ::String, "recipeType"
+
+    # The date and time (in Unix format) that the recipe was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::RecipeProvider, RecipeProvider,
+    {Service, "SERVICE", ""},
+  )
+
+  # Provides a summary of the properties of a recipe. For a complete
+  # listing, call the
+  # [DescribeRecipe](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeRecipe.html)
+  # API.
+  class RecipeSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the recipe.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the recipe.
+    member recipe_arn : ::String, "recipeArn"
+
+    # The status of the recipe.
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the recipe was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the recipe was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The domain of the recipe (if the recipe is a Domain dataset group use
+    # case).
+    member domain : (AWS::Personalize::Domain | ::String), "domain", converter: AWS::Personalize::Converters::Domain
+
+    define_shape_methods
+  end
+
+  # Describes a recommendation generator for a Domain dataset group. You
+  # create a recommender in a Domain dataset group for a specific domain use
+  # case (domain recipe), and specify the recommender in a
+  # [GetRecommendations](https://docs.aws.amazon.com/personalize/latest/dg/API_RS_GetRecommendations.html)
+  # request.
+  class Recommender
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the recommender.
+    member recommender_arn : ::String, "recommenderArn"
+
+    # The Amazon Resource Name (ARN) of the Domain dataset group that
+    # contains the recommender.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The name of the recommender.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the recipe (Domain dataset group use
+    # case) that the recommender was created for.
+    member recipe_arn : ::String, "recipeArn"
+
+    # The configuration details of the recommender.
+    member recommender_config : AWS::Personalize::RecommenderConfig, "recommenderConfig"
+
+    # The date and time (in Unix format) that the recommender was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix format) that the recommender was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The status of the recommender.
+    #
+    # A recommender can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - STOP PENDING > STOP IN_PROGRESS > INACTIVE > START PENDING > START
+    #   IN_PROGRESS > ACTIVE
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # If a recommender fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # Provides a summary of the latest updates to the recommender.
+    member latest_recommender_update : AWS::Personalize::RecommenderUpdateSummary, "latestRecommenderUpdate"
+
+    # Provides evaluation metrics that help you determine the performance of
+    # a recommender. For more information, see [Evaluating a
+    # recommender](https://docs.aws.amazon.com/personalize/latest/dg/evaluating-recommenders.html).
+    member model_metrics : ::Hash(::String, ::Float64), "modelMetrics", converter: ::JSON::HashValueConverter(AWS::JSON::Float64Converter)
+
+    define_shape_methods
+  end
+
+  # The configuration details of the recommender.
+  class RecommenderConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Specifies the exploration configuration hyperparameters, including
+    # `explorationWeight` and `explorationItemAgeCutOff`, you want to use to
+    # configure the amount of item exploration Amazon Personalize uses when
+    # recommending items. Provide `itemExplorationConfig` data only if your
+    # recommenders generate personalized recommendations for a user (not
+    # popular items or similar items).
+    member item_exploration_config : ::Hash(::String, ::String), "itemExplorationConfig"
+
+    # Specifies the requested minimum provisioned recommendation requests
+    # per second that Amazon Personalize will support. A high
+    # `minRecommendationRequestsPerSecond` will increase your bill. We
+    # recommend starting with 1 for `minRecommendationRequestsPerSecond`
+    # (the default). Track your usage using Amazon CloudWatch metrics, and
+    # increase the `minRecommendationRequestsPerSecond` as necessary.
+    member min_recommendation_requests_per_second : ::Int32, "minRecommendationRequestsPerSecond"
+
+    # Specifies the training data configuration to use when creating a
+    # domain recommender.
+    member training_data_config : AWS::Personalize::TrainingDataConfig, "trainingDataConfig"
+
+    # Whether metadata with recommendations is enabled for the recommender.
+    # If enabled, you can specify the columns from your Items dataset in
+    # your request for recommendations. Amazon Personalize returns this data
+    # for each item in the recommendation response. For information about
+    # enabling metadata for a recommender, see [Enabling metadata in
+    # recommendations for a
+    # recommender](https://docs.aws.amazon.com/personalize/latest/dg/creating-recommenders.html#create-recommender-return-metadata).
+    #
+    # If you enable metadata in recommendations, you will incur additional
+    # costs. For more information, see [Amazon Personalize
+    # pricing](https://aws.amazon.com/personalize/pricing/).
+    member enable_metadata_with_recommendations : ::Bool, "enableMetadataWithRecommendations"
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of the recommender.
+  class RecommenderSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the recommender.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the recommender.
+    member recommender_arn : ::String, "recommenderArn"
+
+    # The Amazon Resource Name (ARN) of the Domain dataset group that
+    # contains the recommender.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The Amazon Resource Name (ARN) of the recipe (Domain dataset group use
+    # case) that the recommender was created for.
+    member recipe_arn : ::String, "recipeArn"
+
+    # The configuration details of the recommender.
+    member recommender_config : AWS::Personalize::RecommenderConfig, "recommenderConfig"
+
+    # The status of the recommender. A recommender can be in one of the
+    # following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - STOP PENDING > STOP IN_PROGRESS > INACTIVE > START PENDING > START
+    #   IN_PROGRESS > ACTIVE
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The date and time (in Unix format) that the recommender was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix format) that the recommender was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a recommender update. For a
+  # complete listing, call the
+  # [DescribeRecommender](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeRecommender.html)
+  # API.
+  class RecommenderUpdateSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The configuration details of the recommender update.
+    member recommender_config : AWS::Personalize::RecommenderConfig, "recommenderConfig"
+
+    # The date and time (in Unix format) that the recommender update was
+    # created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the recommender update was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The status of the recommender update. A recommender update can be in
+    # one of the following states:
+    #
+    # CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    # If a recommender update fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  struct ResourceAlreadyExistsExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # The specified resource already exists.
+  class ResourceAlreadyExistsException < ServiceError
+    json_error ResourceAlreadyExistsExceptionPayload, message: message, message_key: "message"
+  end
+
+  struct ResourceInUseExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # The specified resource is in use.
+  class ResourceInUseException < ServiceError
+    json_error ResourceInUseExceptionPayload, message: message, message_key: "message"
+  end
+
+  struct ResourceNotFoundExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # Could not find the specified resource.
+  class ResourceNotFoundException < ServiceError
+    json_error ResourceNotFoundExceptionPayload, message: message, message_key: "message"
+  end
+
+  # The configuration details of an Amazon S3 input or output bucket.
+  class S3DataConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The file path of the Amazon S3 bucket.
+    member path : ::String, "path", required: true
+
+    # The Amazon Resource Name (ARN) of the Key Management Service (KMS) key
+    # that Amazon Personalize uses to encrypt or decrypt the input and
+    # output files.
+    member kms_key_arn : ::String, "kmsKeyArn"
+
+    define_shape_methods
+  end
+
+  # **Important:**
+  #
+  # By default, all new solutions use automatic training. With automatic
+  # training, you incur training costs while your solution is active. To
+  # avoid unnecessary costs, when you are finished you can [update the
+  # solution](https://docs.aws.amazon.com/personalize/latest/dg/API_UpdateSolution.html)
+  # to turn off automatic training. For information about training costs,
+  # see [Amazon Personalize
+  # pricing](https://aws.amazon.com/personalize/pricing/).
+  #
+  # An object that provides information about a solution. A solution
+  # includes the custom recipe, customized parameters, and trained models
+  # (Solution Versions) that Amazon Personalize uses to generate
+  # recommendations.
+  #
+  # After you create a solution, you can’t change its configuration. If
+  # you need to make changes, you can [clone the
+  # solution](https://docs.aws.amazon.com/personalize/latest/dg/cloning-solution.html)
+  # with the Amazon Personalize console or create a new one.
+  class Solution
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the solution.
+    member name : ::String, "name"
+
+    # The ARN of the solution.
+    member solution_arn : ::String, "solutionArn"
+
+    # Whether to perform hyperparameter optimization (HPO) on the chosen
+    # recipe. The default is `false`.
+    member perform_hpo : ::Bool, "performHPO", default: false
+
+    # **Important:**
+    #
+    # We don't recommend enabling automated machine learning. Instead, match
+    # your use case to the available Amazon Personalize recipes. For more
+    # information, see [Determining your use
+    # case.](https://docs.aws.amazon.com/personalize/latest/dg/determining-use-case.html)
+    #
+    # When true, Amazon Personalize performs a search for the best
+    # USER_PERSONALIZATION recipe from the list specified in the solution
+    # configuration (`recipeArn` must not be specified). When false (the
+    # default), Amazon Personalize uses `recipeArn` for training.
+    member perform_auto_ml : ::Bool, "performAutoML", default: false
+
+    # Specifies whether the solution automatically creates solution
+    # versions. The default is `True` and the solution automatically creates
+    # new solution versions every 7 days.
+    #
+    # For more information about auto training, see [Creating and
+    # configuring a
+    # solution](https://docs.aws.amazon.com/personalize/latest/dg/customizing-solution-config.html).
+    member perform_auto_training : ::Bool, "performAutoTraining"
+
+    # A Boolean value that indicates whether incremental training updates
+    # are performed on the model. When enabled, this allows the model to
+    # learn from new data more frequently without requiring full retraining,
+    # which enables near real-time personalization. This parameter is
+    # supported only for solutions that use the semantic-similarity recipe
+    member perform_incremental_update : ::Bool, "performIncrementalUpdate"
+
+    # The ARN of the recipe used to create the solution. This is required
+    # when `performAutoML` is false.
+    member recipe_arn : ::String, "recipeArn"
+
+    # The Amazon Resource Name (ARN) of the dataset group that provides the
+    # training data.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # The event type (for example, 'click' or 'like') that is used for
+    # training the model. If no `eventType` is provided, Amazon Personalize
+    # uses all interactions for training with equal weight regardless of
+    # type.
+    member event_type : ::String, "eventType"
+
+    # Describes the configuration properties for the solution.
+    member solution_config : AWS::Personalize::SolutionConfig, "solutionConfig"
+
+    # When `performAutoML` is true, specifies the best recipe found.
+    member auto_ml_result : AWS::Personalize::AutoMLResult, "autoMLResult"
+
+    # The status of the solution.
+    #
+    # A solution can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The creation date and time (in Unix time) of the solution.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the solution was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # Describes the latest version of the solution, including the status and
+    # the ARN.
+    member latest_solution_version : AWS::Personalize::SolutionVersionSummary, "latestSolutionVersion"
+
+    # Provides a summary of the latest updates to the solution.
+    member latest_solution_update : AWS::Personalize::SolutionUpdateSummary, "latestSolutionUpdate"
+
+    define_shape_methods
+  end
+
+  # Describes the configuration properties for the solution.
+  class SolutionConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Only events with a value greater than or equal to this threshold are
+    # used for training a model.
+    member event_value_threshold : ::String, "eventValueThreshold"
+
+    # Describes the properties for hyperparameter optimization (HPO).
+    member hpo_config : AWS::Personalize::HPOConfig, "hpoConfig"
+
+    # Lists the algorithm hyperparameters and their values.
+    member algorithm_hyper_parameters : ::Hash(::String, ::String), "algorithmHyperParameters"
+
+    # Lists the feature transformation parameters.
+    member feature_transformation_parameters : ::Hash(::String, ::String), "featureTransformationParameters"
+
+    # The
+    # [AutoMLConfig](https://docs.aws.amazon.com/personalize/latest/dg/API_AutoMLConfig.html)
+    # object containing a list of recipes to search when AutoML is
+    # performed.
+    member auto_ml_config : AWS::Personalize::AutoMLConfig, "autoMLConfig"
+
+    # Describes the configuration of an event, which includes a list of
+    # event parameters. You can specify up to 10 event parameters. Events
+    # are used in solution creation.
+    member events_config : AWS::Personalize::EventsConfig, "eventsConfig"
+
+    # Describes the additional objective for the solution, such as
+    # maximizing streaming minutes or increasing revenue. For more
+    # information see [Optimizing a
+    # solution](https://docs.aws.amazon.com/personalize/latest/dg/optimizing-solution-for-objective.html).
+    member optimization_objective : AWS::Personalize::OptimizationObjective, "optimizationObjective"
+
+    # Specifies the training data configuration to use when creating a
+    # custom solution version (trained model).
+    member training_data_config : AWS::Personalize::TrainingDataConfig, "trainingDataConfig"
+
+    # Specifies the automatic training configuration to use.
+    member auto_training_config : AWS::Personalize::AutoTrainingConfig, "autoTrainingConfig"
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a solution. For a complete
+  # listing, call the
+  # [DescribeSolution](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeSolution.html)
+  # API.
+  class SolutionSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the solution.
+    member name : ::String, "name"
+
+    # The Amazon Resource Name (ARN) of the solution.
+    member solution_arn : ::String, "solutionArn"
+
+    # The status of the solution.
+    #
+    # A solution can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    # - DELETE PENDING > DELETE IN_PROGRESS
+    member status : ::String, "status"
+
+    # The date and time (in Unix time) that the solution was created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the solution was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The Amazon Resource Name (ARN) of the recipe used by the solution.
+    member recipe_arn : ::String, "recipeArn"
+
+    define_shape_methods
+  end
+
+  # The configuration details of the solution update.
+  class SolutionUpdateConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member auto_training_config : AWS::Personalize::AutoTrainingConfig, "autoTrainingConfig"
+
+    # Describes the configuration of an event, which includes a list of
+    # event parameters. You can specify up to 10 event parameters. Events
+    # are used in solution creation.
+    member events_config : AWS::Personalize::EventsConfig, "eventsConfig"
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a solution update. For a
+  # complete listing, call the
+  # [DescribeSolution](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeSolution.html)
+  # API.
+  class SolutionUpdateSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The configuration details of the solution.
+    member solution_update_config : AWS::Personalize::SolutionUpdateConfig, "solutionUpdateConfig"
+
+    # The status of the solution update. A solution update can be in one of
+    # the following states:
+    #
+    # CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    # Whether the solution automatically creates solution versions.
+    member perform_auto_training : ::Bool, "performAutoTraining"
+
+    # A Boolean value that indicates whether incremental training updates
+    # are performed on the model. When enabled, this allows the model to
+    # learn from new data more frequently without requiring full retraining,
+    # which enables near real-time personalization. This parameter is
+    # supported only for solutions that use the semantic-similarity recipe.
+    member perform_incremental_update : ::Bool, "performIncrementalUpdate"
+
+    # The date and time (in Unix format) that the solution update was
+    # created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the solution update was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a solution update fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  # An object that provides information about a specific version of a
+  # [Solution](https://docs.aws.amazon.com/personalize/latest/dg/API_Solution.html)
+  # in a Custom dataset group.
+  class SolutionVersion
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the solution version.
+    member name : ::String, "name"
+
+    # The ARN of the solution version.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The ARN of the solution.
+    member solution_arn : ::String, "solutionArn"
+
+    # Whether to perform hyperparameter optimization (HPO) on the chosen
+    # recipe. The default is `false`.
+    member perform_hpo : ::Bool, "performHPO", default: false
+
+    # When true, Amazon Personalize searches for the most optimal recipe
+    # according to the solution configuration. When false (the default),
+    # Amazon Personalize uses `recipeArn`.
+    member perform_auto_ml : ::Bool, "performAutoML", default: false
+
+    # Whether the solution version should perform an incremental update.
+    # When set to true, the training will process only the data that has
+    # changed since the latest training, similar to when trainingMode is set
+    # to UPDATE. This can only be used with solution versions that use the
+    # User-Personalization recipe.
+    member perform_incremental_update : ::Bool, "performIncrementalUpdate"
+
+    # The ARN of the recipe used in the solution.
+    member recipe_arn : ::String, "recipeArn"
+
+    # The event type (for example, 'click' or 'like') that is used for
+    # training the model.
+    member event_type : ::String, "eventType"
+
+    # The Amazon Resource Name (ARN) of the dataset group providing the
+    # training data.
+    member dataset_group_arn : ::String, "datasetGroupArn"
+
+    # Describes the configuration properties for the solution.
+    member solution_config : AWS::Personalize::SolutionConfig, "solutionConfig"
+
+    # The time used to train the model. You are billed for the time it takes
+    # to train a model. This field is visible only after Amazon Personalize
+    # successfully trains a model.
+    member training_hours : ::Float64, "trainingHours", converter: AWS::JSON::Float64Converter
+
+    # The scope of training to be performed when creating the solution
+    # version. A `FULL` training considers all of the data in your dataset
+    # group. An `UPDATE` processes only the data that has changed since the
+    # latest training. Only solution versions created with the
+    # User-Personalization recipe can use `UPDATE`.
+    member training_mode : (AWS::Personalize::TrainingMode | ::String), "trainingMode", converter: AWS::Personalize::Converters::TrainingMode
+
+    # If hyperparameter optimization was performed, contains the
+    # hyperparameter values of the best performing model.
+    member tuned_hpo_params : AWS::Personalize::TunedHPOParams, "tunedHPOParams"
+
+    # The status of the solution version.
+    #
+    # A solution version can be in one of the following states:
+    #
+    # - CREATE PENDING
+    # - CREATE IN_PROGRESS
+    # - ACTIVE
+    # - CREATE FAILED
+    # - CREATE STOPPING
+    # - CREATE STOPPED
+    member status : ::String, "status"
+
+    # If training a solution version fails, the reason for the failure.
+    member failure_reason : ::String, "failureReason"
+
+    # The date and time (in Unix time) that this version of the solution was
+    # created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the solution was last updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # Whether the solution version was created automatically or manually.
+    member training_type : (AWS::Personalize::TrainingType | ::String), "trainingType", converter: AWS::Personalize::Converters::TrainingType
+
+    define_shape_methods
+  end
+
+  # Provides a summary of the properties of a solution version. For a
+  # complete listing, call the
+  # [DescribeSolutionVersion](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeSolutionVersion.html)
+  # API.
+  class SolutionVersionSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the solution version.
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # The status of the solution version.
+    #
+    # A solution version can be in one of the following states:
+    #
+    # - CREATE PENDING > CREATE IN_PROGRESS > ACTIVE -or- CREATE FAILED
+    member status : ::String, "status"
+
+    # The scope of training to be performed when creating the solution
+    # version. A `FULL` training considers all of the data in your dataset
+    # group. An `UPDATE` processes only the data that has changed since the
+    # latest training. Only solution versions created with the
+    # User-Personalization recipe can use `UPDATE`.
+    member training_mode : (AWS::Personalize::TrainingMode | ::String), "trainingMode", converter: AWS::Personalize::Converters::TrainingMode
+
+    # Whether the solution version was created automatically or manually.
+    member training_type : (AWS::Personalize::TrainingType | ::String), "trainingType", converter: AWS::Personalize::Converters::TrainingType
+
+    # The date and time (in Unix time) that this version of a solution was
+    # created.
+    member creation_date_time : ::Time, "creationDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time (in Unix time) that the solution version was last
+    # updated.
+    member last_updated_date_time : ::Time, "lastUpdatedDateTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # If a solution version fails, the reason behind the failure.
+    member failure_reason : ::String, "failureReason"
+
+    define_shape_methods
+  end
+
+  class StartRecommenderRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the recommender to start.
+    member recommender_arn : ::String, "recommenderArn", required: true
+
+    define_shape_methods
+  end
+
+  class StartRecommenderResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the recommender you started.
+    member recommender_arn : ::String, "recommenderArn"
+
+    define_shape_methods
+  end
+
+  class StopRecommenderRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the recommender to stop.
+    member recommender_arn : ::String, "recommenderArn", required: true
+
+    define_shape_methods
+  end
+
+  class StopRecommenderResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the recommender you stopped.
+    member recommender_arn : ::String, "recommenderArn"
+
+    define_shape_methods
+  end
+
+  class StopSolutionVersionCreationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution version you want to
+    # stop creating.
+    member solution_version_arn : ::String, "solutionVersionArn", required: true
+
+    define_shape_methods
+  end
+
+  # The optional metadata that you apply to resources to help you categorize
+  # and organize them. Each tag consists of a key and an optional value,
+  # both of which you define. For more information see [Tagging Amazon
+  # Personalize
+  # resources](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html).
+  class Tag
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # One part of a key-value pair that makes up a tag. A key is a general
+    # label that acts like a category for more specific tag values.
+    member tag_key : ::String, "tagKey", required: true
+
+    # **Required.**
+    # The optional part of a key-value pair that makes up a tag. A value
+    # acts as a descriptor within a tag category (key).
+    member tag_value : ::String, "tagValue", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " tag_key="
+      io << "[REDACTED]"
+      io << ", tag_value="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class TagResourceRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The resource's Amazon Resource Name (ARN).
+    member resource_arn : ::String, "resourceArn", required: true
+
+    # **Required.**
+    # Tags to apply to the resource. For more information see [Tagging
+    # Amazon Personalize
+    # resources](https://docs.aws.amazon.com/personalize/latest/dg/tagging-resources.html).
+    member tags : ::Array(AWS::Personalize::Tag), "tags", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " resource_arn="
+      @resource_arn.inspect(io)
+      io << ", tags="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class TagResourceResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  # The configuration details for generating themes with a batch inference
+  # job.
+  class ThemeGenerationConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # Fields used to generate descriptive themes for a batch inference job.
+    member fields_for_theme_generation : AWS::Personalize::FieldsForThemeGeneration, "fieldsForThemeGeneration", required: true
+
+    define_shape_methods
+  end
+
+  struct TooManyTagKeysExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # The request contains more tag keys than can be associated with a
+  # resource (50 tag keys per resource).
+  class TooManyTagKeysException < ServiceError
+    json_error TooManyTagKeysExceptionPayload, message: message, message_key: "message"
+  end
+
+  struct TooManyTagsExceptionPayload
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    member message : ::String, "message"
+
+    define_shape_methods
+  end
+
+  # You have exceeded the maximum number of tags you can apply to this
+  # resource.
+  class TooManyTagsException < ServiceError
+    json_error TooManyTagsExceptionPayload, message: message, message_key: "message"
+  end
+
+  # The training data configuration to use when creating a domain
+  # recommender or custom solution version (trained model).
+  class TrainingDataConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Specifies the columns to exclude from training. Each key is a dataset
+    # type, and each value is a list of columns. Exclude columns to control
+    # what data Amazon Personalize uses to generate recommendations.
+    #
+    # For example, you might have a column that you want to use only to
+    # filter recommendations. You can exclude this column from training and
+    # Amazon Personalize considers it only when filtering.
+    member excluded_dataset_columns : ::Hash(::String, ::Array(::String)), "excludedDatasetColumns"
+
+    # A map that specifies which columns to include from each dataset during
+    # training. The map can contain up to 3 entries, where each key is a
+    # dataset name (maximum length of 256 characters, must contain only
+    # letters and underscores) and each value is an array of up to 50 column
+    # names. Column names can be up to 150 characters long, must start with
+    # a letter or underscore, and can contain only letters, numbers, and
+    # underscores.
+    member included_dataset_columns : ::Hash(::String, ::Array(::String)), "includedDatasetColumns"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::TrainingMode, TrainingMode,
+    {Full, "FULL", ""},
+    {Update, "UPDATE", ""},
+    {Autotrain, "AUTOTRAIN", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::Personalize::TrainingType, TrainingType,
+    {Automatic, "AUTOMATIC", ""},
+    {Manual, "MANUAL", ""},
+  )
+
+  # If hyperparameter optimization (HPO) was performed, contains the
+  # hyperparameter values of the best performing model.
+  class TunedHPOParams
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # A list of the hyperparameter values of the best performing model.
+    member algorithm_hyper_parameters : ::Hash(::String, ::String), "algorithmHyperParameters"
+
+    define_shape_methods
+  end
+
+  class UntagResourceRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The resource's Amazon Resource Name (ARN).
+    member resource_arn : ::String, "resourceArn", required: true
+
+    # **Required.**
+    # The keys of the tags to be removed.
+    member tag_keys : ::Array(::String), "tagKeys", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " resource_arn="
+      @resource_arn.inspect(io)
+      io << ", tag_keys="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class UntagResourceResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  class UpdateCampaignRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the campaign.
+    member campaign_arn : ::String, "campaignArn", required: true
+
+    # The Amazon Resource Name (ARN) of a new model to deploy. To specify
+    # the latest solution version of your solution, specify the ARN of your
+    # *solution* in `SolutionArn/$LATEST` format. You must use this format
+    # if you set `syncWithLatestSolutionVersion` to `True` in the
+    # [CampaignConfig](https://docs.aws.amazon.com/personalize/latest/dg/API_CampaignConfig.html).
+    #
+    # To deploy a model that isn't the latest solution version of your
+    # solution, specify the ARN of the solution version.
+    #
+    # For more information about automatic campaign updates, see [Enabling
+    # automatic campaign
+    # updates](https://docs.aws.amazon.com/personalize/latest/dg/campaigns.html#create-campaign-automatic-latest-sv-update).
+    member solution_version_arn : ::String, "solutionVersionArn"
+
+    # Specifies the requested minimum provisioned transactions
+    # (recommendations) per second that Amazon Personalize will support. A
+    # high `minProvisionedTPS` will increase your bill. We recommend
+    # starting with 1 for `minProvisionedTPS` (the default). Track your
+    # usage using Amazon CloudWatch metrics, and increase the
+    # `minProvisionedTPS` as necessary.
+    member min_provisioned_tps : ::Int32, "minProvisionedTPS"
+
+    # The configuration details of a campaign.
+    member campaign_config : AWS::Personalize::CampaignConfig, "campaignConfig"
+
+    define_shape_methods
+  end
+
+  class UpdateCampaignResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The same campaign ARN as given in the request.
+    member campaign_arn : ::String, "campaignArn"
+
+    define_shape_methods
+  end
+
+  class UpdateDatasetRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dataset that you want to update.
+    member dataset_arn : ::String, "datasetArn", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the new schema you want use.
+    member schema_arn : ::String, "schemaArn", required: true
+
+    define_shape_methods
+  end
+
+  class UpdateDatasetResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the dataset you updated.
+    member dataset_arn : ::String, "datasetArn"
+
+    define_shape_methods
+  end
+
+  class UpdateMetricAttributionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # Add new metric attributes to the metric attribution.
+    member add_metrics : ::Array(AWS::Personalize::MetricAttribute), "addMetrics"
+
+    # Remove metric attributes from the metric attribution.
+    member remove_metrics : ::Array(::String), "removeMetrics"
+
+    # An output config for the metric attribution.
+    member metrics_output_config : AWS::Personalize::MetricAttributionOutput, "metricsOutputConfig"
+
+    # The Amazon Resource Name (ARN) for the metric attribution to update.
+    member metric_attribution_arn : ::String, "metricAttributionArn"
+
+    define_shape_methods
+  end
+
+  class UpdateMetricAttributionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) for the metric attribution that you
+    # updated.
+    member metric_attribution_arn : ::String, "metricAttributionArn"
+
+    define_shape_methods
+  end
+
+  class UpdateRecommenderRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the recommender to modify.
+    member recommender_arn : ::String, "recommenderArn", required: true
+
+    # **Required.**
+    # The configuration details of the recommender.
+    member recommender_config : AWS::Personalize::RecommenderConfig, "recommenderConfig", required: true
+
+    define_shape_methods
+  end
+
+  class UpdateRecommenderResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The same recommender Amazon Resource Name (ARN) as given in the
+    # request.
+    member recommender_arn : ::String, "recommenderArn"
+
+    define_shape_methods
+  end
+
+  class UpdateSolutionRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the solution to update.
+    member solution_arn : ::String, "solutionArn", required: true
+
+    # Whether the solution uses automatic training to create new solution
+    # versions (trained models). You can change the training frequency by
+    # specifying a `schedulingExpression` in the `AutoTrainingConfig` as
+    # part of solution configuration.
+    #
+    # If you turn on automatic training, the first automatic training starts
+    # within one hour after the solution update completes. If you manually
+    # create a solution version within the hour, the solution skips the
+    # first automatic training. For more information about automatic
+    # training, see [Configuring automatic
+    # training](https://docs.aws.amazon.com/personalize/latest/dg/solution-config-auto-training.html).
+    #
+    # After training starts, you can get the solution version's Amazon
+    # Resource Name (ARN) with the
+    # [ListSolutionVersions](https://docs.aws.amazon.com/personalize/latest/dg/API_ListSolutionVersions.html)
+    # API operation. To get its status, use the
+    # [DescribeSolutionVersion](https://docs.aws.amazon.com/personalize/latest/dg/API_DescribeSolutionVersion.html).
+    member perform_auto_training : ::Bool, "performAutoTraining"
+
+    # Whether to perform incremental training updates on your model. When
+    # enabled, this allows the model to learn from new data more frequently
+    # without requiring full retraining, which enables near real-time
+    # personalization. This parameter is supported only for solutions that
+    # use the semantic-similarity recipe.
+    member perform_incremental_update : ::Bool, "performIncrementalUpdate"
+
+    # The new configuration details of the solution.
+    member solution_update_config : AWS::Personalize::SolutionUpdateConfig, "solutionUpdateConfig"
+
+    define_shape_methods
+  end
+
+  class UpdateSolutionResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The same solution Amazon Resource Name (ARN) as given in the request.
+    member solution_arn : ::String, "solutionArn"
+
+    define_shape_methods
+  end
+end
