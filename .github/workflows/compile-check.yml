@@ -1,0 +1,34 @@
+# Type-checks every operation of every service (src/aws-sdk/compile_check),
+# which the spec suite doesn't: Crystal only checks method bodies that a
+# program instantiates. Weekly and on demand, since it compiles every
+# service (about 470 programs).
+name: Compile check
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CRYSTAL_VERSION: "1.22.3"
+
+jobs:
+  compile-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      # The largest services peak around 4 GB each, so three at a time
+      # fit a standard runner's 16 GB.
+      - run: scripts/compile_check_fleet.sh -j 3
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: compile-check-logs
+          path: /tmp/cc-fleet

@@ -1,0 +1,89 @@
+# Format, generated-code freshness, specs and the emulator integration
+# suite, on every push to main and every pull request. Each spec group
+# fits a standard runner (it peaks at about 7 GB). Only the
+# `generated` job needs the api-models-aws submodule: the specs read
+# the committed generated code.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CRYSTAL_VERSION: "1.22.3"
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      - run: crystal tool format --check src spec scripts
+
+  # The committed services, protocol tests and endpoint tests must be
+  # exactly what the generator produces from the pinned models.
+  generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      - run: crystal run src/codegen/generate.cr
+      - name: Check the generated code is committed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short | head -50
+            echo "::error::Generated code is out of date: run \`crystal run src/codegen/generate.cr\` and commit the result."
+            exit 1
+          fi
+
+  specs:
+    name: specs (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [codegen, fixtures, runtime]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+          annotate: true
+      - run: shards install
+      - run: scripts/run_specs.sh ${{ matrix.group }}
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+          annotate: true
+      - run: shards install
+      # The pinned emulator release, verified and extracted by
+      # scripts/install_emulator.sh (~1.4 GB extracted).
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/aws-emulator
+          key: aws-emulator-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/aws_emulator_version') }}
+      - run: scripts/emulator_test.sh

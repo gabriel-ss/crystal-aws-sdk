@@ -389,6 +389,9 @@ crystal spec spec/protocol_tests/
 # Run every spec. This takes about 16 GB of memory.
 crystal spec
 
+# Run them in the groups CI uses, which need less.
+scripts/run_specs.sh all
+
 # Check every generated service.
 scripts/compile_check_fleet.sh
 
