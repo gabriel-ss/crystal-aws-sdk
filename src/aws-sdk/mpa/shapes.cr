@@ -321,6 +321,7 @@ module AWS::MPA
     {UpdateFailedApproval, "UPDATE_FAILED_APPROVAL", ""},
     {UpdateFailedActivation, "UPDATE_FAILED_ACTIVATION", ""},
     {UpdateFailedValidation, "UPDATE_FAILED_VALIDATION", ""},
+    {DeletePendingLocking, "DELETE_PENDING_LOCKING", ""},
     {DeletePendingApproval, "DELETE_PENDING_APPROVAL", ""},
     {DeleteFailedApproval, "DELETE_FAILED_APPROVAL", ""},
     {DeleteFailedValidation, "DELETE_FAILED_VALIDATION", ""},
@@ -579,6 +580,18 @@ module AWS::MPA
     define_shape_methods
   end
 
+  # Contains details about a service that prevented an approval team from
+  # being deleted.
+  class DeletionFailureDetail
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The name of the service that prevented the team from being deleted.
+    member service_name : ::String, "ServiceName"
+
+    define_shape_methods
+  end
+
   # Contains the filter to apply to requests. You can specify up to 10
   # filters for a request.
   class Filter
@@ -702,6 +715,11 @@ module AWS::MPA
     # the team, if applicable.
     member pending_update : AWS::MPA::PendingUpdate, "PendingUpdate"
 
+    # An array of `DeletionFailureDetail` objects. Contains details about
+    # the services that prevented the team from being deleted. Returned only
+    # when the team's status code is `DELETE_FAILED_VALIDATION`.
+    member deletion_failure_details : ::Array(AWS::MPA::DeletionFailureDetail), "DeletionFailureDetails"
+
     define_shape_methods
 
     def inspect(io : ::IO) : ::Nil
@@ -736,6 +754,8 @@ module AWS::MPA
       @last_update_time.inspect(io)
       io << ", pending_update="
       @pending_update.inspect(io)
+      io << ", deletion_failure_details="
+      @deletion_failure_details.inspect(io)
       io << ">"
     end
   end

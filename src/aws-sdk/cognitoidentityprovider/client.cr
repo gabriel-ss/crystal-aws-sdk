@@ -35,6 +35,9 @@ module AWS::CognitoIdentityProvider
     # Creates a new client secret for an existing confidential user pool app
     # client. Supports up to 2 active secrets per app client for
     # zero-downtime credential rotation workflows.
+    #
+    # `DescribeUserPoolClient` and `UpdateUserPoolClient` don't return
+    # secrets that you add with this operation.
     json_operation add_user_pool_client_secret, "AddUserPoolClientSecret", ::AWS::CognitoIdentityProvider::AddUserPoolClientSecretRequest, ::AWS::CognitoIdentityProvider::AddUserPoolClientSecretResponse,
       errors: [AccessDeniedException, InternalServerException, InvalidParameterException, LimitExceededException, ResourceNotFoundException, TooManyRequestsException],
       traits: {response_contains_sensitive: true}
@@ -925,6 +928,41 @@ module AWS::CognitoIdentityProvider
     json_operation admin_user_global_sign_out, "AdminUserGlobalSignOut", ::AWS::CognitoIdentityProvider::AdminUserGlobalSignOutRequest, ::AWS::CognitoIdentityProvider::AdminUserGlobalSignOutResponse,
       errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException, UserNotFoundException]
 
+    # Assigns an Amazon Cognito managed login branding style to an app
+    # client. The app client then displays that style in managed login. You
+    # can assign one style to multiple app clients and reuse a single style
+    # across your user pool.
+    #
+    # When the app client currently displays another style, this operation
+    # moves it to the requested style in one step, so that managed login is
+    # never without a style. The style that the app client left remains in
+    # your user pool, even when it has no other app clients. You can assign
+    # it to app clients again, or delete it.
+    #
+    # When the app client already displays the requested style, this
+    # operation changes nothing and returns the existing assignment.
+    #
+    # You can assign a style to a maximum of 100 app clients. For more
+    # information about quotas, see [Quotas in Amazon
+    # Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html).
+    #
+    # **Note:**
+    #
+    # Amazon Cognito evaluates Identity and Access Management (IAM) policies
+    # in requests for this API operation. For this operation, you must use
+    # IAM credentials to authorize requests, and you must grant yourself the
+    # corresponding IAM permission in a policy.
+    #
+    # **Learn more**
+    #
+    # - [Signing Amazon Web Services API
+    #   Requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html)
+    # - [Using the Amazon Cognito user pools API and user pool
+    #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
+    json_operation associate_managed_login_branding, "AssociateManagedLoginBranding", ::AWS::CognitoIdentityProvider::AssociateManagedLoginBrandingRequest, ::AWS::CognitoIdentityProvider::AssociateManagedLoginBrandingResponse,
+      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException],
+      traits: {response_contains_sensitive: true}
+
     # Begins setup of time-based one-time password (TOTP) multi-factor
     # authentication (MFA) for a user, with a unique private key that Amazon
     # Cognito generates and returns in the API response. You can authorize
@@ -947,6 +985,49 @@ module AWS::CognitoIdentityProvider
     json_operation associate_software_token, "AssociateSoftwareToken", ::AWS::CognitoIdentityProvider::AssociateSoftwareTokenRequest, ::AWS::CognitoIdentityProvider::AssociateSoftwareTokenResponse,
       errors: [ConcurrentModificationException, ForbiddenException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, SoftwareTokenMFANotFoundException],
       traits: {unsigned: true, response_contains_sensitive: true}
+
+    # Assigns a set of Amazon Cognito terms documents to an app client. The
+    # app client then displays links to those documents in the sign-up page
+    # of managed login. You can assign one set of terms documents to
+    # multiple app clients and reuse a single set across your user pool.
+    #
+    # An app client displays one set of terms documents for each
+    # `TermsName`, for example one `terms-of-use` document and one
+    # `privacy-policy` document. When the app client is already assigned
+    # another set with the same `TermsName`, this operation moves it to the
+    # requested set in one step. The set that the app client left remains in
+    # your user pool, even when it has no other app clients. You can assign
+    # it to app clients again, or delete it.
+    #
+    # When the `TermsName` differs, the app client keeps its existing
+    # assignment and gains an additional one.
+    #
+    # When the app client is already assigned the requested terms documents,
+    # this operation changes nothing and returns the existing assignment.
+    #
+    # You can assign a set of terms documents to a maximum of 100 app
+    # clients. For more information about quotas, see [Quotas in Amazon
+    # Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html).
+    #
+    # For more information, see [Terms
+    # documents](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-terms-documents).
+    #
+    # **Note:**
+    #
+    # Amazon Cognito evaluates Identity and Access Management (IAM) policies
+    # in requests for this API operation. For this operation, you must use
+    # IAM credentials to authorize requests, and you must grant yourself the
+    # corresponding IAM permission in a policy.
+    #
+    # **Learn more**
+    #
+    # - [Signing Amazon Web Services API
+    #   Requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html)
+    # - [Using the Amazon Cognito user pools API and user pool
+    #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
+    json_operation associate_terms, "AssociateTerms", ::AWS::CognitoIdentityProvider::AssociateTermsRequest, ::AWS::CognitoIdentityProvider::AssociateTermsResponse,
+      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException],
+      traits: {response_contains_sensitive: true}
 
     # Cancels a point-in-time recovery of a user pool before Amazon Cognito
     # applies any changes. You can cancel a recovery when its status is
@@ -1066,9 +1147,9 @@ module AWS::CognitoIdentityProvider
       traits: {unsigned: true, response_contains_sensitive: true}
 
     # Creates a Client ID Metadata Document (CIMD) policy for an app client.
-    # A CIMD policy lets OAuth clients identify themselves to your user pool
-    # with an HTTPS URL as their client ID. Amazon Cognito retrieves the
-    # client metadata document from that URL and accepts the client only
+    # With a CIMD policy, OAuth clients can identify themselves to your user
+    # pool with an HTTPS URL as their client ID. Amazon Cognito retrieves
+    # the client metadata document from that URL and accepts the client only
     # when the URL matches one of the URL patterns in the policy.
     #
     # **Note:**
@@ -1131,9 +1212,13 @@ module AWS::CognitoIdentityProvider
     json_operation create_identity_provider, "CreateIdentityProvider", ::AWS::CognitoIdentityProvider::CreateIdentityProviderRequest, ::AWS::CognitoIdentityProvider::CreateIdentityProviderResponse,
       errors: [DuplicateProviderException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException]
 
-    # Creates a new set of branding settings for a user pool style and
-    # associates it with an app client. This operation is the programmatic
-    # option for the creation of a new style in the branding editor.
+    # Creates a new set of branding settings for a user pool style in Amazon
+    # Cognito. This operation programmatically creates a new style in the
+    # branding editor.
+    #
+    # To assign the new style to an app client immediately, provide a
+    # `ClientId`. To create a style that you want to assign to app clients
+    # later, omit `ClientId` and then assign the style with .
     #
     # Provides values for UI customization in a `Settings` JSON object and
     # image files in an `Assets` array. To send the JSON object `Document`
@@ -1187,10 +1272,15 @@ module AWS::CognitoIdentityProvider
     json_operation create_resource_server, "CreateResourceServer", ::AWS::CognitoIdentityProvider::CreateResourceServerRequest, ::AWS::CognitoIdentityProvider::CreateResourceServerResponse,
       errors: [InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
 
-    # Creates terms documents for the requested app client. When Terms and
-    # conditions and Privacy policy documents are configured, the app client
-    # displays links to them in the sign-up page of managed login for the
-    # app client.
+    # Creates terms documents in an Amazon Cognito user pool. When Terms and
+    # conditions and Privacy policy documents are configured, an app client
+    # that is assigned them displays links to them in the sign-up page of
+    # managed login for the app client.
+    #
+    # To assign the new terms documents to an app client immediately,
+    # provide a `ClientId`. To create terms documents that you want to
+    # assign to app clients later, omit `ClientId` and then assign them with
+    # .
     #
     # You can provide URLs for terms documents in the languages that are
     # supported by [managed login
@@ -1221,8 +1311,7 @@ module AWS::CognitoIdentityProvider
     # - [Using the Amazon Cognito user pools API and user pool
     #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
     json_operation create_terms, "CreateTerms", ::AWS::CognitoIdentityProvider::CreateTermsRequest, ::AWS::CognitoIdentityProvider::CreateTermsResponse,
-      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TermsExistsException, TooManyRequestsException],
-      traits: {response_contains_sensitive: true}
+      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TermsExistsException, TooManyRequestsException]
 
     # Creates a user import job. You can import users into user pools from a
     # comma-separated values (CSV) file without adding Amazon Cognito MAU
@@ -1445,6 +1534,11 @@ module AWS::CognitoIdentityProvider
     #
     # **Note:**
     #
+    # You can't delete a style that more than one app client displays.
+    # Remove the additional assignments with before you delete the style.
+    #
+    # **Note:**
+    #
     # Amazon Cognito evaluates Identity and Access Management (IAM) policies
     # in requests for this API operation. For this operation, you must use
     # IAM credentials to authorize requests, and you must grant yourself the
@@ -1486,6 +1580,12 @@ module AWS::CognitoIdentityProvider
 
     # Deletes the terms documents with the requested ID from your app
     # client.
+    #
+    # **Note:**
+    #
+    # You can't delete terms documents that more than one app client
+    # displays. Remove the additional assignments with before you delete the
+    # documents.
     #
     # **Note:**
     #
@@ -1561,11 +1661,22 @@ module AWS::CognitoIdentityProvider
 
     # Deletes a user pool app client. After you delete an app client, users
     # can no longer sign in to the associated application.
+    #
+    # **Note:**
+    #
+    # Deleting an app client doesn't delete the managed login branding style
+    # or the terms documents that the app client displayed. Those resources
+    # remain in your user pool, and you can assign them to other app clients
+    # or delete them.
     json_operation delete_user_pool_client, "DeleteUserPoolClient", ::AWS::CognitoIdentityProvider::DeleteUserPoolClientRequest, nil, return_type: Nil,
       errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
 
     # Deletes a specific client secret from a user pool app client. You
     # cannot delete the last remaining secret for an app client.
+    #
+    # When you delete the secret that the app client had when you created
+    # it, `DescribeUserPoolClient` and `UpdateUserPoolClient` no longer
+    # return `ClientSecret` for the app client.
     json_operation delete_user_pool_client_secret, "DeleteUserPoolClientSecret", ::AWS::CognitoIdentityProvider::DeleteUserPoolClientSecretRequest, ::AWS::CognitoIdentityProvider::DeleteUserPoolClientSecretResponse,
       errors: [InternalServerException, InvalidParameterException, LimitExceededException, ResourceNotFoundException, TooManyRequestsException]
 
@@ -1706,8 +1817,7 @@ module AWS::CognitoIdentityProvider
     # - [Using the Amazon Cognito user pools API and user pool
     #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
     json_operation describe_terms, "DescribeTerms", ::AWS::CognitoIdentityProvider::DescribeTermsRequest, ::AWS::CognitoIdentityProvider::DescribeTermsResponse,
-      errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException],
-      traits: {response_contains_sensitive: true}
+      errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
 
     # Returns details for the terms documents that are associated with an
     # app client, identified by the app client ID, user pool ID, and terms
@@ -1734,8 +1844,7 @@ module AWS::CognitoIdentityProvider
     # - [Using the Amazon Cognito user pools API and user pool
     #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
     json_operation describe_terms_by_client, "DescribeTermsByClient", ::AWS::CognitoIdentityProvider::DescribeTermsByClientRequest, ::AWS::CognitoIdentityProvider::DescribeTermsByClientResponse,
-      errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException],
-      traits: {response_contains_sensitive: true}
+      errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
 
     # Describes a user import job. For more information about user CSV
     # import, see [Importing users from a CSV
@@ -1768,6 +1877,15 @@ module AWS::CognitoIdentityProvider
     # and programmatically replicate the configuration to another app
     # client. For more information about app clients, see [App
     # clients](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html).
+    #
+    # The response includes `ClientSecret` only when Amazon Cognito
+    # generated the app client's original secret and you haven't deleted it.
+    # The response doesn't include custom secrets that you provided, or
+    # secrets that you added with `AddUserPoolClientSecret`. After you
+    # delete the original secret with `DeleteUserPoolClientSecret`, the
+    # response doesn't include `ClientSecret`. To get the IDs and creation
+    # dates of all of an app client's secrets without their values, use
+    # `ListUserPoolClientSecrets`.
     #
     # **Note:**
     #
@@ -1812,6 +1930,67 @@ module AWS::CognitoIdentityProvider
     #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
     json_operation describe_user_pool_domain, "DescribeUserPoolDomain", ::AWS::CognitoIdentityProvider::DescribeUserPoolDomainRequest, ::AWS::CognitoIdentityProvider::DescribeUserPoolDomainResponse,
       errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException]
+
+    # Removes the assignment of a managed login branding style from an app
+    # client. The app client then displays the default Amazon Cognito style
+    # in managed login.
+    #
+    # The branding style remains in your user pool, even when the requested
+    # app client was its last one. You can assign it to app clients again,
+    # or delete it with .
+    #
+    # When the requested app client doesn't display the requested style,
+    # this operation changes nothing and succeeds. When the requested style
+    # doesn't exist, this operation returns a `ResourceNotFoundException`
+    # error.
+    #
+    # **Note:**
+    #
+    # Amazon Cognito evaluates Identity and Access Management (IAM) policies
+    # in requests for this API operation. For this operation, you must use
+    # IAM credentials to authorize requests, and you must grant yourself the
+    # corresponding IAM permission in a policy.
+    #
+    # **Learn more**
+    #
+    # - [Signing Amazon Web Services API
+    #   Requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html)
+    # - [Using the Amazon Cognito user pools API and user pool
+    #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
+    json_operation disassociate_managed_login_branding, "DisassociateManagedLoginBranding", ::AWS::CognitoIdentityProvider::DisassociateManagedLoginBrandingRequest, ::AWS::CognitoIdentityProvider::DisassociateManagedLoginBrandingResponse,
+      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
+
+    # Removes the assignment of a set of terms documents from an app client.
+    # The sign-up page of managed login for the app client stops displaying
+    # links to those documents.
+    #
+    # The terms documents remain in your user pool, even when the requested
+    # app client was their last one. You can assign them to app clients
+    # again, or delete them with .
+    #
+    # When the requested app client isn't assigned the requested terms
+    # documents, this operation changes nothing and succeeds. When the
+    # requested terms documents don't exist, this operation returns a
+    # `ResourceNotFoundException` error.
+    #
+    # For more information, see [Terms
+    # documents](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-terms-documents).
+    #
+    # **Note:**
+    #
+    # Amazon Cognito evaluates Identity and Access Management (IAM) policies
+    # in requests for this API operation. For this operation, you must use
+    # IAM credentials to authorize requests, and you must grant yourself the
+    # corresponding IAM permission in a policy.
+    #
+    # **Learn more**
+    #
+    # - [Signing Amazon Web Services API
+    #   Requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html)
+    # - [Using the Amazon Cognito user pools API and user pool
+    #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
+    json_operation disassociate_terms, "DisassociateTerms", ::AWS::CognitoIdentityProvider::DisassociateTermsRequest, ::AWS::CognitoIdentityProvider::DisassociateTermsResponse,
+      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
 
     # Given a device key, deletes a remembered device as the currently
     # signed-in user. For more information about device authentication, see
@@ -2520,6 +2699,56 @@ module AWS::CognitoIdentityProvider
     json_operation list_identity_providers, "ListIdentityProviders", ::AWS::CognitoIdentityProvider::ListIdentityProvidersRequest, ::AWS::CognitoIdentityProvider::ListIdentityProvidersResponse,
       errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, ResourceNotFoundException, TooManyRequestsException]
 
+    # Returns the app clients that display a managed login branding style.
+    # Results are paginated. To retrieve additional results, present the
+    # pagination token from the response in a new request with the same
+    # parameters.
+    #
+    # A pagination token is bound to the user pool and the branding style
+    # that you requested it with. To list the app clients of another style,
+    # start a new request without a pagination token.
+    #
+    # When the requested style doesn't exist in the requested user pool,
+    # this operation returns a `ResourceNotFoundException` error.
+    #
+    # **Note:**
+    #
+    # Amazon Cognito evaluates Identity and Access Management (IAM) policies
+    # in requests for this API operation. For this operation, you must use
+    # IAM credentials to authorize requests, and you must grant yourself the
+    # corresponding IAM permission in a policy.
+    #
+    # **Learn more**
+    #
+    # - [Signing Amazon Web Services API
+    #   Requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html)
+    # - [Using the Amazon Cognito user pools API and user pool
+    #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
+    json_operation list_managed_login_branding_associations, "ListManagedLoginBrandingAssociations", ::AWS::CognitoIdentityProvider::ListManagedLoginBrandingAssociationsRequest, ::AWS::CognitoIdentityProvider::ListManagedLoginBrandingAssociationsResponse,
+      errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException],
+      traits: {response_contains_sensitive: true}
+
+    # Returns the managed login branding styles in a user pool, with a
+    # summary of each. Results are paginated. To retrieve additional
+    # results, present the pagination token from the response in a new
+    # request with the same parameters.
+    #
+    # **Note:**
+    #
+    # Amazon Cognito evaluates Identity and Access Management (IAM) policies
+    # in requests for this API operation. For this operation, you must use
+    # IAM credentials to authorize requests, and you must grant yourself the
+    # corresponding IAM permission in a policy.
+    #
+    # **Learn more**
+    #
+    # - [Signing Amazon Web Services API
+    #   Requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html)
+    # - [Using the Amazon Cognito user pools API and user pool
+    #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
+    json_operation list_managed_login_brandings, "ListManagedLoginBrandings", ::AWS::CognitoIdentityProvider::ListManagedLoginBrandingsRequest, ::AWS::CognitoIdentityProvider::ListManagedLoginBrandingsResponse,
+      errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
+
     # Lists the point-in-time recoveries of a user pool, including the
     # active recovery and past recoveries. The response lists the most
     # recent recoveries first and doesn't include recovery previews. To get
@@ -2585,6 +2814,37 @@ module AWS::CognitoIdentityProvider
     #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
     json_operation list_terms, "ListTerms", ::AWS::CognitoIdentityProvider::ListTermsRequest, ::AWS::CognitoIdentityProvider::ListTermsResponse,
       errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException]
+
+    # Returns the app clients that display a set of terms documents. Results
+    # are paginated. To retrieve additional results, present the pagination
+    # token from the response in a new request with the same parameters.
+    #
+    # A pagination token is bound to the user pool and the terms documents
+    # that you requested it with. To list the app clients of another set of
+    # terms documents, start a new request without a pagination token.
+    #
+    # When the requested terms documents don't exist in the requested user
+    # pool, this operation returns a `ResourceNotFoundException` error.
+    #
+    # For more information, see [Terms
+    # documents](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-terms-documents).
+    #
+    # **Note:**
+    #
+    # Amazon Cognito evaluates Identity and Access Management (IAM) policies
+    # in requests for this API operation. For this operation, you must use
+    # IAM credentials to authorize requests, and you must grant yourself the
+    # corresponding IAM permission in a policy.
+    #
+    # **Learn more**
+    #
+    # - [Signing Amazon Web Services API
+    #   Requests](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_aws-signing.html)
+    # - [Using the Amazon Cognito user pools API and user pool
+    #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
+    json_operation list_terms_associations, "ListTermsAssociations", ::AWS::CognitoIdentityProvider::ListTermsAssociationsRequest, ::AWS::CognitoIdentityProvider::ListTermsAssociationsResponse,
+      errors: [InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException],
+      traits: {response_contains_sensitive: true}
 
     # Given a user pool ID, returns user import jobs and their details.
     # Import jobs are retained in user pool configuration so that you can
@@ -3211,8 +3471,8 @@ module AWS::CognitoIdentityProvider
       errors: [ConcurrentModificationException, FeatureUnavailableInTierException, InternalErrorException, InvalidParameterException, LimitExceededException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TooManyRequestsException],
       traits: {response_contains_sensitive: true}
 
-    # Changes the cache state of a client metadata document URL for a client
-    # ID metadata document (CIMD) policy. Refresh a URL to make Amazon
+    # Changes the cache state of a client metadata document URL for a Client
+    # ID Metadata Document (CIMD) policy. Refresh a URL to make Amazon
     # Cognito retrieve the client metadata document again, or invalidate it
     # to remove the cached document.
     #
@@ -3335,9 +3595,10 @@ module AWS::CognitoIdentityProvider
     # be between the default limit and your account-level maximum limit in
     # Service Quotas.
     #
-    # Managed login user pools don't support adjustments to the
-    # `UserAuthentication` or `UserFederation` categories. To increase these
-    # limits, submit a Service Quotas increase request.
+    # If you use managed login user pools, submit an Amazon Web Services
+    # Support case and receive Amazon Cognito approval before you adjust the
+    # `UserAuthentication` or `UserFederation` categories. Without approval,
+    # adjustments succeed but don't apply to managed login.
     #
     # **Note:**
     #
@@ -3403,6 +3664,13 @@ module AWS::CognitoIdentityProvider
     #
     # **Note:**
     #
+    # You can't rename terms documents that more than one app client
+    # displays. To give an app client terms documents with a different name,
+    # assign it another set of documents with . To change where the current
+    # documents point, update `Links`.
+    #
+    # **Note:**
+    #
     # Amazon Cognito evaluates Identity and Access Management (IAM) policies
     # in requests for this API operation. For this operation, you must use
     # IAM credentials to authorize requests, and you must grant yourself the
@@ -3415,8 +3683,7 @@ module AWS::CognitoIdentityProvider
     # - [Using the Amazon Cognito user pools API and user pool
     #   endpoints](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pools-API-operations.html)
     json_operation update_terms, "UpdateTerms", ::AWS::CognitoIdentityProvider::UpdateTermsRequest, ::AWS::CognitoIdentityProvider::UpdateTermsResponse,
-      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TermsExistsException, TooManyRequestsException],
-      traits: {response_contains_sensitive: true}
+      errors: [ConcurrentModificationException, InternalErrorException, InvalidParameterException, NotAuthorizedException, OperationNotEnabledException, ResourceNotFoundException, TermsExistsException, TooManyRequestsException]
 
     # Updates the currently signed-in user's attributes. To delete an
     # attribute from the user, submit the attribute in your API request with
@@ -3846,7 +4113,9 @@ module AWS::CognitoIdentityProvider
       {name: :admin_update_device_status, input: AdminUpdateDeviceStatusRequest, output: AdminUpdateDeviceStatusResponse, kind: :request},
       {name: :admin_update_user_attributes, input: AdminUpdateUserAttributesRequest, output: AdminUpdateUserAttributesResponse, kind: :request},
       {name: :admin_user_global_sign_out, input: AdminUserGlobalSignOutRequest, output: AdminUserGlobalSignOutResponse, kind: :request},
+      {name: :associate_managed_login_branding, input: AssociateManagedLoginBrandingRequest, output: AssociateManagedLoginBrandingResponse, kind: :request},
       {name: :associate_software_token, input: AssociateSoftwareTokenRequest, output: AssociateSoftwareTokenResponse, kind: :request},
+      {name: :associate_terms, input: AssociateTermsRequest, output: AssociateTermsResponse, kind: :request},
       {name: :cancel_point_in_time_recovery, input: CancelPointInTimeRecoveryRequest, output: CancelPointInTimeRecoveryResponse, kind: :request},
       {name: :change_password, input: ChangePasswordRequest, output: ChangePasswordResponse, kind: :request},
       {name: :complete_web_authn_registration, input: CompleteWebAuthnRegistrationRequest, output: CompleteWebAuthnRegistrationResponse, kind: :request},
@@ -3891,6 +4160,8 @@ module AWS::CognitoIdentityProvider
       {name: :describe_user_pool, input: DescribeUserPoolRequest, output: DescribeUserPoolResponse, kind: :request},
       {name: :describe_user_pool_client, input: DescribeUserPoolClientRequest, output: DescribeUserPoolClientResponse, kind: :request},
       {name: :describe_user_pool_domain, input: DescribeUserPoolDomainRequest, output: DescribeUserPoolDomainResponse, kind: :request},
+      {name: :disassociate_managed_login_branding, input: DisassociateManagedLoginBrandingRequest, output: DisassociateManagedLoginBrandingResponse, kind: :request},
+      {name: :disassociate_terms, input: DisassociateTermsRequest, output: DisassociateTermsResponse, kind: :request},
       {name: :forget_device, input: ForgetDeviceRequest, output: Nil, kind: :request},
       {name: :forgot_password, input: ForgotPasswordRequest, output: ForgotPasswordResponse, kind: :request},
       {name: :get_client_token, input: GetClientTokenRequest, output: GetClientTokenResponse, kind: :request},
@@ -3918,10 +4189,13 @@ module AWS::CognitoIdentityProvider
       {name: :list_devices, input: ListDevicesRequest, output: ListDevicesResponse, kind: :request},
       {name: :list_groups, input: ListGroupsRequest, output: ListGroupsResponse, kind: :request},
       {name: :list_identity_providers, input: ListIdentityProvidersRequest, output: ListIdentityProvidersResponse, kind: :request},
+      {name: :list_managed_login_branding_associations, input: ListManagedLoginBrandingAssociationsRequest, output: ListManagedLoginBrandingAssociationsResponse, kind: :request},
+      {name: :list_managed_login_brandings, input: ListManagedLoginBrandingsRequest, output: ListManagedLoginBrandingsResponse, kind: :request},
       {name: :list_point_in_time_recoveries, input: ListPointInTimeRecoveriesRequest, output: ListPointInTimeRecoveriesResponse, kind: :request},
       {name: :list_resource_servers, input: ListResourceServersRequest, output: ListResourceServersResponse, kind: :request},
       {name: :list_tags_for_resource, input: ListTagsForResourceRequest, output: ListTagsForResourceResponse, kind: :request},
       {name: :list_terms, input: ListTermsRequest, output: ListTermsResponse, kind: :request},
+      {name: :list_terms_associations, input: ListTermsAssociationsRequest, output: ListTermsAssociationsResponse, kind: :request},
       {name: :list_user_import_jobs, input: ListUserImportJobsRequest, output: ListUserImportJobsResponse, kind: :request},
       {name: :list_user_pool_clients, input: ListUserPoolClientsRequest, output: ListUserPoolClientsResponse, kind: :request},
       {name: :list_user_pool_client_secrets, input: ListUserPoolClientSecretsRequest, output: ListUserPoolClientSecretsResponse, kind: :request},

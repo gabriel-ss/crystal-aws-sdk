@@ -1186,55 +1186,94 @@ module AWS::BedrockAgentCoreControl
     rest_operation list_policy_summaries, "ListPolicySummaries", ::AWS::BedrockAgentCoreControl::ListPolicySummariesRequest, ::AWS::BedrockAgentCoreControl::ListPolicySummariesResponse, "GET", "/policy-engines/{policyEngineId}/policy-summaries", path_shape: "ListPolicySummariesRequest",
       errors: [AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException]
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Creates a new registry record within the specified registry. A
     # registry record represents an individual AI resource's metadata in the
     # registry. This could be an MCP server (and associated tools), A2A
     # agent, agent skill, or a custom resource with a custom schema.
     #
     # The record is processed asynchronously and returns HTTP 202 Accepted.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation create_registry_record, "CreateRegistryRecord", ::AWS::BedrockAgentCoreControl::CreateRegistryRecordRequest, ::AWS::BedrockAgentCoreControl::CreateRegistryRecordResponse, "POST", "/registries/{registryId}/records", path_shape: "CreateRegistryRecordRequest",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException],
       idempotency_token: true
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Retrieves information about a specific registry record.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation get_registry_record, "GetRegistryRecord", ::AWS::BedrockAgentCoreControl::GetRegistryRecordRequest, ::AWS::BedrockAgentCoreControl::GetRegistryRecordResponse, "GET", "/registries/{registryId}/records/{recordId}", path_shape: "GetRegistryRecordRequest",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
       traits: {response_contains_sensitive: true}
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Updates an existing registry record. This operation uses PATCH
     # semantics, so you only need to specify the fields you want to change.
     # The update is processed asynchronously and returns HTTP 202 Accepted.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation update_registry_record, "UpdateRegistryRecord", ::AWS::BedrockAgentCoreControl::UpdateRegistryRecordRequest, ::AWS::BedrockAgentCoreControl::UpdateRegistryRecordResponse, "PATCH", "/registries/{registryId}/records/{recordId}", path_shape: "UpdateRegistryRecordRequest",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
       traits: {response_contains_sensitive: true}
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Deletes a registry record. The record's status transitions to
     # `DELETING` and the record is removed asynchronously.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation delete_registry_record, "DeleteRegistryRecord", ::AWS::BedrockAgentCoreControl::DeleteRegistryRecordRequest, ::AWS::BedrockAgentCoreControl::DeleteRegistryRecordResponse, "DELETE", "/registries/{registryId}/records/{recordId}", path_shape: "DeleteRegistryRecordRequest",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException]
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Lists registry records within a registry. You can optionally filter
     # results using the `name`, `status`, and `descriptorType` parameters.
     # When multiple filters are specified, they are combined using AND
     # logic.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation list_registry_records, "ListRegistryRecords", ::AWS::BedrockAgentCoreControl::ListRegistryRecordsRequest, ::AWS::BedrockAgentCoreControl::ListRegistryRecordsResponse, "GET", "/registries/{registryId}/records", path_shape: "ListRegistryRecordsRequest",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
       traits: {response_contains_sensitive: true}
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Submits a registry record for approval. This transitions the record
     # from `DRAFT` status to `PENDING_APPROVAL` status. If the registry has
     # auto-approval enabled, the record is automatically approved.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation submit_registry_record_for_approval, "SubmitRegistryRecordForApproval", ::AWS::BedrockAgentCoreControl::SubmitRegistryRecordForApprovalRequest, ::AWS::BedrockAgentCoreControl::SubmitRegistryRecordForApprovalResponse, "POST", "/registries/{registryId}/records/{recordId}/submit-for-approval", path_shape: "SubmitRegistryRecordForApprovalRequest",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException]
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Updates the status of a registry record. Use this operation to
     # approve, reject, or deprecate a registry record.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation update_registry_record_status, "UpdateRegistryRecordStatus", ::AWS::BedrockAgentCoreControl::UpdateRegistryRecordStatusRequest, ::AWS::BedrockAgentCoreControl::UpdateRegistryRecordStatusResponse, "PATCH", "/registries/{registryId}/records/{recordId}/status", path_shape: "UpdateRegistryRecordStatusRequest",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException]
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Creates a new registry in your Amazon Web Services account. A registry
     # serves as a centralized catalog for organizing and managing registry
     # records, including MCP servers, A2A agents, agent skills, and custom
@@ -1242,32 +1281,53 @@ module AWS::BedrockAgentCoreControl
     #
     # If you specify `CUSTOM_JWT` as the `authorizerType`, you must provide
     # an `authorizerConfiguration`.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation create_registry, "CreateRegistry", ::AWS::BedrockAgentCoreControl::CreateRegistryRequest, ::AWS::BedrockAgentCoreControl::CreateRegistryResponse, "POST", "/registries",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ServiceQuotaExceededException, ThrottlingException, ValidationException],
       idempotency_token: true
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Retrieves information about a specific registry.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation get_registry, "GetRegistry", ::AWS::BedrockAgentCoreControl::GetRegistryRequest, ::AWS::BedrockAgentCoreControl::GetRegistryResponse, "GET", "/registries/{registryId}", path_shape: "GetRegistryRequest",
       errors: [AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
       traits: {response_contains_sensitive: true}
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Updates an existing registry. This operation uses PATCH semantics, so
     # you only need to specify the fields you want to change.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation update_registry, "UpdateRegistry", ::AWS::BedrockAgentCoreControl::UpdateRegistryRequest, ::AWS::BedrockAgentCoreControl::UpdateRegistryResponse, "PATCH", "/registries/{registryId}", path_shape: "UpdateRegistryRequest",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException],
       traits: {response_contains_sensitive: true}
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Deletes a registry. The registry must contain zero records before it
     # can be deleted. This operation initiates the deletion process
     # asynchronously.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation delete_registry, "DeleteRegistry", ::AWS::BedrockAgentCoreControl::DeleteRegistryRequest, ::AWS::BedrockAgentCoreControl::DeleteRegistryResponse, "DELETE", "/registries/{registryId}", path_shape: "DeleteRegistryRequest",
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException]
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Lists all registries in the account. You can optionally filter results
     # by status using the `status` parameter, or by authorizer type using
     # the `authorizerType` parameter.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation list_registries, "ListRegistries", ::AWS::BedrockAgentCoreControl::ListRegistriesRequest, ::AWS::BedrockAgentCoreControl::ListRegistriesResponse, "GET", "/registries",
       errors: [AccessDeniedException, InternalServerException, ThrottlingException, ValidationException],
       traits: {response_contains_sensitive: true}

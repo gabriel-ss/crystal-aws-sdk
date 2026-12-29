@@ -2,6 +2,6 @@
 module AWS
   # The aws/api-models-aws commit the service code was generated
   # from, and that commit's date.
-  MODELS_COMMIT = "fb6d69ae26df239994b063525a94519af8ef1392"
-  MODELS_DATE   = "2026-12-18"
+  MODELS_COMMIT = "8dd97016602c01c886e2753ed5f295812168ec99"
+  MODELS_DATE   = "2026-12-28"
 end

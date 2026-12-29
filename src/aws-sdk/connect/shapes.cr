@@ -127,11 +127,28 @@ module AWS::Connect
     define_shape_methods
   end
 
-  # Configuration settings for after contact work (ACW) timeout.
+  # Configuration settings for after contact work (ACW). These settings
+  # specify whether ACW begins when a contact ends, and how long it lasts.
   class AfterContactWorkConfig
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
+
+    # Specifies how after contact work (ACW) begins when a contact ends.
+    #
+    # - `ON` – ACW starts automatically when the contact ends. ACW ends
+    #   when the agent closes the contact. If `AfterContactWorkTimeLimit` is
+    #   greater than 0, ACW also ends when that limit elapses.
+    # - `OFF` – ACW does not start. The agent becomes available for the
+    #   next contact when the contact ends, and `AfterContactWorkTimeLimit`
+    #   is not applied.
+    # - `ON_DEMAND` – ACW does not start automatically. The agent becomes
+    #   available for the next contact, but can request ACW for the contact
+    #   that ended. `AfterContactWorkTimeLimit` applies to ACW that the
+    #   agent requests.
+    #
+    # If you don't specify a mode, the default is `ON`.
+    member after_contact_work_mode : (AWS::Connect::AfterContactWorkMode | ::String), "AfterContactWorkMode", converter: AWS::Connect::Converters::AfterContactWorkMode
 
     # The after contact work (ACW) timeout duration in seconds. Minimum: 1
     # second. Maximum: 2,000,000 seconds (24 days). For the CHAT channel,
@@ -139,7 +156,38 @@ module AWS::Connect
     # higher values end ACW after 90 minutes. For all channels, including
     # chat, you can enter 0 for an indefinite amount of time, meaning agents
     # must manually choose to end ACW.
-    member after_contact_work_time_limit : ::Int32, "AfterContactWorkTimeLimit", default: 0
+    #
+    # This value applies when `AfterContactWorkMode` is `ON`, and to ACW
+    # that the agent requests when the mode is `ON_DEMAND`. It is not
+    # applied when the mode is `OFF`.
+    #
+    # This parameter is optional. If you omit it in an `UpdateUserConfig`
+    # request, the stored value is unchanged. If you omit it in a
+    # `CreateUser` request, it is set to 0.
+    #
+    # **Note:**
+    #
+    # Newer Amazon Web Services SDK for Go v2, Rust, and Kotlin versions
+    # model this parameter as optional. Upgrading to one of these versions
+    # can cause compile errors in existing code.
+    #
+    # - Amazon Web Services SDK for Go v2 – The field type changes from
+    #   `int32` to `*int32`. Set it with `aws.Int32(n)` and read it with
+    #   `aws.ToInt32`.
+    # - Amazon Web Services SDK for Rust – The accessor returns `Option`
+    #   instead of `i32`. Builder calls are unchanged. Handle the returned
+    #   value, for example with `unwrap_or(0)`.
+    # - Amazon Web Services SDK for Kotlin – The property type changes
+    #   from `Int` to `Int?`. Assignments are unchanged. Handle the returned
+    #   value, for example with `?: 0`.
+    #
+    # The Amazon Web Services SDKs for Java, Python, JavaScript, and .NET,
+    # and the Amazon Web Services CLI, are not affected.
+    #
+    # We recommend that you set `AfterContactWorkTimeLimit` explicitly when
+    # you want a specific value, including 0 for indefinite ACW time. Treat
+    # a missing value in a response as not set.
+    member after_contact_work_time_limit : ::Int32, "AfterContactWorkTimeLimit"
 
     define_shape_methods
   end
@@ -167,6 +215,17 @@ module AWS::Connect
     define_shape_methods
   end
 
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AfterContactWorkHandling, AfterContactWorkHandling,
+    {Enabled, "ENABLED", ""},
+    {Disabled, "DISABLED", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AfterContactWorkMode, AfterContactWorkMode,
+    {On, "ON", ""},
+    {Off, "OFF", ""},
+    {OnDemand, "ON_DEMAND", ""},
+  )
+
   ::AWS::Core.define_aws_enum(::AWS::Connect::AgentAvailabilityTimer, AgentAvailabilityTimer,
     {TimeSinceLastActivity, "TIME_SINCE_LAST_ACTIVITY", ""},
     {TimeSinceLastInbound, "TIME_SINCE_LAST_INBOUND", ""},
@@ -181,6 +240,30 @@ module AWS::Connect
     # **Required.**
     # Information about traffic distributions.
     member distributions : ::Array(AWS::Connect::Distribution), "Distributions", required: true
+
+    define_shape_methods
+  end
+
+  # Information about how after contact work (ACW) is handled for a contact.
+  class AgentContactHandlingConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # Specifies whether after contact work (ACW) is enabled for this
+    # contact.
+    #
+    # - `ENABLED` – The agent enters ACW when the contact ends.
+    # - `DISABLED` – The agent does not enter ACW when the contact ends.
+    #   The agent becomes available for the next contact.
+    #
+    # This value applies only when the ACW mode of the agent is `ON_DEMAND`
+    # for the channel of the contact. If the mode is `ON_DEMAND` and this
+    # value is not set, the agent does not enter ACW.
+    #
+    # The `AfterContactWorkTimeLimit` value of the agent applies to ACW that
+    # is enabled for this contact.
+    member after_contact_work_handling : (AWS::Connect::AfterContactWorkHandling | ::String), "AfterContactWorkHandling", converter: AWS::Connect::Converters::AfterContactWorkHandling
 
     define_shape_methods
   end
@@ -640,6 +723,30 @@ module AWS::Connect
     {Discard, "DISCARD", ""},
   )
 
+  # The comparison operator of a boolean condition. Valid values: `IS_TRUE`
+  # | `IS_FALSE`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsBooleanConditionComparison, AnalyticsBooleanConditionComparison,
+    {IsTrue, "IS_TRUE", ""},
+    {IsFalse, "IS_FALSE", ""},
+  )
+
+  # A condition on a boolean value.
+  class AnalyticsBooleanFilterCondition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The filter key.
+    member key : ::String, "Key", required: true
+
+    # **Required.**
+    # The comparison operator. Valid values: `IS_TRUE` | `IS_FALSE`.
+    member comparison : (AWS::Connect::AnalyticsBooleanConditionComparison | ::String), "Comparison", converter: AWS::Connect::Converters::AnalyticsBooleanConditionComparison, required: true
+
+    define_shape_methods
+  end
+
   # The configuration for conversational analytics.
   class AnalyticsConfiguration
     include ::JSON::Serializable
@@ -665,6 +772,320 @@ module AWS::Connect
     # **Required.**
     # The rules configuration for conversational analytics.
     member rules_configuration : AWS::Connect::RulesConfiguration, "RulesConfiguration", required: true
+
+    define_shape_methods
+  end
+
+  # The full definition of an analytics dashboard.
+  class AnalyticsDashboardDefinition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dashboard.
+    member arn : ::String, "Arn", required: true
+
+    # **Required.**
+    # The identifier of the dashboard.
+    member id : ::String, "Id", required: true
+
+    # **Required.**
+    # The name of the dashboard.
+    member name : ::String, "Name", required: true
+
+    # **Required.**
+    # The status of the dashboard. Valid values: `PUBLISHED` | `SAVED`.
+    member status : (AWS::Connect::AnalyticsDashboardStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsDashboardStatus, required: true
+
+    # **Required.**
+    # The type of the dashboard. Valid values: `CUSTOMER_MANAGED` |
+    # `AWS_MANAGED`.
+    member type_ : (AWS::Connect::AnalyticsDashboardType | ::String), "Type", converter: AWS::Connect::Converters::AnalyticsDashboardType, required: true
+
+    # **Required.**
+    # The data segments of the dashboard.
+    member data_segments : ::Array(AWS::Connect::AnalyticsDataSegment), "DataSegments", required: true
+
+    # **Required.**
+    # The widgets on the dashboard.
+    member widgets : ::Array(AWS::Connect::AnalyticsDashboardWidget), "Widgets", required: true
+
+    # The description of the dashboard.
+    member description : ::String, "Description"
+
+    # The identifier of the owner of the dashboard.
+    member owner_id : ::String, "OwnerId"
+
+    # The template type that the dashboard was created from.
+    member template_type : ::String, "TemplateType"
+
+    # The template version that the dashboard was created from.
+    member template_version : ::Int32, "TemplateVersion"
+
+    # The filters that users viewing the dashboard can change.
+    member filter_options : ::Array(AWS::Connect::AnalyticsFilterOption), "FilterOptions"
+
+    # The filters applied to all widgets on the dashboard.
+    member filters : AWS::Connect::AnalyticsFilterSearchCriteria, "Filters"
+
+    # The timestamp of when the dashboard was created.
+    member created_time : ::Time, "CreatedTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The user or identity that created the dashboard.
+    member created_user : AWS::Connect::CreatedByInfo::Type, "CreatedUser", converter: AWS::Connect::CreatedByInfo
+
+    # The Region where the dashboard was last modified.
+    member last_modified_region : ::String, "LastModifiedRegion"
+
+    # The timestamp of when the dashboard was last modified.
+    member last_modified_time : ::Time, "LastModifiedTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The user or identity that last modified the dashboard.
+    member last_modified_user : AWS::Connect::CreatedByInfo::Type, "LastModifiedUser", converter: AWS::Connect::CreatedByInfo
+
+    # The tags used to organize, track, or control access for this resource.
+    # For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+    member tags : ::Hash(::String, ::String), "Tags"
+
+    define_shape_methods
+  end
+
+  # The metric configuration of a dashboard widget. An inline widget sets
+  # `Metrics` and the other fields. A linked saved widget sets only
+  # `Overrides`.
+  class AnalyticsDashboardMetricConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The data segments of the widget.
+    member data_segments : ::Array(AWS::Connect::AnalyticsDataSegment), "DataSegments"
+
+    # The groupings of the widget data.
+    member groupings : ::Array(AWS::Connect::AnalyticsWidgetGrouping), "Groupings"
+
+    # The metrics shown in the widget.
+    member metrics : ::Array(AWS::Connect::AnalyticsWidgetMetric), "Metrics"
+
+    # The sort order of the widget data.
+    member sort_order : AWS::Connect::AnalyticsWidgetSortOrder, "SortOrder"
+
+    # The filters applied to the widget data.
+    member filters : AWS::Connect::AnalyticsFilterSearchCriteria, "Filters"
+
+    # The default resource type of the widget.
+    member default_resource_type : ::String, "DefaultResourceType"
+
+    # Overrides for the metric configuration of a linked saved widget.
+    member overrides : AWS::Connect::AnalyticsMetricConfigurationOverrides, "Overrides"
+
+    define_shape_methods
+  end
+
+  # The search criteria to be used to return analytics dashboards.
+  class AnalyticsDashboardSearchCriteria
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of conditions which would be applied together with an `OR`
+    # condition.
+    member or_conditions : ::Array(AWS::Connect::AnalyticsDashboardSearchCriteria), "OrConditions"
+
+    # A list of conditions which would be applied together with an `AND`
+    # condition.
+    member and_conditions : ::Array(AWS::Connect::AnalyticsDashboardSearchCriteria), "AndConditions"
+
+    # A leaf node condition which can be used to specify a string condition.
+    #
+    # **Note:**
+    #
+    # The currently supported values for `FieldName` are `name`,
+    # `description`, `status`, `type`, `createdUser`, `lastModifiedUser`,
+    # and `ownerId`.
+    member string_condition : AWS::Connect::StringCondition, "StringCondition"
+
+    # A leaf node condition which can be used to specify a date and time
+    # condition.
+    member date_time_condition : AWS::Connect::DateTimeCondition, "DateTimeCondition"
+
+    define_shape_methods
+  end
+
+  # Filters to apply when searching for analytics dashboards.
+  class AnalyticsDashboardSearchFilter
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # An object that can be used to specify tag conditions inside the
+    # `SearchFilter`. This accepts an OR of AND (List of List) input where:
+    #
+    # - The top level list specifies conditions that need to be applied with
+    #   OR operator.
+    # - The inner list specifies conditions that need to be applied with AND
+    #   operator.
+    member tag_filter : AWS::Connect::ControlPlaneTagFilter, "TagFilter"
+
+    define_shape_methods
+  end
+
+  # The status of an analytics dashboard. Valid values: `PUBLISHED` |
+  # `SAVED`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsDashboardStatus, AnalyticsDashboardStatus,
+    {Published, "PUBLISHED", ""},
+    {Saved, "SAVED", ""},
+  )
+
+  # Contains summary information about an analytics dashboard.
+  class AnalyticsDashboardSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dashboard.
+    member arn : ::String, "Arn", required: true
+
+    # **Required.**
+    # The identifier of the dashboard.
+    member id : ::String, "Id", required: true
+
+    # **Required.**
+    # The name of the dashboard.
+    member name : ::String, "Name", required: true
+
+    # **Required.**
+    # The status of the dashboard.
+    member status : (AWS::Connect::AnalyticsDashboardStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsDashboardStatus, required: true
+
+    # **Required.**
+    # The type of the dashboard.
+    member type_ : (AWS::Connect::AnalyticsDashboardType | ::String), "Type", converter: AWS::Connect::Converters::AnalyticsDashboardType, required: true
+
+    # The Region where the dashboard was last modified.
+    member last_modified_region : ::String, "LastModifiedRegion"
+
+    # The timestamp of when the dashboard was last modified.
+    member last_modified_time : ::Time, "LastModifiedTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # The type of an analytics dashboard. Valid values: `CUSTOMER_MANAGED` |
+  # `AWS_MANAGED`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsDashboardType, AnalyticsDashboardType,
+    {CustomerManaged, "CUSTOMER_MANAGED", ""},
+    {AwsManaged, "AWS_MANAGED", ""},
+  )
+
+  # A widget on a dashboard. A widget is either a link to a saved analytics
+  # widget or an inline widget. To link a saved widget, set `Id`, and
+  # optionally `RefId`, `Overrides`, and `MetricConfiguration.Overrides`. To
+  # define an inline widget, leave out `Id` and set `Name`, `Presentation`,
+  # and `MetricConfiguration`. The inline widget can also optionally include
+  # `Description`, `FilterOptions`, `RefId`, `TemplateType`, and
+  # `TemplateVersion`.
+  class AnalyticsDashboardWidget
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The identifier of the saved widget to link.
+    member id : ::String, "Id"
+
+    # The name of an inline widget.
+    member name : ::String, "Name"
+
+    # The description of an inline widget.
+    member description : ::String, "Description"
+
+    # The presentation of an inline widget, as a JSON string. Some
+    # presentation properties are required as indicated below.
+    #
+    # - `Type`: The presentation type for the widget. Valid values are:
+    #   `SUMMARY_ROW` | `TABLE` | `CHART`. Required: Yes
+    # - `ColSpan`: The column span of the widget. Valid Range: Minimum value
+    #   of 1. Maximum value of 6. Required: Yes
+    # - `RowSpan`: The row span of the widget. Valid Range: Minimum value of
+    #   1. Maximum value of 100. Required: Yes
+    # - `PageSize`: The page size of the widget, for a `TABLE` or `CHART`
+    #   type. Valid Range: Minimum value of 1. Maximum value of 200.
+    #   Required: No
+    # - `Layout`: The layout for the widget. It applies to type `CHART`.
+    #   Valid values are: `VERTICAL` | `HORIZONTAL`. It defaults to
+    #   `VERTICAL`. Required: No
+    # - `StackingProperties`: The stacking properties for the widget, which
+    #   enables series stacking. It applies to type `CHART`. It includes the
+    #   following: `Id`: The identifier of the second grouping set to enable
+    #   stacking on.
+    #
+    # Required: No
+    #
+    # `Mark`: The mark applied to all data for the widget. It applies to
+    # type `CHART`. Valid values are: `BAR` | `LINE`.
+    #
+    # Required: No
+    #
+    # `ExpandAll`: The display setting for rows to be all expanded, for a
+    # `TABLE` type. Valid values are: `true` | `false`. It defaults to
+    # `false`.
+    #
+    # Required: No
+    #
+    # `Annotations`: The annotations for the widget. It applies to type
+    # `CHART`. It includes the following:
+    #
+    # - `Mark`: The mark for the annotation. Valid values are: `LINE`.
+    #   Required: Yes
+    # - `AnnotationType`: The type for the annotation. Valid values are:
+    #   `LAST_UPDATE`: The most recent metric update. Useful for intraday
+    #   timeseries charts.
+    #
+    # Required: Yes
+    #
+    # `Points`: The points for the annotation. It includes the following:
+    #
+    # - `X`: The point on the x-axis. Can be set to `{now}` for when
+    #   `LAST_UPDATE` is set for the type.
+    #
+    # Required: Yes
+    #
+    # Required: No
+    member presentation : ::String, "Presentation"
+
+    # The filters that users viewing an inline widget can change.
+    member filter_options : ::Array(AWS::Connect::AnalyticsFilterOption), "FilterOptions"
+
+    # The metric configuration of the widget. For an inline widget, this
+    # defines the metrics. For a linked widget, set only `Overrides`.
+    member metric_configuration : AWS::Connect::AnalyticsDashboardMetricConfiguration, "MetricConfiguration"
+
+    # The template type of an inline widget. This is only relevant for
+    # Amazon Web Services managed widget templates.
+    member template_type : ::String, "TemplateType"
+
+    # The template version of an inline widget. This is only relevant for
+    # Amazon Web Services managed widget templates.
+    member template_version : ::Int32, "TemplateVersion"
+
+    # The reference ID of the widget on this dashboard. If you leave it out,
+    # Connect Customer generates a new one on every create and update, so
+    # set it when the reference ID must stay stable.
+    member ref_id : ::String, "RefId"
+
+    # Overrides for a linked saved widget, as a JSON string.
+    #
+    # - `Name`: The name for the widget.
+    # - `ColSpan`: The column span of the widget. Valid Range: Minimum value
+    #   of 1. Maximum value of 6.
+    # - `RowSpan`: The row span of the widget. Valid Range: Minimum value of
+    #   1. Maximum value of 100.
+    # - `PageSize`: The page size of the widget, for a `TABLE` or `CHART`
+    #   type. Valid Range: Minimum value of 1. Maximum value of 200.
+    # - `ExpandAll`: The display setting for rows to be all expanded, for a
+    #   `TABLE` type. Valid values are: `true` | `false`. It defaults to
+    #   `false`.
+    member overrides : ::String, "Overrides"
 
     define_shape_methods
   end
@@ -696,6 +1117,26 @@ module AWS::Connect
     define_shape_methods
   end
 
+  # A data segment. A data segment has a time range or filters, which the
+  # metrics in a widget read from.
+  class AnalyticsDataSegment
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The identifier of the data segment. Valid values: `Initial` |
+    # `Benchmark`.
+    member id : ::String, "Id"
+
+    # The time range of the data segment.
+    member time_range : AWS::Connect::AnalyticsTimeRangeSegment, "TimeRange"
+
+    # The filters of the data segment.
+    member filters : AWS::Connect::AnalyticsFilterSearchCriteria, "Filters"
+
+    define_shape_methods
+  end
+
   # Information about datasets that are available to associate with:
   # `DataSetId`, `DataSetName`.
   class AnalyticsDataSetsResult
@@ -711,11 +1152,643 @@ module AWS::Connect
     define_shape_methods
   end
 
+  # A filter that users viewing a dashboard or widget can change.
+  class AnalyticsFilterOption
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The identifier of the filter.
+    member id : ::String, "Id"
+
+    define_shape_methods
+  end
+
+  # Filter criteria. Combine conditions with `AndConditions` and
+  # `OrConditions`. Set one condition type, or one combination, per
+  # criteria.
+  class AnalyticsFilterSearchCriteria
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # Criteria of which at least one must match.
+    member or_conditions : ::Array(AWS::Connect::AnalyticsFilterSearchCriteria), "OrConditions"
+
+    # Criteria that must all match.
+    member and_conditions : ::Array(AWS::Connect::AnalyticsFilterSearchCriteria), "AndConditions"
+
+    # A condition on a number value.
+    member number_condition : AWS::Connect::AnalyticsNumberFilterCondition, "NumberCondition"
+
+    # A condition on a string value.
+    member string_condition : AWS::Connect::AnalyticsStringFilterCondition, "StringCondition"
+
+    # A condition on a boolean value.
+    member boolean_condition : AWS::Connect::AnalyticsBooleanFilterCondition, "BooleanCondition"
+
+    # A condition on a metric value.
+    member metric_condition : AWS::Connect::AnalyticsMetricFilterCondition, "MetricCondition"
+
+    # A condition on resource tags.
+    member tag_condition : AWS::Connect::AnalyticsTagFilterCondition, "TagCondition"
+
+    define_shape_methods
+  end
+
+  # The comparison operator of a metric condition. Valid values: `LESSER` |
+  # `LESSER_OR_EQUAL` | `GREATER` | `GREATER_OR_EQUAL` | `EQUAL` |
+  # `NOT_APPLICABLE`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsMetricConditionComparison, AnalyticsMetricConditionComparison,
+    {Lesser, "LESSER", ""},
+    {LesserOrEqual, "LESSER_OR_EQUAL", ""},
+    {Greater, "GREATER", ""},
+    {GreaterOrEqual, "GREATER_OR_EQUAL", ""},
+    {Equal, "EQUAL", ""},
+    {NotApplicable, "NOT_APPLICABLE", ""},
+  )
+
+  # Overrides for the metric configuration of a linked saved widget.
+  class AnalyticsMetricConfigurationOverrides
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The sort order to use instead of the sort order of the saved widget.
+    member sort_order : AWS::Connect::AnalyticsWidgetSortOrder, "SortOrder"
+
+    # The filters to use instead of the filters of the saved widget.
+    member filters : AWS::Connect::AnalyticsFilterSearchCriteria, "Filters"
+
+    define_shape_methods
+  end
+
+  # The metric to show, as a metric ID or a metric expression.
+  class AnalyticsMetricDefinition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The identifier of the metric.
+    member metric_id : ::String, "MetricId"
+
+    # A metric expression that combines the metrics in
+    # `MetricExpressionComponents`, for example `PERCENTAGE(m0, m1)`.
+    member metric_expression : ::String, "MetricExpression"
+
+    # The metrics that are used in the expression.
+    member metric_expression_components : ::Array(AWS::Connect::AnalyticsMetricExpressionComponent), "MetricExpressionComponents"
+
+    # The data segment that the metric reads.
+    member segment_id : ::String, "SegmentId"
+
+    # The alias of the metric.
+    member alias_ : ::String, "Alias"
+
+    # The filters of the metric.
+    member metric_filters : ::Array(AWS::Connect::MetricFilterV2), "MetricFilters"
+
+    # The thresholds of the metric.
+    member thresholds : ::Array(AWS::Connect::MetricThreshold), "Thresholds"
+
+    define_shape_methods
+  end
+
+  # A metric that is used inside a metric expression.
+  class AnalyticsMetricExpressionComponent
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The identifier of the metric.
+    member metric_id : ::String, "MetricId"
+
+    # The data segment that the metric reads.
+    member segment_id : ::String, "SegmentId"
+
+    # The alias that is used for the metric in the expression.
+    member alias_ : ::String, "Alias"
+
+    # The thresholds of the metric.
+    member thresholds : ::Array(AWS::Connect::MetricThreshold), "Thresholds"
+
+    # The filters of the metric.
+    member metric_filters : ::Array(AWS::Connect::MetricFilterV2), "MetricFilters"
+
+    # Specifies whether to drop the last grouping for this component.
+    member drop_last_grouping : ::Bool, "DropLastGrouping"
+
+    define_shape_methods
+  end
+
+  # A condition on a metric value.
+  class AnalyticsMetricFilterCondition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The alias of the metric.
+    member metric_alias : ::String, "MetricAlias", required: true
+
+    # **Required.**
+    # The comparison operator. Valid values: `LESSER` | `LESSER_OR_EQUAL` |
+    # `GREATER` | `GREATER_OR_EQUAL` | `EQUAL` | `NOT_APPLICABLE`.
+    member comparison : (AWS::Connect::AnalyticsMetricConditionComparison | ::String), "Comparison", converter: AWS::Connect::Converters::AnalyticsMetricConditionComparison, required: true
+
+    # The values to compare against.
+    member values : ::Array(::Float64), "Values", converter: ::JSON::ArrayConverter(AWS::JSON::Float64Converter)
+
+    define_shape_methods
+  end
+
   ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsMode, AnalyticsMode,
     {PostContact, "PostContact", ""},
     {RealTime, "RealTime", ""},
     {ContactLens, "ContactLens", ""},
     {AutomatedInteraction, "AutomatedInteraction", ""},
+  )
+
+  # The comparison operator of a number condition. Valid values: `LESSER` |
+  # `LESSER_OR_EQUAL` | `GREATER` | `GREATER_OR_EQUAL` | `BETWEEN` |
+  # `EQUAL`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsNumberConditionComparison, AnalyticsNumberConditionComparison,
+    {Lesser, "LESSER", ""},
+    {LesserOrEqual, "LESSER_OR_EQUAL", ""},
+    {Greater, "GREATER", ""},
+    {GreaterOrEqual, "GREATER_OR_EQUAL", ""},
+    {Between, "BETWEEN", ""},
+    {Equal, "EQUAL", ""},
+  )
+
+  # A condition on a number value.
+  class AnalyticsNumberFilterCondition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The filter key.
+    member key : ::String, "Key", required: true
+
+    # **Required.**
+    # The comparison operator. Valid values: `LESSER` | `LESSER_OR_EQUAL` |
+    # `GREATER` | `GREATER_OR_EQUAL` | `BETWEEN` | `EQUAL`.
+    member comparison : (AWS::Connect::AnalyticsNumberConditionComparison | ::String), "Comparison", converter: AWS::Connect::Converters::AnalyticsNumberConditionComparison, required: true
+
+    # **Required.**
+    # The values to compare against.
+    member values : ::Array(::Float64), "Values", converter: ::JSON::ArrayConverter(AWS::JSON::Float64Converter), required: true
+
+    # The type of the filter key.
+    member filter_key_type : ::String, "FilterKeyType"
+
+    # The unit of the values. Valid values: `SECONDS` | `MINUTES` | `HOURS`
+    # | `DAYS`.
+    member unit : (AWS::Connect::AnalyticsWidgetUnit | ::String), "Unit", converter: AWS::Connect::Converters::AnalyticsWidgetUnit
+
+    define_shape_methods
+  end
+
+  # The comparison operator of a string condition. Valid values:
+  # `MATCHES_ANY` | `NOT_EXISTS`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsStringConditionComparison, AnalyticsStringConditionComparison,
+    {MatchesAny, "MATCHES_ANY", ""},
+    {NotExists, "NOT_EXISTS", ""},
+  )
+
+  # A condition on a string value.
+  class AnalyticsStringFilterCondition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The filter key.
+    member key : ::String, "Key", required: true
+
+    # **Required.**
+    # The comparison operator. Valid values: `MATCHES_ANY` | `NOT_EXISTS`.
+    member comparison : (AWS::Connect::AnalyticsStringConditionComparison | ::String), "Comparison", converter: AWS::Connect::Converters::AnalyticsStringConditionComparison, required: true
+
+    # The values to compare against.
+    member values : ::Array(::String), "Values"
+
+    # The type of the filter key.
+    member filter_key_type : ::String, "FilterKeyType"
+
+    define_shape_methods
+  end
+
+  # A condition on resource tags.
+  class AnalyticsTagFilterCondition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The resource type that the tags belong to.
+    member resource_type : ::String, "ResourceType", required: true
+
+    # The tags to match.
+    member values : ::Array(AWS::Connect::AnalyticsTagFilterValue), "Values"
+
+    define_shape_methods
+  end
+
+  # A tag key and value.
+  class AnalyticsTagFilterValue
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The tag key.
+    member key : ::String, "Key", required: true
+
+    # **Required.**
+    # The tag value.
+    member value : ::String, "Value", required: true
+
+    define_shape_methods
+  end
+
+  # The time range of a data segment.
+  class AnalyticsTimeRangeSegment
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The start of the time range, for example `now-15m`.
+    member start : ::String, "Start", required: true
+
+    # The end of the time range, for example `now`.
+    member end_ : ::String, "End"
+
+    # The time zone of the time range, for example `America/Los_Angeles`.
+    member timezone : ::String, "Timezone"
+
+    define_shape_methods
+  end
+
+  # Contains the full definition of an analytics widget.
+  class AnalyticsWidgetDefinition
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the widget.
+    member arn : ::String, "Arn", required: true
+
+    # **Required.**
+    # The identifier of the widget.
+    member id : ::String, "Id", required: true
+
+    # **Required.**
+    # The name of the widget.
+    member name : ::String, "Name", required: true
+
+    # **Required.**
+    # The status of the widget. Valid values: `PUBLISHED` | `SAVED`.
+    member status : (AWS::Connect::AnalyticsWidgetStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsWidgetStatus, required: true
+
+    # **Required.**
+    # The type of the widget. Valid values: `CUSTOMER_MANAGED` |
+    # `AWS_MANAGED`.
+    member type_ : (AWS::Connect::AnalyticsWidgetType | ::String), "Type", converter: AWS::Connect::Converters::AnalyticsWidgetType, required: true
+
+    # **Required.**
+    # The presentation of the widget, as a JSON string.
+    #
+    # - `Type`: The presentation type for the widget. Valid values are:
+    #   `SUMMARY_ROW` | `TABLE` | `CHART`. Required: Yes
+    # - `ColSpan`: The column span of the widget. Valid Range: Minimum value
+    #   of 1. Maximum value of 6. Required: Yes
+    # - `RowSpan`: The row span of the widget. Valid Range: Minimum value of
+    #   1. Maximum value of 100. Required: Yes
+    # - `PageSize`: The page size of the widget, for a `TABLE` or `CHART`
+    #   type. Valid Range: Minimum value of 1. Maximum value of 200.
+    #   Required: No
+    # - `Layout`: The layout for the widget. It applies to type `CHART`.
+    #   Valid values are: `VERTICAL` | `HORIZONTAL`. It defaults to
+    #   `VERTICAL`. Required: No
+    # - `StackingProperties`: The stacking properties for the widget, which
+    #   enables series stacking. It applies to type `CHART`. It includes the
+    #   following: `Id`: The identifier of the second grouping set to enable
+    #   stacking on.
+    #
+    # Required: No
+    #
+    # `Mark`: The mark applied to all data for the widget. It applies to
+    # type `CHART`. Valid values are: `BAR` | `LINE`.
+    #
+    # Required: No
+    #
+    # `ExpandAll`: The display setting for rows to be all expanded, for a
+    # `TABLE` type. Valid values are: `true` | `false`. It defaults to
+    # `false`.
+    #
+    # Required: No
+    #
+    # `Annotations`: The annotations for the widget. It applies to type
+    # `CHART`. It includes the following:
+    #
+    # - `Mark`: The mark for the annotation. Valid values are: `LINE`.
+    #   Required: Yes
+    # - `AnnotationType`: The type for the annotation. Valid values are:
+    #   `LAST_UPDATE`: The most recent metric update. Useful for intraday
+    #   timeseries charts.
+    #
+    # Required: Yes
+    #
+    # `Points`: The points for the annotation. It includes the following:
+    #
+    # - `X`: The point on the x-axis. Can be set to `{now}` for when
+    #   `LAST_UPDATE` is set for the type.
+    #
+    # Required: Yes
+    #
+    # Required: No
+    member presentation : ::String, "Presentation", required: true
+
+    # **Required.**
+    # The metric configuration of the widget.
+    member metric_configuration : AWS::Connect::AnalyticsWidgetMetricConfiguration, "MetricConfiguration", required: true
+
+    # The description of the widget.
+    member description : ::String, "Description"
+
+    # The category of the widget.
+    member category : ::String, "Category"
+
+    # The timestamp of when the widget was created.
+    member created_time : ::Time, "CreatedTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The user or identity that created the widget.
+    member created_user : AWS::Connect::CreatedByInfo::Type, "CreatedUser", converter: AWS::Connect::CreatedByInfo
+
+    # The Region where the widget was last modified.
+    member last_modified_region : ::String, "LastModifiedRegion"
+
+    # The timestamp of when the widget was last modified.
+    member last_modified_time : ::Time, "LastModifiedTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The user or identity that last modified the widget.
+    member last_modified_user : AWS::Connect::CreatedByInfo::Type, "LastModifiedUser", converter: AWS::Connect::CreatedByInfo
+
+    # The template type that the widget was created from. This is mostly
+    # relevant for Amazon Web Services managed widget templates.
+    member template_type : ::String, "TemplateType"
+
+    # The template version that the widget was created from. This is mostly
+    # relevant for Amazon Web Services managed widget templates.
+    member template_version : ::Int32, "TemplateVersion"
+
+    # The tags used to organize, track, or control access for this resource.
+    # For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+    member tags : ::Hash(::String, ::String), "Tags"
+
+    define_shape_methods
+  end
+
+  # A grouping of the widget data.
+  class AnalyticsWidgetGrouping
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The identifier of the grouping.
+    member id : ::String, "Id"
+
+    # The display properties of the grouping, as a JSON string.
+    #
+    # - `RenderForm`: The way the grouping will be rendered. Valid values
+    #   are: `TEXT` | `LINK`.
+    member display_properties : ::String, "DisplayProperties"
+
+    define_shape_methods
+  end
+
+  # A metric shown in a widget.
+  class AnalyticsWidgetMetric
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The metric to show, as a metric ID or a metric expression.
+    member metric_definition : AWS::Connect::AnalyticsMetricDefinition, "MetricDefinition", required: true
+
+    # The display properties of the metric, as a JSON string.
+    #
+    # - `Mark`: The mark applied to this metric. It applies to widget
+    #   presentation type `CHART`. Valid values are: `BAR` | `LINE`.
+    # - `CellType`: The cell format for the specified metric, for a `TABLE`
+    #   presentation type. Valid values are: `MINI_BAR_CHART` |
+    #   `MINI_PROGRESS_BAR`.
+    # - `Width`: The width for the specified metric, for a `TABLE`
+    #   presentation type.
+    # - `ConditionalFormats`: The conditional formats for the widget,
+    #   defined as a list. Each list item includes the following: `Color`:
+    #   The color for the conditional format. Valid values are: `RED` |
+    #   `YELLOW` | `GREEN`. Required: Yes
+    # - `AndConditions`: The list of conditions (defined by Condition below)
+    #   to match in order to display the above color. Required: Yes if
+    #   Condition is not defined
+    # - `Condition`: The condition to meet to display the above color. It
+    #   includes the following: `MetricAlias`: The point on the x-axis. Can
+    #   be set to `{now}` for when `LAST_UPDATE` is set for the type.
+    # - `MetricAlias`: The alias for the metric set in `Metrics`. Required:
+    #   Yes
+    # - `Comparison`: The comparison to use for the metric. Valid values
+    #   are: `MATCHES_ANY` | `LESSER` | `LESSER_OR_EQUAL` | `GREATER` |
+    #   `GREATER_OR_EQUAL` | `BETWEEN`. Required: Yes
+    # - `Values`: The value(s) set for comparison. It should include two
+    #   values when using a comparison of `BETWEEN`. Required: Yes
+    # - `Unit`: The unit to use for comparison. Can be set to `{now}` for
+    #   when `LAST_UPDATE` is set for the type. Required: No
+    #
+    # Required: Yes if AndConditions is not defined
+    #
+    # `Tooltip`: The tooltip displayed next to the metric header. It
+    # includes the following:
+    #
+    # - `Content`: The content to be displayed in the tooltip.
+    member display_properties : ::String, "DisplayProperties"
+
+    # Overrides for the metric.
+    member overrides : AWS::Connect::AnalyticsWidgetMetricOverrides, "Overrides"
+
+    # The visibility of the metric.
+    member visibility : ::String, "Visibility"
+
+    define_shape_methods
+  end
+
+  # The metric configuration of a widget.
+  class AnalyticsWidgetMetricConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The metrics shown in the widget.
+    member metrics : ::Array(AWS::Connect::AnalyticsWidgetMetric), "Metrics", required: true
+
+    # The data segments of the widget.
+    member data_segments : ::Array(AWS::Connect::AnalyticsDataSegment), "DataSegments"
+
+    # The groupings of the widget data.
+    member groupings : ::Array(AWS::Connect::AnalyticsWidgetGrouping), "Groupings"
+
+    # The sort order of the widget data.
+    member sort_order : AWS::Connect::AnalyticsWidgetSortOrder, "SortOrder"
+
+    # The filters applied to the widget data.
+    member filters : AWS::Connect::AnalyticsFilterSearchCriteria, "Filters"
+
+    # The default resource type of the widget.
+    member default_resource_type : ::String, "DefaultResourceType"
+
+    define_shape_methods
+  end
+
+  # Overrides for a widget metric.
+  class AnalyticsWidgetMetricOverrides
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The display name of the metric.
+    member name : ::String, "Name"
+
+    define_shape_methods
+  end
+
+  # The search criteria to be used to return analytics widgets.
+  class AnalyticsWidgetSearchCriteria
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A list of conditions which would be applied together with an `OR`
+    # condition.
+    member or_conditions : ::Array(AWS::Connect::AnalyticsWidgetSearchCriteria), "OrConditions"
+
+    # A list of conditions which would be applied together with an `AND`
+    # condition.
+    member and_conditions : ::Array(AWS::Connect::AnalyticsWidgetSearchCriteria), "AndConditions"
+
+    # A leaf node condition which can be used to specify a string condition.
+    #
+    # **Note:**
+    #
+    # The currently supported values for `FieldName` are `name`,
+    # `description`, `status`, `type`, `createdUser`, and
+    # `lastModifiedUser`.
+    member string_condition : AWS::Connect::StringCondition, "StringCondition"
+
+    # A leaf node condition which can be used to specify a date and time
+    # condition.
+    member date_time_condition : AWS::Connect::DateTimeCondition, "DateTimeCondition"
+
+    define_shape_methods
+  end
+
+  # Filters to apply when searching for analytics widgets.
+  class AnalyticsWidgetSearchFilter
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # An object that can be used to specify tag conditions inside the
+    # `SearchFilter`. This accepts an OR of AND (List of List) input where:
+    #
+    # - The top level list specifies conditions that need to be applied with
+    #   OR operator.
+    # - The inner list specifies conditions that need to be applied with AND
+    #   operator.
+    member tag_filter : AWS::Connect::ControlPlaneTagFilter, "TagFilter"
+
+    define_shape_methods
+  end
+
+  # The sort direction of widget data. Valid values: `ASC` | `DESC`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsWidgetSortDirection, AnalyticsWidgetSortDirection,
+    {Asc, "ASC", ""},
+    {Desc, "DESC", ""},
+  )
+
+  # The sort order of the widget data.
+  class AnalyticsWidgetSortOrder
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The alias of the metric to sort by.
+    member metric_alias : ::String, "MetricAlias"
+
+    # The sort direction. Valid values: `ASC` | `DESC`.
+    member direction : (AWS::Connect::AnalyticsWidgetSortDirection | ::String), "Direction", converter: AWS::Connect::Converters::AnalyticsWidgetSortDirection
+
+    define_shape_methods
+  end
+
+  # The status of an analytics widget. Valid values: `PUBLISHED` | `SAVED`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsWidgetStatus, AnalyticsWidgetStatus,
+    {Published, "PUBLISHED", ""},
+    {Saved, "SAVED", ""},
+  )
+
+  # Contains summary information about an analytics widget.
+  class AnalyticsWidgetSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the widget.
+    member arn : ::String, "Arn", required: true
+
+    # **Required.**
+    # The identifier of the widget.
+    member id : ::String, "Id", required: true
+
+    # **Required.**
+    # The name of the widget.
+    member name : ::String, "Name", required: true
+
+    # **Required.**
+    # The status of the widget.
+    member status : (AWS::Connect::AnalyticsWidgetStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsWidgetStatus, required: true
+
+    # **Required.**
+    # The type of the widget.
+    member type_ : (AWS::Connect::AnalyticsWidgetType | ::String), "Type", converter: AWS::Connect::Converters::AnalyticsWidgetType, required: true
+
+    # The Region where the widget was last modified.
+    member last_modified_region : ::String, "LastModifiedRegion"
+
+    # The timestamp of when the widget was last modified.
+    member last_modified_time : ::Time, "LastModifiedTime", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # The type of an analytics widget. Valid values: `CUSTOMER_MANAGED` |
+  # `AWS_MANAGED`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsWidgetType, AnalyticsWidgetType,
+    {CustomerManaged, "CUSTOMER_MANAGED", ""},
+    {AwsManaged, "AWS_MANAGED", ""},
+  )
+
+  # The unit of a value in a widget. Valid values: `SECONDS` | `MINUTES` |
+  # `HOURS` | `DAYS`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::AnalyticsWidgetUnit, AnalyticsWidgetUnit,
+    {Seconds, "SECONDS", ""},
+    {Minutes, "MINUTES", ""},
+    {Hours, "HOURS", ""},
+    {Days, "DAYS", ""},
   )
 
   # Configuration of the answering machine detection.
@@ -1899,7 +2972,7 @@ module AWS::Connect
 
     # Shows whether the authentication profile is the default authentication
     # profile for the Connect Customer instance. The default authentication
-    # profile applies to all agents in an Connect Customer instance, unless
+    # profile applies to all agents in a Connect Customer instance, unless
     # overridden by another authentication profile.
     member is_default : ::Bool, "IsDefault", default: false
 
@@ -1961,7 +3034,7 @@ module AWS::Connect
 
     # Shows whether the authentication profile is the default authentication
     # profile for the Connect Customer instance. The default authentication
-    # profile applies to all agents in an Connect Customer instance, unless
+    # profile applies to all agents in a Connect Customer instance, unless
     # overridden by another authentication profile.
     member is_default : ::Bool, "IsDefault", default: false
 
@@ -3394,7 +4467,9 @@ module AWS::Connect
     # If this contact was queued, this contains information about the queue.
     member queue_info : AWS::Connect::QueueInfo, "QueueInfo"
 
-    # Information about the agent who accepted the contact.
+    # This field contains information about the agent who connected to the
+    # contact or, for outbound campaign contacts in preview dialing mode,
+    # the agent who accepted the contact.
     member agent_info : AWS::Connect::AgentInfo, "AgentInfo"
 
     # The date and time this contact was initiated, in UTC time. For
@@ -3567,6 +4642,13 @@ module AWS::Connect
     # information about the voicemails.
     member voicemail_info : AWS::Connect::VoicemailInfo, "VoicemailInfo"
 
+    # Information about how after contact work (ACW) is handled for the
+    # contact. This value is present only when it was set for the contact.
+    #
+    # This value reports the setting that was requested for the contact. It
+    # does not report whether the agent entered ACW.
+    member agent_contact_handling_config : AWS::Connect::AgentContactHandlingConfig, "AgentContactHandlingConfig"
+
     define_shape_methods
 
     def inspect(io : ::IO) : ::Nil
@@ -3673,6 +4755,8 @@ module AWS::Connect
       @contact_lens.inspect(io)
       io << ", voicemail_info="
       @voicemail_info.inspect(io)
+      io << ", agent_contact_handling_config="
+      @agent_contact_handling_config.inspect(io)
       io << ">"
     end
   end
@@ -5180,6 +6264,165 @@ module AWS::Connect
 
     # The identifier of the agent status.
     member agent_status_id : ::String, "AgentStatusId"
+
+    define_shape_methods
+  end
+
+  class CreateAnalyticsDashboardRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The name of the dashboard.
+    member name : ::String, "Name", required: true
+
+    # The description of the dashboard.
+    member description : ::String, "Description"
+
+    # **Required.**
+    # The status of the dashboard. Valid values: `PUBLISHED` | `SAVED`. Set
+    # to `PUBLISHED` to make the dashboard available to users, or `SAVED` to
+    # keep it in draft state.
+    member status : (AWS::Connect::AnalyticsDashboardStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsDashboardStatus, required: true
+
+    # The identifier of the owner of the dashboard. This would correspond to
+    # a Connect Customer user id.
+    member owner_id : ::String, "OwnerId"
+
+    # The data segments of the dashboard, which narrows the set of data to
+    # retrieve to a specified time range or filters. A dashboard has one or
+    # two data segments, and one of them must have the `Id` `Initial` with a
+    # time range set.
+    member data_segments : ::Array(AWS::Connect::AnalyticsDataSegment), "DataSegments"
+
+    # The filters applied to all widgets on the dashboard.
+    member filters : AWS::Connect::AnalyticsFilterSearchCriteria, "Filters"
+
+    # The filters that users viewing the dashboard can change.
+    member filter_options : ::Array(AWS::Connect::AnalyticsFilterOption), "FilterOptions"
+
+    # The template type that the dashboard is created from.
+    member template_type : ::String, "TemplateType"
+
+    # The template version that the dashboard is created from.
+    member template_version : ::Int32, "TemplateVersion"
+
+    # The tags used to organize, track, or control access for this resource.
+    # For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+    member tags : ::Hash(::String, ::String), "Tags"
+
+    # The widgets on the dashboard. A dashboard can have 1 to 11 widgets.
+    member widgets : ::Array(AWS::Connect::AnalyticsDashboardWidget), "Widgets"
+
+    # A unique, case-sensitive identifier that you provide to ensure the
+    # idempotency of the request. If not provided, the Amazon Web Services
+    # SDK populates this field. For more information about idempotency, see
+    # [Making retries safe with idempotent
+    # APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
+    member client_token : ::String, "ClientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class CreateAnalyticsDashboardResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the dashboard.
+    member dashboard_arn : ::String, "DashboardArn", required: true
+
+    # **Required.**
+    # The identifier of the dashboard.
+    member dashboard_id : ::String, "DashboardId", required: true
+
+    define_shape_methods
+  end
+
+  class CreateAnalyticsWidgetRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The name of the widget.
+    member name : ::String, "Name", required: true
+
+    # The description of the widget.
+    member description : ::String, "Description"
+
+    # **Required.**
+    # The status of the widget. Valid values: `PUBLISHED` | `SAVED`. Set to
+    # `PUBLISHED` to make the widget available for use in dashboards, or
+    # `SAVED` to keep it in draft state.
+    member status : (AWS::Connect::AnalyticsWidgetStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsWidgetStatus, required: true
+
+    # **Required.**
+    # The presentation of the widget, as a JSON string.
+    member presentation : ::String, "Presentation", required: true
+
+    # **Required.**
+    # The metric configuration of the widget, including its metrics,
+    # groupings, data segments, sort order, and filters.
+    member metric_configuration : AWS::Connect::AnalyticsWidgetMetricConfiguration, "MetricConfiguration", required: true
+
+    # The tags used to organize, track, or control access for this resource.
+    # For example, { "Tags": {"key1":"value1", "key2":"value2"} }.
+    member tags : ::Hash(::String, ::String), "Tags"
+
+    # The template type that the widget is created from. This is mostly
+    # relevant for Amazon Web Services managed widget templates.
+    member template_type : ::String, "TemplateType"
+
+    # The template version that the widget is created from. This is mostly
+    # relevant for Amazon Web Services managed widget templates.
+    member template_version : ::Int32, "TemplateVersion"
+
+    # A unique, case-sensitive identifier that you provide to ensure the
+    # idempotency of the request. If not provided, the Amazon Web Services
+    # SDK populates this field. For more information about idempotency, see
+    # [Making retries safe with idempotent
+    # APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
+    member client_token : ::String, "ClientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class CreateAnalyticsWidgetResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the widget.
+    member widget_arn : ::String, "WidgetArn", required: true
+
+    # **Required.**
+    # The identifier of the widget. Use it as the `Id` of a dashboard widget
+    # to link this widget from a dashboard.
+    member widget_id : ::String, "WidgetId", required: true
 
     define_shape_methods
   end
@@ -8838,6 +10081,58 @@ module AWS::Connect
     define_shape_methods
   end
 
+  class DeleteAnalyticsDashboardRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the dashboard to delete.
+    member dashboard_id : ::String, "DashboardId", ignore_serialize: true, required: true, http: {location: :label, wire: "DashboardId"}
+
+    define_shape_methods
+  end
+
+  class DeleteAnalyticsDashboardResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  class DeleteAnalyticsWidgetRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the widget to delete.
+    member widget_id : ::String, "WidgetId", ignore_serialize: true, required: true, http: {location: :label, wire: "WidgetId"}
+
+    define_shape_methods
+  end
+
+  class DeleteAnalyticsWidgetResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
   # Request to DeleteAttachedFile API
   class DeleteAttachedFileRequest
     include ::JSON::Serializable
@@ -9895,6 +11190,66 @@ module AWS::Connect
     define_shape_methods
   end
 
+  class DescribeAnalyticsDashboardRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the dashboard.
+    member dashboard_id : ::String, "DashboardId", ignore_serialize: true, required: true, http: {location: :label, wire: "DashboardId"}
+
+    define_shape_methods
+  end
+
+  class DescribeAnalyticsDashboardResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The definition of the dashboard.
+    member dashboard : AWS::Connect::AnalyticsDashboardDefinition, "Dashboard", required: true
+
+    define_shape_methods
+  end
+
+  class DescribeAnalyticsWidgetRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the widget.
+    member widget_id : ::String, "WidgetId", ignore_serialize: true, required: true, http: {location: :label, wire: "WidgetId"}
+
+    define_shape_methods
+  end
+
+  class DescribeAnalyticsWidgetResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The definition of the widget.
+    member widget : AWS::Connect::AnalyticsWidgetDefinition, "Widget", required: true
+
+    define_shape_methods
+  end
+
   class DescribeAttachedFilesConfigurationRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -10466,7 +11821,7 @@ module AWS::Connect
     # Status information about the replication process. This field is
     # included only when you are using the
     # [ReplicateInstance](https://docs.aws.amazon.com/connect/latest/APIReference/API_ReplicateInstance.html)
-    # API to replicate an Connect Customer instance across Amazon Web
+    # API to replicate a Connect Customer instance across Amazon Web
     # Services Regions. For information about replicating Connect Customer
     # instances, see [Create a replica of your existing Connect Customer
     # instance](https://docs.aws.amazon.com/connect/latest/adminguide/create-replica-connect-instance.html)
@@ -17262,7 +18617,7 @@ module AWS::Connect
 
     # **Required.**
     # The Amazon Resource Name (ARN) of the resource. This includes the
-    # `instanceId` an Connect Customer instance.
+    # `instanceId` a Connect Customer instance.
     member resource_arn : ::String, "ResourceArn", required: true
 
     # **Required.**
@@ -21810,6 +23165,48 @@ module AWS::Connect
     define_shape_methods
   end
 
+  class ListAnalyticsDashboardsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # The type of dashboards to list. Valid values: `CUSTOMER_MANAGED` |
+    # `AWS_MANAGED`.
+    member type_ : (AWS::Connect::AnalyticsDashboardType | ::String), "Type", converter: AWS::Connect::Converters::AnalyticsDashboardType, ignore_serialize: true, http: {location: :query, wire: "type"}
+
+    # The maximum number of results to return per page.
+    member max_results : ::Int32, "MaxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    # The token for the next set of results. Use the value returned in the
+    # previous response in the next request to retrieve the next set of
+    # results.
+    member next_token : ::String, "NextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    define_shape_methods
+  end
+
+  class ListAnalyticsDashboardsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The list of dashboard summaries.
+    member dashboard_summary_list : ::Array(AWS::Connect::AnalyticsDashboardSummary), "DashboardSummaryList", required: true
+
+    # If there are additional results, this is the token for the next set of
+    # results.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+  end
+
   class ListAnalyticsDataAssociationsRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -21883,6 +23280,48 @@ module AWS::Connect
     # paginated API, so `nextToken` is given if there are more results to be
     # returned.
     member results : ::Array(AWS::Connect::AnalyticsDataSetsResult), "Results"
+
+    # If there are additional results, this is the token for the next set of
+    # results.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+  end
+
+  class ListAnalyticsWidgetsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # The type of widgets to list. Valid values: `CUSTOMER_MANAGED` |
+    # `AWS_MANAGED`.
+    member type_ : (AWS::Connect::AnalyticsWidgetType | ::String), "Type", converter: AWS::Connect::Converters::AnalyticsWidgetType, ignore_serialize: true, http: {location: :query, wire: "type"}
+
+    # The maximum number of results to return per page.
+    member max_results : ::Int32, "MaxResults", ignore_serialize: true, http: {location: :query, wire: "maxResults"}
+
+    # The token for the next set of results. Use the value returned in the
+    # previous response in the next request to retrieve the next set of
+    # results.
+    member next_token : ::String, "NextToken", ignore_serialize: true, http: {location: :query, wire: "nextToken"}
+
+    define_shape_methods
+  end
+
+  class ListAnalyticsWidgetsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The list of widget summaries.
+    member widget_summary_list : ::Array(AWS::Connect::AnalyticsWidgetSummary), "WidgetSummaryList", required: true
 
     # If there are additional results, this is the token for the next set of
     # results.
@@ -25675,6 +27114,36 @@ module AWS::Connect
 
     define_shape_methods
   end
+
+  # A threshold on a metric.
+  class MetricThreshold
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The comparison operator. Valid values: `LESSER` | `LESSER_OR_EQUAL` |
+    # `GREATER`.
+    member comparison : (AWS::Connect::MetricThresholdComparison | ::String), "Comparison", converter: AWS::Connect::Converters::MetricThresholdComparison, required: true
+
+    # **Required.**
+    # The threshold value.
+    member threshold_value : ::Float64, "ThresholdValue", converter: AWS::JSON::Float64Converter, required: true
+
+    # The unit of the threshold value. Valid values: `SECONDS` | `MINUTES` |
+    # `HOURS` | `DAYS`.
+    member unit : (AWS::Connect::AnalyticsWidgetUnit | ::String), "Unit", converter: AWS::Connect::Converters::AnalyticsWidgetUnit
+
+    define_shape_methods
+  end
+
+  # The comparison operator of a metric threshold. Valid values: `LESSER` |
+  # `LESSER_OR_EQUAL` | `GREATER`.
+  ::AWS::Core.define_aws_enum(::AWS::Connect::MetricThresholdComparison, MetricThresholdComparison,
+    {Lesser, "LESSER", ""},
+    {LesserOrEqual, "LESSER_OR_EQUAL", ""},
+    {Greater, "GREATER", ""},
+  )
 
   # The type of the metric. Valid values: `AWS_MANAGED` |
   # `CUSTOMER_MANAGED`.
@@ -31306,6 +32775,102 @@ module AWS::Connect
     define_shape_methods
   end
 
+  class SearchAnalyticsDashboardsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", required: true
+
+    # The token for the next set of results. Use the value returned in the
+    # previous response in the next request to retrieve the next set of
+    # results.
+    member next_token : ::String, "NextToken"
+
+    # The maximum number of results to return per page.
+    member max_results : ::Int32, "MaxResults"
+
+    # Filters to be applied to search results.
+    member search_filter : AWS::Connect::AnalyticsDashboardSearchFilter, "SearchFilter"
+
+    # The search criteria to be used to return dashboards.
+    member search_criteria : AWS::Connect::AnalyticsDashboardSearchCriteria, "SearchCriteria"
+
+    define_shape_methods
+  end
+
+  class SearchAnalyticsDashboardsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The dashboards that matched the search criteria.
+    member dashboards : ::Array(AWS::Connect::AnalyticsDashboardDefinition), "Dashboards", required: true
+
+    # If there are additional results, this is the token for the next set of
+    # results.
+    member next_token : ::String, "NextToken"
+
+    # The approximate total number of dashboards that matched your search
+    # criteria.
+    member approximate_total_count : ::Int64, "ApproximateTotalCount"
+
+    define_shape_methods
+  end
+
+  class SearchAnalyticsWidgetsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", required: true
+
+    # The token for the next set of results. Use the value returned in the
+    # previous response in the next request to retrieve the next set of
+    # results.
+    member next_token : ::String, "NextToken"
+
+    # The maximum number of results to return per page.
+    member max_results : ::Int32, "MaxResults"
+
+    # Filters to be applied to search results.
+    member search_filter : AWS::Connect::AnalyticsWidgetSearchFilter, "SearchFilter"
+
+    # The search criteria to be used to return widgets.
+    member search_criteria : AWS::Connect::AnalyticsWidgetSearchCriteria, "SearchCriteria"
+
+    define_shape_methods
+  end
+
+  class SearchAnalyticsWidgetsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The widgets that matched the search criteria.
+    member widgets : ::Array(AWS::Connect::AnalyticsWidgetDefinition), "Widgets", required: true
+
+    # If there are additional results, this is the token for the next set of
+    # results.
+    member next_token : ::String, "NextToken"
+
+    # The approximate total number of widgets that matched your search
+    # criteria.
+    member approximate_total_count : ::Int64, "ApproximateTotalCount"
+
+    define_shape_methods
+  end
+
   class SearchAvailablePhoneNumbersRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -33861,7 +35426,7 @@ module AWS::Connect
     # chat](https://docs.aws.amazon.com/connect/latest/adminguide/chat-persistence.html).
     member persistent_chat : AWS::Connect::PersistentChat, "PersistentChat"
 
-    # The identifier of an Connect Customer contact related to the new
+    # The identifier of a Connect Customer contact related to the new
     # assistant contact.
     #
     # **Note:**
@@ -34072,7 +35637,7 @@ module AWS::Connect
     # chat](https://docs.aws.amazon.com/connect/latest/adminguide/chat-persistence.html).
     member persistent_chat : AWS::Connect::PersistentChat, "PersistentChat"
 
-    # The unique identifier for an Connect Customer contact. This identifier
+    # The unique identifier for a Connect Customer contact. This identifier
     # is related to the chat starting.
     #
     # **Note:**
@@ -34699,7 +36264,7 @@ module AWS::Connect
 
     member initial_templated_system_message : AWS::Connect::TemplatedMessageConfig, "InitialTemplatedSystemMessage"
 
-    # The unique identifier for an Connect Customer contact. This identifier
+    # The unique identifier for a Connect Customer contact. This identifier
     # is related to the contact starting.
     member related_contact_id : ::String, "RelatedContactId"
 
@@ -35267,7 +36832,7 @@ module AWS::Connect
     # **Required.**
     member participant_details : AWS::Connect::ParticipantDetails, "ParticipantDetails", required: true
 
-    # The unique identifier for an Connect Customer contact. This identifier
+    # The unique identifier for a Connect Customer contact. This identifier
     # is related to the contact starting.
     member related_contact_id : ::String, "RelatedContactId"
 
@@ -36887,6 +38452,166 @@ module AWS::Connect
     define_shape_methods
   end
 
+  class UpdateAnalyticsDashboardContentRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the dashboard to update.
+    member dashboard_id : ::String, "DashboardId", ignore_serialize: true, required: true, http: {location: :label, wire: "DashboardId"}
+
+    # The updated data segments of the dashboard. One of them must have the
+    # `Id` `Initial`.
+    member data_segments : ::Array(AWS::Connect::AnalyticsDataSegment), "DataSegments"
+
+    # The updated filters applied to all widgets on the dashboard.
+    member filters : AWS::Connect::AnalyticsFilterSearchCriteria, "Filters"
+
+    # The updated filters that users viewing the dashboard can change.
+    member filter_options : ::Array(AWS::Connect::AnalyticsFilterOption), "FilterOptions"
+
+    # The updated template type of the dashboard.
+    member template_type : ::String, "TemplateType"
+
+    # The updated template version of the dashboard.
+    member template_version : ::Int32, "TemplateVersion"
+
+    # The updated widgets on the dashboard. A dashboard can have 1 to 11
+    # widgets.
+    member widgets : ::Array(AWS::Connect::AnalyticsDashboardWidget), "Widgets"
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyticsDashboardContentResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyticsDashboardMetadataRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the dashboard to update.
+    member dashboard_id : ::String, "DashboardId", ignore_serialize: true, required: true, http: {location: :label, wire: "DashboardId"}
+
+    # The updated name of the dashboard.
+    member name : ::String, "Name"
+
+    # The updated description of the dashboard.
+    member description : ::String, "Description"
+
+    # The updated status of the dashboard. Valid values: `PUBLISHED` |
+    # `SAVED`.
+    member status : (AWS::Connect::AnalyticsDashboardStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsDashboardStatus
+
+    # The updated identifier of the owner of the dashboard.
+    member owner_id : ::String, "OwnerId"
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyticsDashboardMetadataResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyticsWidgetContentRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the widget to update.
+    member widget_id : ::String, "WidgetId", ignore_serialize: true, required: true, http: {location: :label, wire: "WidgetId"}
+
+    # The updated presentation of the widget, as a JSON string.
+    member presentation : ::String, "Presentation"
+
+    # The updated metric configuration of the widget.
+    member metric_configuration : AWS::Connect::AnalyticsWidgetMetricConfiguration, "MetricConfiguration"
+
+    # The updated template type of the widget. This is mostly relevant for
+    # Amazon Web Services managed widget templates.
+    member template_type : ::String, "TemplateType"
+
+    # The updated template version of the widget. This is mostly relevant
+    # for Amazon Web Services managed widget templates.
+    member template_version : ::Int32, "TemplateVersion"
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyticsWidgetContentResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyticsWidgetMetadataRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Connect Customer instance. You can [find the
+    # instance
+    # ID](https://docs.aws.amazon.com/connect/latest/adminguide/find-instance-arn.html)
+    # in the Amazon Resource Name (ARN) of the instance.
+    member instance_id : ::String, "InstanceId", ignore_serialize: true, required: true, http: {location: :label, wire: "InstanceId"}
+
+    # **Required.**
+    # The identifier of the widget to update.
+    member widget_id : ::String, "WidgetId", ignore_serialize: true, required: true, http: {location: :label, wire: "WidgetId"}
+
+    # The updated name of the widget.
+    member name : ::String, "Name"
+
+    # The updated description of the widget.
+    member description : ::String, "Description"
+
+    # The updated status of the widget. Valid values: `PUBLISHED` | `SAVED`.
+    member status : (AWS::Connect::AnalyticsWidgetStatus | ::String), "Status", converter: AWS::Connect::Converters::AnalyticsWidgetStatus
+
+    define_shape_methods
+  end
+
+  class UpdateAnalyticsWidgetMetadataResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
   class UpdateAttachedFilesConfigurationRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -37430,6 +39155,24 @@ module AWS::Connect
     # clears the existing CC recipients.
     member additional_recipients : AWS::Connect::NullableAdditionalRecipients, "AdditionalRecipients"
 
+    # Information about how after contact work (ACW) is handled for the
+    # contact. Use this parameter to enable or disable ACW for a contact
+    # that the agent is handling.
+    #
+    # The ACW mode of the agent must be `ON_DEMAND` for the channel of the
+    # contact. This parameter cannot be updated for external audio contacts.
+    #
+    # When you include this parameter, you cannot include `Name`,
+    # `Description`, `References`, or `SegmentAttributes` in the same
+    # request.
+    #
+    # Only the Connect Customer agent workspace and Contact Control Panel
+    # (CCP) can set this parameter. They call `UpdateContact` through the
+    # Connect Customer service-linked role. If you include this parameter in
+    # a request made with other credentials, the request fails with
+    # `InvalidRequestException`.
+    member agent_contact_handling_config : AWS::Connect::AgentContactHandlingConfig, "AgentContactHandlingConfig"
+
     define_shape_methods
 
     def inspect(io : ::IO) : ::Nil
@@ -37456,6 +39199,8 @@ module AWS::Connect
       @system_endpoint.inspect(io)
       io << ", additional_recipients="
       io << "[REDACTED]"
+      io << ", agent_contact_handling_config="
+      @agent_contact_handling_config.inspect(io)
       io << ">"
     end
   end
@@ -39989,7 +41734,7 @@ module AWS::Connect
     {ConnectCampaigns, "CONNECT_CAMPAIGNS", ""},
   )
 
-  # Contains information about a user account for an Connect Customer
+  # Contains information about a user account for a Connect Customer
   # instance.
   class User
     include ::JSON::Serializable

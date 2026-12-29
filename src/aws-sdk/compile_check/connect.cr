@@ -193,1102 +193,1148 @@ module AWS::Connect
     __kw_op32_name = uninitialized ::String
     __kw_op32_state = uninitialized (AgentStatusState | ::String)
     __client.create_agent_status(instance_id: __kw_op32_instance_id, name: __kw_op32_name, state: __kw_op32_state)
+    __in_create_analytics_dashboard = uninitialized CreateAnalyticsDashboardRequest
+    __ret_create_analytics_dashboard : CreateAnalyticsDashboardResponse = __client.create_analytics_dashboard(__in_create_analytics_dashboard)
+    __kw_op33_instance_id = uninitialized ::String
+    __kw_op33_name = uninitialized ::String
+    __kw_op33_status = uninitialized (AnalyticsDashboardStatus | ::String)
+    __client.create_analytics_dashboard(instance_id: __kw_op33_instance_id, name: __kw_op33_name, status: __kw_op33_status)
+    __in_create_analytics_widget = uninitialized CreateAnalyticsWidgetRequest
+    __ret_create_analytics_widget : CreateAnalyticsWidgetResponse = __client.create_analytics_widget(__in_create_analytics_widget)
+    __kw_op34_instance_id = uninitialized ::String
+    __kw_op34_name = uninitialized ::String
+    __kw_op34_status = uninitialized (AnalyticsWidgetStatus | ::String)
+    __kw_op34_presentation = uninitialized ::String
+    __kw_op34_metric_configuration = uninitialized AnalyticsWidgetMetricConfiguration
+    __client.create_analytics_widget(instance_id: __kw_op34_instance_id, name: __kw_op34_name, status: __kw_op34_status, presentation: __kw_op34_presentation, metric_configuration: __kw_op34_metric_configuration)
     __in_create_attached_file = uninitialized CreateAttachedFileRequest
     __ret_create_attached_file : CreateAttachedFileResponse = __client.create_attached_file(__in_create_attached_file)
-    __kw_op33_instance_id = uninitialized ::String
-    __kw_op33_file_use_case_type = uninitialized (FileUseCaseType | ::String)
-    __kw_op33_file_source_uri = uninitialized ::String
-    __kw_op33_associated_resource_arn = uninitialized ::String
-    __client.create_attached_file(instance_id: __kw_op33_instance_id, file_use_case_type: __kw_op33_file_use_case_type, file_source_uri: __kw_op33_file_source_uri, associated_resource_arn: __kw_op33_associated_resource_arn)
+    __kw_op35_instance_id = uninitialized ::String
+    __kw_op35_file_use_case_type = uninitialized (FileUseCaseType | ::String)
+    __kw_op35_file_source_uri = uninitialized ::String
+    __kw_op35_associated_resource_arn = uninitialized ::String
+    __client.create_attached_file(instance_id: __kw_op35_instance_id, file_use_case_type: __kw_op35_file_use_case_type, file_source_uri: __kw_op35_file_source_uri, associated_resource_arn: __kw_op35_associated_resource_arn)
     __in_create_auth_code = uninitialized CreateAuthCodeRequest
     __ret_create_auth_code : CreateAuthCodeResponse = __client.create_auth_code(__in_create_auth_code)
-    __kw_op34_instance_id = uninitialized ::String
-    __kw_op34_scope = uninitialized AuthScope
-    __kw_op34_session_inactivity_duration_minutes = uninitialized ::Int32
-    __client.create_auth_code(instance_id: __kw_op34_instance_id, scope: __kw_op34_scope, session_inactivity_duration_minutes: __kw_op34_session_inactivity_duration_minutes)
+    __kw_op36_instance_id = uninitialized ::String
+    __kw_op36_scope = uninitialized AuthScope
+    __kw_op36_session_inactivity_duration_minutes = uninitialized ::Int32
+    __client.create_auth_code(instance_id: __kw_op36_instance_id, scope: __kw_op36_scope, session_inactivity_duration_minutes: __kw_op36_session_inactivity_duration_minutes)
     __in_create_contact = uninitialized CreateContactRequest
     __ret_create_contact : CreateContactResponse = __client.create_contact(__in_create_contact)
-    __kw_op35_instance_id = uninitialized ::String
-    __kw_op35_channel = uninitialized (Channel | ::String)
-    __kw_op35_initiation_method = uninitialized (ContactInitiationMethod | ::String)
-    __client.create_contact(instance_id: __kw_op35_instance_id, channel: __kw_op35_channel, initiation_method: __kw_op35_initiation_method)
+    __kw_op37_instance_id = uninitialized ::String
+    __kw_op37_channel = uninitialized (Channel | ::String)
+    __kw_op37_initiation_method = uninitialized (ContactInitiationMethod | ::String)
+    __client.create_contact(instance_id: __kw_op37_instance_id, channel: __kw_op37_channel, initiation_method: __kw_op37_initiation_method)
     __in_create_contact_flow = uninitialized CreateContactFlowRequest
     __ret_create_contact_flow : CreateContactFlowResponse = __client.create_contact_flow(__in_create_contact_flow)
-    __kw_op36_instance_id = uninitialized ::String
-    __kw_op36_name = uninitialized ::String
-    __kw_op36_type_ = uninitialized (ContactFlowType | ::String)
-    __kw_op36_content = uninitialized ::String
-    __client.create_contact_flow(instance_id: __kw_op36_instance_id, name: __kw_op36_name, type_: __kw_op36_type_, content: __kw_op36_content)
-    __in_create_contact_flow_alias = uninitialized CreateContactFlowAliasRequest
-    __ret_create_contact_flow_alias : CreateContactFlowAliasResponse = __client.create_contact_flow_alias(__in_create_contact_flow_alias)
-    __kw_op37_instance_id = uninitialized ::String
-    __kw_op37_contact_flow_id = uninitialized ::String
-    __kw_op37_contact_flow_version = uninitialized ::Int64
-    __kw_op37_alias_name = uninitialized ::String
-    __client.create_contact_flow_alias(instance_id: __kw_op37_instance_id, contact_flow_id: __kw_op37_contact_flow_id, contact_flow_version: __kw_op37_contact_flow_version, alias_name: __kw_op37_alias_name)
-    __in_create_contact_flow_module = uninitialized CreateContactFlowModuleRequest
-    __ret_create_contact_flow_module : CreateContactFlowModuleResponse = __client.create_contact_flow_module(__in_create_contact_flow_module)
     __kw_op38_instance_id = uninitialized ::String
     __kw_op38_name = uninitialized ::String
+    __kw_op38_type_ = uninitialized (ContactFlowType | ::String)
     __kw_op38_content = uninitialized ::String
-    __client.create_contact_flow_module(instance_id: __kw_op38_instance_id, name: __kw_op38_name, content: __kw_op38_content)
+    __client.create_contact_flow(instance_id: __kw_op38_instance_id, name: __kw_op38_name, type_: __kw_op38_type_, content: __kw_op38_content)
+    __in_create_contact_flow_alias = uninitialized CreateContactFlowAliasRequest
+    __ret_create_contact_flow_alias : CreateContactFlowAliasResponse = __client.create_contact_flow_alias(__in_create_contact_flow_alias)
+    __kw_op39_instance_id = uninitialized ::String
+    __kw_op39_contact_flow_id = uninitialized ::String
+    __kw_op39_contact_flow_version = uninitialized ::Int64
+    __kw_op39_alias_name = uninitialized ::String
+    __client.create_contact_flow_alias(instance_id: __kw_op39_instance_id, contact_flow_id: __kw_op39_contact_flow_id, contact_flow_version: __kw_op39_contact_flow_version, alias_name: __kw_op39_alias_name)
+    __in_create_contact_flow_module = uninitialized CreateContactFlowModuleRequest
+    __ret_create_contact_flow_module : CreateContactFlowModuleResponse = __client.create_contact_flow_module(__in_create_contact_flow_module)
+    __kw_op40_instance_id = uninitialized ::String
+    __kw_op40_name = uninitialized ::String
+    __kw_op40_content = uninitialized ::String
+    __client.create_contact_flow_module(instance_id: __kw_op40_instance_id, name: __kw_op40_name, content: __kw_op40_content)
     __in_create_contact_flow_module_alias = uninitialized CreateContactFlowModuleAliasRequest
     __ret_create_contact_flow_module_alias : CreateContactFlowModuleAliasResponse = __client.create_contact_flow_module_alias(__in_create_contact_flow_module_alias)
-    __kw_op39_instance_id = uninitialized ::String
-    __kw_op39_contact_flow_module_id = uninitialized ::String
-    __kw_op39_contact_flow_module_version = uninitialized ::Int64
-    __kw_op39_alias_name = uninitialized ::String
-    __client.create_contact_flow_module_alias(instance_id: __kw_op39_instance_id, contact_flow_module_id: __kw_op39_contact_flow_module_id, contact_flow_module_version: __kw_op39_contact_flow_module_version, alias_name: __kw_op39_alias_name)
+    __kw_op41_instance_id = uninitialized ::String
+    __kw_op41_contact_flow_module_id = uninitialized ::String
+    __kw_op41_contact_flow_module_version = uninitialized ::Int64
+    __kw_op41_alias_name = uninitialized ::String
+    __client.create_contact_flow_module_alias(instance_id: __kw_op41_instance_id, contact_flow_module_id: __kw_op41_contact_flow_module_id, contact_flow_module_version: __kw_op41_contact_flow_module_version, alias_name: __kw_op41_alias_name)
     __in_create_contact_flow_module_version = uninitialized CreateContactFlowModuleVersionRequest
     __ret_create_contact_flow_module_version : CreateContactFlowModuleVersionResponse = __client.create_contact_flow_module_version(__in_create_contact_flow_module_version)
-    __kw_op40_instance_id = uninitialized ::String
-    __kw_op40_contact_flow_module_id = uninitialized ::String
-    __client.create_contact_flow_module_version(instance_id: __kw_op40_instance_id, contact_flow_module_id: __kw_op40_contact_flow_module_id)
+    __kw_op42_instance_id = uninitialized ::String
+    __kw_op42_contact_flow_module_id = uninitialized ::String
+    __client.create_contact_flow_module_version(instance_id: __kw_op42_instance_id, contact_flow_module_id: __kw_op42_contact_flow_module_id)
     __in_create_contact_flow_version = uninitialized CreateContactFlowVersionRequest
     __ret_create_contact_flow_version : CreateContactFlowVersionResponse = __client.create_contact_flow_version(__in_create_contact_flow_version)
-    __kw_op41_instance_id = uninitialized ::String
-    __kw_op41_contact_flow_id = uninitialized ::String
-    __client.create_contact_flow_version(instance_id: __kw_op41_instance_id, contact_flow_id: __kw_op41_contact_flow_id)
+    __kw_op43_instance_id = uninitialized ::String
+    __kw_op43_contact_flow_id = uninitialized ::String
+    __client.create_contact_flow_version(instance_id: __kw_op43_instance_id, contact_flow_id: __kw_op43_contact_flow_id)
     __in_create_data_table = uninitialized CreateDataTableRequest
     __ret_create_data_table : CreateDataTableResponse = __client.create_data_table(__in_create_data_table)
-    __kw_op42_instance_id = uninitialized ::String
-    __kw_op42_name = uninitialized ::String
-    __kw_op42_time_zone = uninitialized ::String
-    __kw_op42_value_lock_level = uninitialized (DataTableLockLevel | ::String)
-    __kw_op42_status = uninitialized (DataTableStatus | ::String)
-    __client.create_data_table(instance_id: __kw_op42_instance_id, name: __kw_op42_name, time_zone: __kw_op42_time_zone, value_lock_level: __kw_op42_value_lock_level, status: __kw_op42_status)
+    __kw_op44_instance_id = uninitialized ::String
+    __kw_op44_name = uninitialized ::String
+    __kw_op44_time_zone = uninitialized ::String
+    __kw_op44_value_lock_level = uninitialized (DataTableLockLevel | ::String)
+    __kw_op44_status = uninitialized (DataTableStatus | ::String)
+    __client.create_data_table(instance_id: __kw_op44_instance_id, name: __kw_op44_name, time_zone: __kw_op44_time_zone, value_lock_level: __kw_op44_value_lock_level, status: __kw_op44_status)
     __in_create_data_table_attribute = uninitialized CreateDataTableAttributeRequest
     __ret_create_data_table_attribute : CreateDataTableAttributeResponse = __client.create_data_table_attribute(__in_create_data_table_attribute)
-    __kw_op43_instance_id = uninitialized ::String
-    __kw_op43_data_table_id = uninitialized ::String
-    __kw_op43_name = uninitialized ::String
-    __kw_op43_value_type = uninitialized (DataTableAttributeValueType | ::String)
-    __client.create_data_table_attribute(instance_id: __kw_op43_instance_id, data_table_id: __kw_op43_data_table_id, name: __kw_op43_name, value_type: __kw_op43_value_type)
+    __kw_op45_instance_id = uninitialized ::String
+    __kw_op45_data_table_id = uninitialized ::String
+    __kw_op45_name = uninitialized ::String
+    __kw_op45_value_type = uninitialized (DataTableAttributeValueType | ::String)
+    __client.create_data_table_attribute(instance_id: __kw_op45_instance_id, data_table_id: __kw_op45_data_table_id, name: __kw_op45_name, value_type: __kw_op45_value_type)
     __in_create_email_address = uninitialized CreateEmailAddressRequest
     __ret_create_email_address : CreateEmailAddressResponse = __client.create_email_address(__in_create_email_address)
-    __kw_op44_instance_id = uninitialized ::String
-    __kw_op44_email_address = uninitialized ::String
-    __client.create_email_address(instance_id: __kw_op44_instance_id, email_address: __kw_op44_email_address)
+    __kw_op46_instance_id = uninitialized ::String
+    __kw_op46_email_address = uninitialized ::String
+    __client.create_email_address(instance_id: __kw_op46_instance_id, email_address: __kw_op46_email_address)
     __in_create_evaluation_form = uninitialized CreateEvaluationFormRequest
     __ret_create_evaluation_form : CreateEvaluationFormResponse = __client.create_evaluation_form(__in_create_evaluation_form)
-    __kw_op45_instance_id = uninitialized ::String
-    __kw_op45_title = uninitialized ::String
-    __kw_op45_items = uninitialized ::Array(EvaluationFormItem::Type)
-    __client.create_evaluation_form(instance_id: __kw_op45_instance_id, title: __kw_op45_title, items: __kw_op45_items)
+    __kw_op47_instance_id = uninitialized ::String
+    __kw_op47_title = uninitialized ::String
+    __kw_op47_items = uninitialized ::Array(EvaluationFormItem::Type)
+    __client.create_evaluation_form(instance_id: __kw_op47_instance_id, title: __kw_op47_title, items: __kw_op47_items)
     __in_create_extraction_definition = uninitialized CreateExtractionDefinitionRequest
     __ret_create_extraction_definition : CreateExtractionDefinitionResponse = __client.create_extraction_definition(__in_create_extraction_definition)
-    __kw_op46_instance_id = uninitialized ::String
-    __kw_op46_name = uninitialized ::String
-    __kw_op46_extraction_configuration = uninitialized ExtractionConfiguration
-    __client.create_extraction_definition(instance_id: __kw_op46_instance_id, name: __kw_op46_name, extraction_configuration: __kw_op46_extraction_configuration)
+    __kw_op48_instance_id = uninitialized ::String
+    __kw_op48_name = uninitialized ::String
+    __kw_op48_extraction_configuration = uninitialized ExtractionConfiguration
+    __client.create_extraction_definition(instance_id: __kw_op48_instance_id, name: __kw_op48_name, extraction_configuration: __kw_op48_extraction_configuration)
     __in_create_hours_of_operation = uninitialized CreateHoursOfOperationRequest
     __ret_create_hours_of_operation : CreateHoursOfOperationResponse = __client.create_hours_of_operation(__in_create_hours_of_operation)
-    __kw_op47_instance_id = uninitialized ::String
-    __kw_op47_name = uninitialized ::String
-    __kw_op47_time_zone = uninitialized ::String
-    __kw_op47_config = uninitialized ::Array(HoursOfOperationConfig)
-    __client.create_hours_of_operation(instance_id: __kw_op47_instance_id, name: __kw_op47_name, time_zone: __kw_op47_time_zone, config: __kw_op47_config)
+    __kw_op49_instance_id = uninitialized ::String
+    __kw_op49_name = uninitialized ::String
+    __kw_op49_time_zone = uninitialized ::String
+    __kw_op49_config = uninitialized ::Array(HoursOfOperationConfig)
+    __client.create_hours_of_operation(instance_id: __kw_op49_instance_id, name: __kw_op49_name, time_zone: __kw_op49_time_zone, config: __kw_op49_config)
     __in_create_hours_of_operation_override = uninitialized CreateHoursOfOperationOverrideRequest
     __ret_create_hours_of_operation_override : CreateHoursOfOperationOverrideResponse = __client.create_hours_of_operation_override(__in_create_hours_of_operation_override)
-    __kw_op48_instance_id = uninitialized ::String
-    __kw_op48_hours_of_operation_id = uninitialized ::String
-    __kw_op48_name = uninitialized ::String
-    __kw_op48_config = uninitialized ::Array(HoursOfOperationOverrideConfig)
-    __kw_op48_effective_from = uninitialized ::String
-    __kw_op48_effective_till = uninitialized ::String
-    __client.create_hours_of_operation_override(instance_id: __kw_op48_instance_id, hours_of_operation_id: __kw_op48_hours_of_operation_id, name: __kw_op48_name, config: __kw_op48_config, effective_from: __kw_op48_effective_from, effective_till: __kw_op48_effective_till)
+    __kw_op50_instance_id = uninitialized ::String
+    __kw_op50_hours_of_operation_id = uninitialized ::String
+    __kw_op50_name = uninitialized ::String
+    __kw_op50_config = uninitialized ::Array(HoursOfOperationOverrideConfig)
+    __kw_op50_effective_from = uninitialized ::String
+    __kw_op50_effective_till = uninitialized ::String
+    __client.create_hours_of_operation_override(instance_id: __kw_op50_instance_id, hours_of_operation_id: __kw_op50_hours_of_operation_id, name: __kw_op50_name, config: __kw_op50_config, effective_from: __kw_op50_effective_from, effective_till: __kw_op50_effective_till)
     __in_create_instance = uninitialized CreateInstanceRequest
     __ret_create_instance : CreateInstanceResponse = __client.create_instance(__in_create_instance)
-    __kw_op49_identity_management_type = uninitialized (DirectoryType | ::String)
-    __kw_op49_inbound_calls_enabled = uninitialized ::Bool
-    __kw_op49_outbound_calls_enabled = uninitialized ::Bool
-    __client.create_instance(identity_management_type: __kw_op49_identity_management_type, inbound_calls_enabled: __kw_op49_inbound_calls_enabled, outbound_calls_enabled: __kw_op49_outbound_calls_enabled)
+    __kw_op51_identity_management_type = uninitialized (DirectoryType | ::String)
+    __kw_op51_inbound_calls_enabled = uninitialized ::Bool
+    __kw_op51_outbound_calls_enabled = uninitialized ::Bool
+    __client.create_instance(identity_management_type: __kw_op51_identity_management_type, inbound_calls_enabled: __kw_op51_inbound_calls_enabled, outbound_calls_enabled: __kw_op51_outbound_calls_enabled)
     __in_create_integration_association = uninitialized CreateIntegrationAssociationRequest
     __ret_create_integration_association : CreateIntegrationAssociationResponse = __client.create_integration_association(__in_create_integration_association)
-    __kw_op50_instance_id = uninitialized ::String
-    __kw_op50_integration_type = uninitialized (IntegrationType | ::String)
-    __kw_op50_integration_arn = uninitialized ::String
-    __client.create_integration_association(instance_id: __kw_op50_instance_id, integration_type: __kw_op50_integration_type, integration_arn: __kw_op50_integration_arn)
+    __kw_op52_instance_id = uninitialized ::String
+    __kw_op52_integration_type = uninitialized (IntegrationType | ::String)
+    __kw_op52_integration_arn = uninitialized ::String
+    __client.create_integration_association(instance_id: __kw_op52_instance_id, integration_type: __kw_op52_integration_type, integration_arn: __kw_op52_integration_arn)
     __in_create_metric = uninitialized CreateMetricRequest
     __ret_create_metric : CreateMetricResponse = __client.create_metric(__in_create_metric)
-    __kw_op51_instance_id = uninitialized ::String
-    __kw_op51_name = uninitialized ::String
-    __kw_op51_metric_calculation = uninitialized MetricCalculation
-    __kw_op51_unit = uninitialized (MetricUnit | ::String)
-    __client.create_metric(instance_id: __kw_op51_instance_id, name: __kw_op51_name, metric_calculation: __kw_op51_metric_calculation, unit: __kw_op51_unit)
+    __kw_op53_instance_id = uninitialized ::String
+    __kw_op53_name = uninitialized ::String
+    __kw_op53_metric_calculation = uninitialized MetricCalculation
+    __kw_op53_unit = uninitialized (MetricUnit | ::String)
+    __client.create_metric(instance_id: __kw_op53_instance_id, name: __kw_op53_name, metric_calculation: __kw_op53_metric_calculation, unit: __kw_op53_unit)
     __in_create_notification = uninitialized CreateNotificationRequest
     __ret_create_notification : CreateNotificationResponse = __client.create_notification(__in_create_notification)
-    __kw_op52_instance_id = uninitialized ::String
-    __kw_op52_recipients = uninitialized ::Array(::String)
-    __kw_op52_content = uninitialized ::Hash((LocaleCode | ::String), ::String)
-    __client.create_notification(instance_id: __kw_op52_instance_id, recipients: __kw_op52_recipients, content: __kw_op52_content)
+    __kw_op54_instance_id = uninitialized ::String
+    __kw_op54_recipients = uninitialized ::Array(::String)
+    __kw_op54_content = uninitialized ::Hash((LocaleCode | ::String), ::String)
+    __client.create_notification(instance_id: __kw_op54_instance_id, recipients: __kw_op54_recipients, content: __kw_op54_content)
     __in_create_participant = uninitialized CreateParticipantRequest
     __ret_create_participant : CreateParticipantResponse = __client.create_participant(__in_create_participant)
-    __kw_op53_instance_id = uninitialized ::String
-    __kw_op53_contact_id = uninitialized ::String
-    __kw_op53_participant_details = uninitialized ParticipantDetailsToAdd
-    __client.create_participant(instance_id: __kw_op53_instance_id, contact_id: __kw_op53_contact_id, participant_details: __kw_op53_participant_details)
+    __kw_op55_instance_id = uninitialized ::String
+    __kw_op55_contact_id = uninitialized ::String
+    __kw_op55_participant_details = uninitialized ParticipantDetailsToAdd
+    __client.create_participant(instance_id: __kw_op55_instance_id, contact_id: __kw_op55_contact_id, participant_details: __kw_op55_participant_details)
     __in_create_persistent_contact_association = uninitialized CreatePersistentContactAssociationRequest
     __ret_create_persistent_contact_association : CreatePersistentContactAssociationResponse = __client.create_persistent_contact_association(__in_create_persistent_contact_association)
-    __kw_op54_instance_id = uninitialized ::String
-    __kw_op54_initial_contact_id = uninitialized ::String
-    __kw_op54_rehydration_type = uninitialized (RehydrationType | ::String)
-    __kw_op54_source_contact_id = uninitialized ::String
-    __client.create_persistent_contact_association(instance_id: __kw_op54_instance_id, initial_contact_id: __kw_op54_initial_contact_id, rehydration_type: __kw_op54_rehydration_type, source_contact_id: __kw_op54_source_contact_id)
+    __kw_op56_instance_id = uninitialized ::String
+    __kw_op56_initial_contact_id = uninitialized ::String
+    __kw_op56_rehydration_type = uninitialized (RehydrationType | ::String)
+    __kw_op56_source_contact_id = uninitialized ::String
+    __client.create_persistent_contact_association(instance_id: __kw_op56_instance_id, initial_contact_id: __kw_op56_initial_contact_id, rehydration_type: __kw_op56_rehydration_type, source_contact_id: __kw_op56_source_contact_id)
     __in_create_predefined_attribute = uninitialized CreatePredefinedAttributeRequest
     __ret_create_predefined_attribute : Nil = __client.create_predefined_attribute(__in_create_predefined_attribute)
-    __kw_op55_instance_id = uninitialized ::String
-    __kw_op55_name = uninitialized ::String
-    __client.create_predefined_attribute(instance_id: __kw_op55_instance_id, name: __kw_op55_name)
+    __kw_op57_instance_id = uninitialized ::String
+    __kw_op57_name = uninitialized ::String
+    __client.create_predefined_attribute(instance_id: __kw_op57_instance_id, name: __kw_op57_name)
     __in_create_prompt = uninitialized CreatePromptRequest
     __ret_create_prompt : CreatePromptResponse = __client.create_prompt(__in_create_prompt)
-    __kw_op56_instance_id = uninitialized ::String
-    __kw_op56_name = uninitialized ::String
-    __kw_op56_s3_uri = uninitialized ::String
-    __client.create_prompt(instance_id: __kw_op56_instance_id, name: __kw_op56_name, s3_uri: __kw_op56_s3_uri)
-    __in_create_push_notification_registration = uninitialized CreatePushNotificationRegistrationRequest
-    __ret_create_push_notification_registration : CreatePushNotificationRegistrationResponse = __client.create_push_notification_registration(__in_create_push_notification_registration)
-    __kw_op57_instance_id = uninitialized ::String
-    __kw_op57_pinpoint_app_arn = uninitialized ::String
-    __kw_op57_device_token = uninitialized ::String
-    __kw_op57_device_type = uninitialized (DeviceType | ::String)
-    __kw_op57_contact_configuration = uninitialized ContactConfiguration
-    __client.create_push_notification_registration(instance_id: __kw_op57_instance_id, pinpoint_app_arn: __kw_op57_pinpoint_app_arn, device_token: __kw_op57_device_token, device_type: __kw_op57_device_type, contact_configuration: __kw_op57_contact_configuration)
-    __in_create_queue = uninitialized CreateQueueRequest
-    __ret_create_queue : CreateQueueResponse = __client.create_queue(__in_create_queue)
     __kw_op58_instance_id = uninitialized ::String
     __kw_op58_name = uninitialized ::String
-    __kw_op58_hours_of_operation_id = uninitialized ::String
-    __client.create_queue(instance_id: __kw_op58_instance_id, name: __kw_op58_name, hours_of_operation_id: __kw_op58_hours_of_operation_id)
-    __in_create_quick_connect = uninitialized CreateQuickConnectRequest
-    __ret_create_quick_connect : CreateQuickConnectResponse = __client.create_quick_connect(__in_create_quick_connect)
+    __kw_op58_s3_uri = uninitialized ::String
+    __client.create_prompt(instance_id: __kw_op58_instance_id, name: __kw_op58_name, s3_uri: __kw_op58_s3_uri)
+    __in_create_push_notification_registration = uninitialized CreatePushNotificationRegistrationRequest
+    __ret_create_push_notification_registration : CreatePushNotificationRegistrationResponse = __client.create_push_notification_registration(__in_create_push_notification_registration)
     __kw_op59_instance_id = uninitialized ::String
-    __kw_op59_name = uninitialized ::String
-    __kw_op59_quick_connect_config = uninitialized QuickConnectConfig
-    __client.create_quick_connect(instance_id: __kw_op59_instance_id, name: __kw_op59_name, quick_connect_config: __kw_op59_quick_connect_config)
-    __in_create_routing_profile = uninitialized CreateRoutingProfileRequest
-    __ret_create_routing_profile : CreateRoutingProfileResponse = __client.create_routing_profile(__in_create_routing_profile)
+    __kw_op59_pinpoint_app_arn = uninitialized ::String
+    __kw_op59_device_token = uninitialized ::String
+    __kw_op59_device_type = uninitialized (DeviceType | ::String)
+    __kw_op59_contact_configuration = uninitialized ContactConfiguration
+    __client.create_push_notification_registration(instance_id: __kw_op59_instance_id, pinpoint_app_arn: __kw_op59_pinpoint_app_arn, device_token: __kw_op59_device_token, device_type: __kw_op59_device_type, contact_configuration: __kw_op59_contact_configuration)
+    __in_create_queue = uninitialized CreateQueueRequest
+    __ret_create_queue : CreateQueueResponse = __client.create_queue(__in_create_queue)
     __kw_op60_instance_id = uninitialized ::String
     __kw_op60_name = uninitialized ::String
-    __kw_op60_description = uninitialized ::String
-    __kw_op60_default_outbound_queue_id = uninitialized ::String
-    __kw_op60_media_concurrencies = uninitialized ::Array(MediaConcurrency)
-    __client.create_routing_profile(instance_id: __kw_op60_instance_id, name: __kw_op60_name, description: __kw_op60_description, default_outbound_queue_id: __kw_op60_default_outbound_queue_id, media_concurrencies: __kw_op60_media_concurrencies)
-    __in_create_rule = uninitialized CreateRuleRequest
-    __ret_create_rule : CreateRuleResponse = __client.create_rule(__in_create_rule)
+    __kw_op60_hours_of_operation_id = uninitialized ::String
+    __client.create_queue(instance_id: __kw_op60_instance_id, name: __kw_op60_name, hours_of_operation_id: __kw_op60_hours_of_operation_id)
+    __in_create_quick_connect = uninitialized CreateQuickConnectRequest
+    __ret_create_quick_connect : CreateQuickConnectResponse = __client.create_quick_connect(__in_create_quick_connect)
     __kw_op61_instance_id = uninitialized ::String
     __kw_op61_name = uninitialized ::String
-    __kw_op61_trigger_event_source = uninitialized RuleTriggerEventSource
-    __kw_op61_function = uninitialized ::String
-    __kw_op61_actions = uninitialized ::Array(RuleAction)
-    __kw_op61_publish_status = uninitialized (RulePublishStatus | ::String)
-    __client.create_rule(instance_id: __kw_op61_instance_id, name: __kw_op61_name, trigger_event_source: __kw_op61_trigger_event_source, function: __kw_op61_function, actions: __kw_op61_actions, publish_status: __kw_op61_publish_status)
-    __in_create_security_profile = uninitialized CreateSecurityProfileRequest
-    __ret_create_security_profile : CreateSecurityProfileResponse = __client.create_security_profile(__in_create_security_profile)
-    __kw_op62_security_profile_name = uninitialized ::String
+    __kw_op61_quick_connect_config = uninitialized QuickConnectConfig
+    __client.create_quick_connect(instance_id: __kw_op61_instance_id, name: __kw_op61_name, quick_connect_config: __kw_op61_quick_connect_config)
+    __in_create_routing_profile = uninitialized CreateRoutingProfileRequest
+    __ret_create_routing_profile : CreateRoutingProfileResponse = __client.create_routing_profile(__in_create_routing_profile)
     __kw_op62_instance_id = uninitialized ::String
-    __client.create_security_profile(security_profile_name: __kw_op62_security_profile_name, instance_id: __kw_op62_instance_id)
-    __in_create_task_template = uninitialized CreateTaskTemplateRequest
-    __ret_create_task_template : CreateTaskTemplateResponse = __client.create_task_template(__in_create_task_template)
+    __kw_op62_name = uninitialized ::String
+    __kw_op62_description = uninitialized ::String
+    __kw_op62_default_outbound_queue_id = uninitialized ::String
+    __kw_op62_media_concurrencies = uninitialized ::Array(MediaConcurrency)
+    __client.create_routing_profile(instance_id: __kw_op62_instance_id, name: __kw_op62_name, description: __kw_op62_description, default_outbound_queue_id: __kw_op62_default_outbound_queue_id, media_concurrencies: __kw_op62_media_concurrencies)
+    __in_create_rule = uninitialized CreateRuleRequest
+    __ret_create_rule : CreateRuleResponse = __client.create_rule(__in_create_rule)
     __kw_op63_instance_id = uninitialized ::String
     __kw_op63_name = uninitialized ::String
-    __kw_op63_fields = uninitialized ::Array(TaskTemplateField)
-    __client.create_task_template(instance_id: __kw_op63_instance_id, name: __kw_op63_name, fields: __kw_op63_fields)
+    __kw_op63_trigger_event_source = uninitialized RuleTriggerEventSource
+    __kw_op63_function = uninitialized ::String
+    __kw_op63_actions = uninitialized ::Array(RuleAction)
+    __kw_op63_publish_status = uninitialized (RulePublishStatus | ::String)
+    __client.create_rule(instance_id: __kw_op63_instance_id, name: __kw_op63_name, trigger_event_source: __kw_op63_trigger_event_source, function: __kw_op63_function, actions: __kw_op63_actions, publish_status: __kw_op63_publish_status)
+    __in_create_security_profile = uninitialized CreateSecurityProfileRequest
+    __ret_create_security_profile : CreateSecurityProfileResponse = __client.create_security_profile(__in_create_security_profile)
+    __kw_op64_security_profile_name = uninitialized ::String
+    __kw_op64_instance_id = uninitialized ::String
+    __client.create_security_profile(security_profile_name: __kw_op64_security_profile_name, instance_id: __kw_op64_instance_id)
+    __in_create_task_template = uninitialized CreateTaskTemplateRequest
+    __ret_create_task_template : CreateTaskTemplateResponse = __client.create_task_template(__in_create_task_template)
+    __kw_op65_instance_id = uninitialized ::String
+    __kw_op65_name = uninitialized ::String
+    __kw_op65_fields = uninitialized ::Array(TaskTemplateField)
+    __client.create_task_template(instance_id: __kw_op65_instance_id, name: __kw_op65_name, fields: __kw_op65_fields)
     __in_create_test_case = uninitialized CreateTestCaseRequest
     __ret_create_test_case : CreateTestCaseResponse = __client.create_test_case(__in_create_test_case)
-    __kw_op64_instance_id = uninitialized ::String
-    __kw_op64_name = uninitialized ::String
-    __kw_op64_content = uninitialized ::String
-    __client.create_test_case(instance_id: __kw_op64_instance_id, name: __kw_op64_name, content: __kw_op64_content)
+    __kw_op66_instance_id = uninitialized ::String
+    __kw_op66_name = uninitialized ::String
+    __kw_op66_content = uninitialized ::String
+    __client.create_test_case(instance_id: __kw_op66_instance_id, name: __kw_op66_name, content: __kw_op66_content)
     __in_create_traffic_distribution_group = uninitialized CreateTrafficDistributionGroupRequest
     __ret_create_traffic_distribution_group : CreateTrafficDistributionGroupResponse = __client.create_traffic_distribution_group(__in_create_traffic_distribution_group)
-    __kw_op65_name = uninitialized ::String
-    __kw_op65_instance_id = uninitialized ::String
-    __client.create_traffic_distribution_group(name: __kw_op65_name, instance_id: __kw_op65_instance_id)
+    __kw_op67_name = uninitialized ::String
+    __kw_op67_instance_id = uninitialized ::String
+    __client.create_traffic_distribution_group(name: __kw_op67_name, instance_id: __kw_op67_instance_id)
     __in_create_use_case = uninitialized CreateUseCaseRequest
     __ret_create_use_case : CreateUseCaseResponse = __client.create_use_case(__in_create_use_case)
-    __kw_op66_instance_id = uninitialized ::String
-    __kw_op66_integration_association_id = uninitialized ::String
-    __kw_op66_use_case_type = uninitialized (UseCaseType | ::String)
-    __client.create_use_case(instance_id: __kw_op66_instance_id, integration_association_id: __kw_op66_integration_association_id, use_case_type: __kw_op66_use_case_type)
+    __kw_op68_instance_id = uninitialized ::String
+    __kw_op68_integration_association_id = uninitialized ::String
+    __kw_op68_use_case_type = uninitialized (UseCaseType | ::String)
+    __client.create_use_case(instance_id: __kw_op68_instance_id, integration_association_id: __kw_op68_integration_association_id, use_case_type: __kw_op68_use_case_type)
     __in_create_user = uninitialized CreateUserRequest
     __ret_create_user : CreateUserResponse = __client.create_user(__in_create_user)
-    __kw_op67_username = uninitialized ::String
-    __kw_op67_security_profile_ids = uninitialized ::Array(::String)
-    __kw_op67_routing_profile_id = uninitialized ::String
-    __kw_op67_instance_id = uninitialized ::String
-    __client.create_user(username: __kw_op67_username, security_profile_ids: __kw_op67_security_profile_ids, routing_profile_id: __kw_op67_routing_profile_id, instance_id: __kw_op67_instance_id)
+    __kw_op69_username = uninitialized ::String
+    __kw_op69_security_profile_ids = uninitialized ::Array(::String)
+    __kw_op69_routing_profile_id = uninitialized ::String
+    __kw_op69_instance_id = uninitialized ::String
+    __client.create_user(username: __kw_op69_username, security_profile_ids: __kw_op69_security_profile_ids, routing_profile_id: __kw_op69_routing_profile_id, instance_id: __kw_op69_instance_id)
     __in_create_user_hierarchy_group = uninitialized CreateUserHierarchyGroupRequest
     __ret_create_user_hierarchy_group : CreateUserHierarchyGroupResponse = __client.create_user_hierarchy_group(__in_create_user_hierarchy_group)
-    __kw_op68_name = uninitialized ::String
-    __kw_op68_instance_id = uninitialized ::String
-    __client.create_user_hierarchy_group(name: __kw_op68_name, instance_id: __kw_op68_instance_id)
+    __kw_op70_name = uninitialized ::String
+    __kw_op70_instance_id = uninitialized ::String
+    __client.create_user_hierarchy_group(name: __kw_op70_name, instance_id: __kw_op70_instance_id)
     __in_create_view = uninitialized CreateViewRequest
     __ret_create_view : CreateViewResponse = __client.create_view(__in_create_view)
-    __kw_op69_instance_id = uninitialized ::String
-    __kw_op69_status = uninitialized (ViewStatus | ::String)
-    __kw_op69_content = uninitialized ViewInputContent
-    __kw_op69_name = uninitialized ::String
-    __client.create_view(instance_id: __kw_op69_instance_id, status: __kw_op69_status, content: __kw_op69_content, name: __kw_op69_name)
+    __kw_op71_instance_id = uninitialized ::String
+    __kw_op71_status = uninitialized (ViewStatus | ::String)
+    __kw_op71_content = uninitialized ViewInputContent
+    __kw_op71_name = uninitialized ::String
+    __client.create_view(instance_id: __kw_op71_instance_id, status: __kw_op71_status, content: __kw_op71_content, name: __kw_op71_name)
     __in_create_view_version = uninitialized CreateViewVersionRequest
     __ret_create_view_version : CreateViewVersionResponse = __client.create_view_version(__in_create_view_version)
-    __kw_op70_instance_id = uninitialized ::String
-    __kw_op70_view_id = uninitialized ::String
-    __client.create_view_version(instance_id: __kw_op70_instance_id, view_id: __kw_op70_view_id)
+    __kw_op72_instance_id = uninitialized ::String
+    __kw_op72_view_id = uninitialized ::String
+    __client.create_view_version(instance_id: __kw_op72_instance_id, view_id: __kw_op72_view_id)
     __in_create_vocabulary = uninitialized CreateVocabularyRequest
     __ret_create_vocabulary : CreateVocabularyResponse = __client.create_vocabulary(__in_create_vocabulary)
-    __kw_op71_instance_id = uninitialized ::String
-    __kw_op71_vocabulary_name = uninitialized ::String
-    __kw_op71_language_code = uninitialized (VocabularyLanguageCode | ::String)
-    __kw_op71_content = uninitialized ::String
-    __client.create_vocabulary(instance_id: __kw_op71_instance_id, vocabulary_name: __kw_op71_vocabulary_name, language_code: __kw_op71_language_code, content: __kw_op71_content)
+    __kw_op73_instance_id = uninitialized ::String
+    __kw_op73_vocabulary_name = uninitialized ::String
+    __kw_op73_language_code = uninitialized (VocabularyLanguageCode | ::String)
+    __kw_op73_content = uninitialized ::String
+    __client.create_vocabulary(instance_id: __kw_op73_instance_id, vocabulary_name: __kw_op73_vocabulary_name, language_code: __kw_op73_language_code, content: __kw_op73_content)
     __in_create_workspace = uninitialized CreateWorkspaceRequest
     __ret_create_workspace : CreateWorkspaceResponse = __client.create_workspace(__in_create_workspace)
-    __kw_op72_instance_id = uninitialized ::String
-    __kw_op72_name = uninitialized ::String
-    __client.create_workspace(instance_id: __kw_op72_instance_id, name: __kw_op72_name)
+    __kw_op74_instance_id = uninitialized ::String
+    __kw_op74_name = uninitialized ::String
+    __client.create_workspace(instance_id: __kw_op74_instance_id, name: __kw_op74_name)
     __in_create_workspace_page = uninitialized CreateWorkspacePageRequest
     __ret_create_workspace_page : CreateWorkspacePageResponse = __client.create_workspace_page(__in_create_workspace_page)
-    __kw_op73_instance_id = uninitialized ::String
-    __kw_op73_workspace_id = uninitialized ::String
-    __kw_op73_resource_arn = uninitialized ::String
-    __kw_op73_page = uninitialized ::String
-    __client.create_workspace_page(instance_id: __kw_op73_instance_id, workspace_id: __kw_op73_workspace_id, resource_arn: __kw_op73_resource_arn, page: __kw_op73_page)
+    __kw_op75_instance_id = uninitialized ::String
+    __kw_op75_workspace_id = uninitialized ::String
+    __kw_op75_resource_arn = uninitialized ::String
+    __kw_op75_page = uninitialized ::String
+    __client.create_workspace_page(instance_id: __kw_op75_instance_id, workspace_id: __kw_op75_workspace_id, resource_arn: __kw_op75_resource_arn, page: __kw_op75_page)
     __in_deactivate_evaluation_form = uninitialized DeactivateEvaluationFormRequest
     __ret_deactivate_evaluation_form : DeactivateEvaluationFormResponse = __client.deactivate_evaluation_form(__in_deactivate_evaluation_form)
-    __kw_op74_instance_id = uninitialized ::String
-    __kw_op74_evaluation_form_id = uninitialized ::String
-    __kw_op74_evaluation_form_version = uninitialized ::Int32
-    __client.deactivate_evaluation_form(instance_id: __kw_op74_instance_id, evaluation_form_id: __kw_op74_evaluation_form_id, evaluation_form_version: __kw_op74_evaluation_form_version)
+    __kw_op76_instance_id = uninitialized ::String
+    __kw_op76_evaluation_form_id = uninitialized ::String
+    __kw_op76_evaluation_form_version = uninitialized ::Int32
+    __client.deactivate_evaluation_form(instance_id: __kw_op76_instance_id, evaluation_form_id: __kw_op76_evaluation_form_id, evaluation_form_version: __kw_op76_evaluation_form_version)
     __in_delete_all_entity_sessions = uninitialized DeleteAllEntitySessionsRequest
     __ret_delete_all_entity_sessions : DeleteAllEntitySessionsResponse = __client.delete_all_entity_sessions(__in_delete_all_entity_sessions)
-    __kw_op75_instance_id = uninitialized ::String
-    __kw_op75_entity_id = uninitialized ::String
-    __kw_op75_entity_type = uninitialized (SessionEntityType | ::String)
-    __client.delete_all_entity_sessions(instance_id: __kw_op75_instance_id, entity_id: __kw_op75_entity_id, entity_type: __kw_op75_entity_type)
+    __kw_op77_instance_id = uninitialized ::String
+    __kw_op77_entity_id = uninitialized ::String
+    __kw_op77_entity_type = uninitialized (SessionEntityType | ::String)
+    __client.delete_all_entity_sessions(instance_id: __kw_op77_instance_id, entity_id: __kw_op77_entity_id, entity_type: __kw_op77_entity_type)
+    __in_delete_analytics_dashboard = uninitialized DeleteAnalyticsDashboardRequest
+    __ret_delete_analytics_dashboard : DeleteAnalyticsDashboardResponse = __client.delete_analytics_dashboard(__in_delete_analytics_dashboard)
+    __kw_op78_instance_id = uninitialized ::String
+    __kw_op78_dashboard_id = uninitialized ::String
+    __client.delete_analytics_dashboard(instance_id: __kw_op78_instance_id, dashboard_id: __kw_op78_dashboard_id)
+    __in_delete_analytics_widget = uninitialized DeleteAnalyticsWidgetRequest
+    __ret_delete_analytics_widget : DeleteAnalyticsWidgetResponse = __client.delete_analytics_widget(__in_delete_analytics_widget)
+    __kw_op79_instance_id = uninitialized ::String
+    __kw_op79_widget_id = uninitialized ::String
+    __client.delete_analytics_widget(instance_id: __kw_op79_instance_id, widget_id: __kw_op79_widget_id)
     __in_delete_attached_file = uninitialized DeleteAttachedFileRequest
     __ret_delete_attached_file : DeleteAttachedFileResponse = __client.delete_attached_file(__in_delete_attached_file)
-    __kw_op76_instance_id = uninitialized ::String
-    __kw_op76_file_id = uninitialized ::String
-    __kw_op76_associated_resource_arn = uninitialized ::String
-    __client.delete_attached_file(instance_id: __kw_op76_instance_id, file_id: __kw_op76_file_id, associated_resource_arn: __kw_op76_associated_resource_arn)
+    __kw_op80_instance_id = uninitialized ::String
+    __kw_op80_file_id = uninitialized ::String
+    __kw_op80_associated_resource_arn = uninitialized ::String
+    __client.delete_attached_file(instance_id: __kw_op80_instance_id, file_id: __kw_op80_file_id, associated_resource_arn: __kw_op80_associated_resource_arn)
     __in_delete_contact_data = uninitialized DeleteContactDataRequest
     __ret_delete_contact_data : DeleteContactDataResponse = __client.delete_contact_data(__in_delete_contact_data)
-    __kw_op77_instance_id = uninitialized ::String
-    __kw_op77_contact_id = uninitialized ::String
-    __kw_op77_contact_fields = uninitialized ::Array((ContactField | ::String))
-    __client.delete_contact_data(instance_id: __kw_op77_instance_id, contact_id: __kw_op77_contact_id, contact_fields: __kw_op77_contact_fields)
+    __kw_op81_instance_id = uninitialized ::String
+    __kw_op81_contact_id = uninitialized ::String
+    __kw_op81_contact_fields = uninitialized ::Array((ContactField | ::String))
+    __client.delete_contact_data(instance_id: __kw_op81_instance_id, contact_id: __kw_op81_contact_id, contact_fields: __kw_op81_contact_fields)
     __in_delete_contact_evaluation = uninitialized DeleteContactEvaluationRequest
     __ret_delete_contact_evaluation : Nil = __client.delete_contact_evaluation(__in_delete_contact_evaluation)
-    __kw_op78_instance_id = uninitialized ::String
-    __kw_op78_evaluation_id = uninitialized ::String
-    __client.delete_contact_evaluation(instance_id: __kw_op78_instance_id, evaluation_id: __kw_op78_evaluation_id)
+    __kw_op82_instance_id = uninitialized ::String
+    __kw_op82_evaluation_id = uninitialized ::String
+    __client.delete_contact_evaluation(instance_id: __kw_op82_instance_id, evaluation_id: __kw_op82_evaluation_id)
     __in_delete_contact_flow = uninitialized DeleteContactFlowRequest
     __ret_delete_contact_flow : DeleteContactFlowResponse = __client.delete_contact_flow(__in_delete_contact_flow)
-    __kw_op79_instance_id = uninitialized ::String
-    __kw_op79_contact_flow_id = uninitialized ::String
-    __client.delete_contact_flow(instance_id: __kw_op79_instance_id, contact_flow_id: __kw_op79_contact_flow_id)
+    __kw_op83_instance_id = uninitialized ::String
+    __kw_op83_contact_flow_id = uninitialized ::String
+    __client.delete_contact_flow(instance_id: __kw_op83_instance_id, contact_flow_id: __kw_op83_contact_flow_id)
     __in_delete_contact_flow_alias = uninitialized DeleteContactFlowAliasRequest
     __ret_delete_contact_flow_alias : DeleteContactFlowAliasResponse = __client.delete_contact_flow_alias(__in_delete_contact_flow_alias)
-    __kw_op80_instance_id = uninitialized ::String
-    __kw_op80_contact_flow_id = uninitialized ::String
-    __kw_op80_alias_id = uninitialized ::String
-    __client.delete_contact_flow_alias(instance_id: __kw_op80_instance_id, contact_flow_id: __kw_op80_contact_flow_id, alias_id: __kw_op80_alias_id)
-    __in_delete_contact_flow_module = uninitialized DeleteContactFlowModuleRequest
-    __ret_delete_contact_flow_module : DeleteContactFlowModuleResponse = __client.delete_contact_flow_module(__in_delete_contact_flow_module)
-    __kw_op81_instance_id = uninitialized ::String
-    __kw_op81_contact_flow_module_id = uninitialized ::String
-    __client.delete_contact_flow_module(instance_id: __kw_op81_instance_id, contact_flow_module_id: __kw_op81_contact_flow_module_id)
-    __in_delete_contact_flow_module_alias = uninitialized DeleteContactFlowModuleAliasRequest
-    __ret_delete_contact_flow_module_alias : DeleteContactFlowModuleAliasResponse = __client.delete_contact_flow_module_alias(__in_delete_contact_flow_module_alias)
-    __kw_op82_instance_id = uninitialized ::String
-    __kw_op82_contact_flow_module_id = uninitialized ::String
-    __kw_op82_alias_id = uninitialized ::String
-    __client.delete_contact_flow_module_alias(instance_id: __kw_op82_instance_id, contact_flow_module_id: __kw_op82_contact_flow_module_id, alias_id: __kw_op82_alias_id)
-    __in_delete_contact_flow_module_version = uninitialized DeleteContactFlowModuleVersionRequest
-    __ret_delete_contact_flow_module_version : DeleteContactFlowModuleVersionResponse = __client.delete_contact_flow_module_version(__in_delete_contact_flow_module_version)
-    __kw_op83_instance_id = uninitialized ::String
-    __kw_op83_contact_flow_module_id = uninitialized ::String
-    __kw_op83_contact_flow_module_version = uninitialized ::Int64
-    __client.delete_contact_flow_module_version(instance_id: __kw_op83_instance_id, contact_flow_module_id: __kw_op83_contact_flow_module_id, contact_flow_module_version: __kw_op83_contact_flow_module_version)
-    __in_delete_contact_flow_version = uninitialized DeleteContactFlowVersionRequest
-    __ret_delete_contact_flow_version : DeleteContactFlowVersionResponse = __client.delete_contact_flow_version(__in_delete_contact_flow_version)
     __kw_op84_instance_id = uninitialized ::String
     __kw_op84_contact_flow_id = uninitialized ::String
-    __kw_op84_contact_flow_version = uninitialized ::Int64
-    __client.delete_contact_flow_version(instance_id: __kw_op84_instance_id, contact_flow_id: __kw_op84_contact_flow_id, contact_flow_version: __kw_op84_contact_flow_version)
+    __kw_op84_alias_id = uninitialized ::String
+    __client.delete_contact_flow_alias(instance_id: __kw_op84_instance_id, contact_flow_id: __kw_op84_contact_flow_id, alias_id: __kw_op84_alias_id)
+    __in_delete_contact_flow_module = uninitialized DeleteContactFlowModuleRequest
+    __ret_delete_contact_flow_module : DeleteContactFlowModuleResponse = __client.delete_contact_flow_module(__in_delete_contact_flow_module)
+    __kw_op85_instance_id = uninitialized ::String
+    __kw_op85_contact_flow_module_id = uninitialized ::String
+    __client.delete_contact_flow_module(instance_id: __kw_op85_instance_id, contact_flow_module_id: __kw_op85_contact_flow_module_id)
+    __in_delete_contact_flow_module_alias = uninitialized DeleteContactFlowModuleAliasRequest
+    __ret_delete_contact_flow_module_alias : DeleteContactFlowModuleAliasResponse = __client.delete_contact_flow_module_alias(__in_delete_contact_flow_module_alias)
+    __kw_op86_instance_id = uninitialized ::String
+    __kw_op86_contact_flow_module_id = uninitialized ::String
+    __kw_op86_alias_id = uninitialized ::String
+    __client.delete_contact_flow_module_alias(instance_id: __kw_op86_instance_id, contact_flow_module_id: __kw_op86_contact_flow_module_id, alias_id: __kw_op86_alias_id)
+    __in_delete_contact_flow_module_version = uninitialized DeleteContactFlowModuleVersionRequest
+    __ret_delete_contact_flow_module_version : DeleteContactFlowModuleVersionResponse = __client.delete_contact_flow_module_version(__in_delete_contact_flow_module_version)
+    __kw_op87_instance_id = uninitialized ::String
+    __kw_op87_contact_flow_module_id = uninitialized ::String
+    __kw_op87_contact_flow_module_version = uninitialized ::Int64
+    __client.delete_contact_flow_module_version(instance_id: __kw_op87_instance_id, contact_flow_module_id: __kw_op87_contact_flow_module_id, contact_flow_module_version: __kw_op87_contact_flow_module_version)
+    __in_delete_contact_flow_version = uninitialized DeleteContactFlowVersionRequest
+    __ret_delete_contact_flow_version : DeleteContactFlowVersionResponse = __client.delete_contact_flow_version(__in_delete_contact_flow_version)
+    __kw_op88_instance_id = uninitialized ::String
+    __kw_op88_contact_flow_id = uninitialized ::String
+    __kw_op88_contact_flow_version = uninitialized ::Int64
+    __client.delete_contact_flow_version(instance_id: __kw_op88_instance_id, contact_flow_id: __kw_op88_contact_flow_id, contact_flow_version: __kw_op88_contact_flow_version)
     __in_delete_data_table = uninitialized DeleteDataTableRequest
     __ret_delete_data_table : DeleteDataTableResponse = __client.delete_data_table(__in_delete_data_table)
-    __kw_op85_instance_id = uninitialized ::String
-    __kw_op85_data_table_id = uninitialized ::String
-    __client.delete_data_table(instance_id: __kw_op85_instance_id, data_table_id: __kw_op85_data_table_id)
+    __kw_op89_instance_id = uninitialized ::String
+    __kw_op89_data_table_id = uninitialized ::String
+    __client.delete_data_table(instance_id: __kw_op89_instance_id, data_table_id: __kw_op89_data_table_id)
     __in_delete_data_table_attribute = uninitialized DeleteDataTableAttributeRequest
     __ret_delete_data_table_attribute : DeleteDataTableAttributeResponse = __client.delete_data_table_attribute(__in_delete_data_table_attribute)
-    __kw_op86_instance_id = uninitialized ::String
-    __kw_op86_data_table_id = uninitialized ::String
-    __kw_op86_attribute_name = uninitialized ::String
-    __client.delete_data_table_attribute(instance_id: __kw_op86_instance_id, data_table_id: __kw_op86_data_table_id, attribute_name: __kw_op86_attribute_name)
+    __kw_op90_instance_id = uninitialized ::String
+    __kw_op90_data_table_id = uninitialized ::String
+    __kw_op90_attribute_name = uninitialized ::String
+    __client.delete_data_table_attribute(instance_id: __kw_op90_instance_id, data_table_id: __kw_op90_data_table_id, attribute_name: __kw_op90_attribute_name)
     __in_delete_email_address = uninitialized DeleteEmailAddressRequest
     __ret_delete_email_address : DeleteEmailAddressResponse = __client.delete_email_address(__in_delete_email_address)
-    __kw_op87_instance_id = uninitialized ::String
-    __kw_op87_email_address_id = uninitialized ::String
-    __client.delete_email_address(instance_id: __kw_op87_instance_id, email_address_id: __kw_op87_email_address_id)
+    __kw_op91_instance_id = uninitialized ::String
+    __kw_op91_email_address_id = uninitialized ::String
+    __client.delete_email_address(instance_id: __kw_op91_instance_id, email_address_id: __kw_op91_email_address_id)
     __in_delete_evaluation_form = uninitialized DeleteEvaluationFormRequest
     __ret_delete_evaluation_form : Nil = __client.delete_evaluation_form(__in_delete_evaluation_form)
-    __kw_op88_instance_id = uninitialized ::String
-    __kw_op88_evaluation_form_id = uninitialized ::String
-    __client.delete_evaluation_form(instance_id: __kw_op88_instance_id, evaluation_form_id: __kw_op88_evaluation_form_id)
+    __kw_op92_instance_id = uninitialized ::String
+    __kw_op92_evaluation_form_id = uninitialized ::String
+    __client.delete_evaluation_form(instance_id: __kw_op92_instance_id, evaluation_form_id: __kw_op92_evaluation_form_id)
     __in_delete_extraction_definition = uninitialized DeleteExtractionDefinitionRequest
     __ret_delete_extraction_definition : DeleteExtractionDefinitionResponse = __client.delete_extraction_definition(__in_delete_extraction_definition)
-    __kw_op89_instance_id = uninitialized ::String
-    __kw_op89_extraction_definition_id = uninitialized ::String
-    __client.delete_extraction_definition(instance_id: __kw_op89_instance_id, extraction_definition_id: __kw_op89_extraction_definition_id)
+    __kw_op93_instance_id = uninitialized ::String
+    __kw_op93_extraction_definition_id = uninitialized ::String
+    __client.delete_extraction_definition(instance_id: __kw_op93_instance_id, extraction_definition_id: __kw_op93_extraction_definition_id)
     __in_delete_hours_of_operation = uninitialized DeleteHoursOfOperationRequest
     __ret_delete_hours_of_operation : Nil = __client.delete_hours_of_operation(__in_delete_hours_of_operation)
-    __kw_op90_instance_id = uninitialized ::String
-    __kw_op90_hours_of_operation_id = uninitialized ::String
-    __client.delete_hours_of_operation(instance_id: __kw_op90_instance_id, hours_of_operation_id: __kw_op90_hours_of_operation_id)
+    __kw_op94_instance_id = uninitialized ::String
+    __kw_op94_hours_of_operation_id = uninitialized ::String
+    __client.delete_hours_of_operation(instance_id: __kw_op94_instance_id, hours_of_operation_id: __kw_op94_hours_of_operation_id)
     __in_delete_hours_of_operation_override = uninitialized DeleteHoursOfOperationOverrideRequest
     __ret_delete_hours_of_operation_override : Nil = __client.delete_hours_of_operation_override(__in_delete_hours_of_operation_override)
-    __kw_op91_instance_id = uninitialized ::String
-    __kw_op91_hours_of_operation_id = uninitialized ::String
-    __kw_op91_hours_of_operation_override_id = uninitialized ::String
-    __client.delete_hours_of_operation_override(instance_id: __kw_op91_instance_id, hours_of_operation_id: __kw_op91_hours_of_operation_id, hours_of_operation_override_id: __kw_op91_hours_of_operation_override_id)
+    __kw_op95_instance_id = uninitialized ::String
+    __kw_op95_hours_of_operation_id = uninitialized ::String
+    __kw_op95_hours_of_operation_override_id = uninitialized ::String
+    __client.delete_hours_of_operation_override(instance_id: __kw_op95_instance_id, hours_of_operation_id: __kw_op95_hours_of_operation_id, hours_of_operation_override_id: __kw_op95_hours_of_operation_override_id)
     __in_delete_instance = uninitialized DeleteInstanceRequest
     __ret_delete_instance : Nil = __client.delete_instance(__in_delete_instance)
-    __kw_op92_instance_id = uninitialized ::String
-    __client.delete_instance(instance_id: __kw_op92_instance_id)
+    __kw_op96_instance_id = uninitialized ::String
+    __client.delete_instance(instance_id: __kw_op96_instance_id)
     __in_delete_integration_association = uninitialized DeleteIntegrationAssociationRequest
     __ret_delete_integration_association : Nil = __client.delete_integration_association(__in_delete_integration_association)
-    __kw_op93_instance_id = uninitialized ::String
-    __kw_op93_integration_association_id = uninitialized ::String
-    __client.delete_integration_association(instance_id: __kw_op93_instance_id, integration_association_id: __kw_op93_integration_association_id)
+    __kw_op97_instance_id = uninitialized ::String
+    __kw_op97_integration_association_id = uninitialized ::String
+    __client.delete_integration_association(instance_id: __kw_op97_instance_id, integration_association_id: __kw_op97_integration_association_id)
     __in_delete_metric = uninitialized DeleteMetricRequest
     __ret_delete_metric : DeleteMetricResponse = __client.delete_metric(__in_delete_metric)
-    __kw_op94_instance_id = uninitialized ::String
-    __kw_op94_metric_id = uninitialized ::String
-    __client.delete_metric(instance_id: __kw_op94_instance_id, metric_id: __kw_op94_metric_id)
+    __kw_op98_instance_id = uninitialized ::String
+    __kw_op98_metric_id = uninitialized ::String
+    __client.delete_metric(instance_id: __kw_op98_instance_id, metric_id: __kw_op98_metric_id)
     __in_delete_notification = uninitialized DeleteNotificationRequest
     __ret_delete_notification : DeleteNotificationResponse = __client.delete_notification(__in_delete_notification)
-    __kw_op95_instance_id = uninitialized ::String
-    __kw_op95_notification_id = uninitialized ::String
-    __client.delete_notification(instance_id: __kw_op95_instance_id, notification_id: __kw_op95_notification_id)
+    __kw_op99_instance_id = uninitialized ::String
+    __kw_op99_notification_id = uninitialized ::String
+    __client.delete_notification(instance_id: __kw_op99_instance_id, notification_id: __kw_op99_notification_id)
     __in_delete_predefined_attribute = uninitialized DeletePredefinedAttributeRequest
     __ret_delete_predefined_attribute : Nil = __client.delete_predefined_attribute(__in_delete_predefined_attribute)
-    __kw_op96_instance_id = uninitialized ::String
-    __kw_op96_name = uninitialized ::String
-    __client.delete_predefined_attribute(instance_id: __kw_op96_instance_id, name: __kw_op96_name)
+    __kw_op100_instance_id = uninitialized ::String
+    __kw_op100_name = uninitialized ::String
+    __client.delete_predefined_attribute(instance_id: __kw_op100_instance_id, name: __kw_op100_name)
     __in_delete_prompt = uninitialized DeletePromptRequest
     __ret_delete_prompt : Nil = __client.delete_prompt(__in_delete_prompt)
-    __kw_op97_instance_id = uninitialized ::String
-    __kw_op97_prompt_id = uninitialized ::String
-    __client.delete_prompt(instance_id: __kw_op97_instance_id, prompt_id: __kw_op97_prompt_id)
+    __kw_op101_instance_id = uninitialized ::String
+    __kw_op101_prompt_id = uninitialized ::String
+    __client.delete_prompt(instance_id: __kw_op101_instance_id, prompt_id: __kw_op101_prompt_id)
     __in_delete_push_notification_registration = uninitialized DeletePushNotificationRegistrationRequest
     __ret_delete_push_notification_registration : DeletePushNotificationRegistrationResponse = __client.delete_push_notification_registration(__in_delete_push_notification_registration)
-    __kw_op98_instance_id = uninitialized ::String
-    __kw_op98_registration_id = uninitialized ::String
-    __kw_op98_contact_id = uninitialized ::String
-    __client.delete_push_notification_registration(instance_id: __kw_op98_instance_id, registration_id: __kw_op98_registration_id, contact_id: __kw_op98_contact_id)
+    __kw_op102_instance_id = uninitialized ::String
+    __kw_op102_registration_id = uninitialized ::String
+    __kw_op102_contact_id = uninitialized ::String
+    __client.delete_push_notification_registration(instance_id: __kw_op102_instance_id, registration_id: __kw_op102_registration_id, contact_id: __kw_op102_contact_id)
     __in_delete_queue = uninitialized DeleteQueueRequest
     __ret_delete_queue : Nil = __client.delete_queue(__in_delete_queue)
-    __kw_op99_instance_id = uninitialized ::String
-    __kw_op99_queue_id = uninitialized ::String
-    __client.delete_queue(instance_id: __kw_op99_instance_id, queue_id: __kw_op99_queue_id)
+    __kw_op103_instance_id = uninitialized ::String
+    __kw_op103_queue_id = uninitialized ::String
+    __client.delete_queue(instance_id: __kw_op103_instance_id, queue_id: __kw_op103_queue_id)
     __in_delete_quick_connect = uninitialized DeleteQuickConnectRequest
     __ret_delete_quick_connect : Nil = __client.delete_quick_connect(__in_delete_quick_connect)
-    __kw_op100_instance_id = uninitialized ::String
-    __kw_op100_quick_connect_id = uninitialized ::String
-    __client.delete_quick_connect(instance_id: __kw_op100_instance_id, quick_connect_id: __kw_op100_quick_connect_id)
+    __kw_op104_instance_id = uninitialized ::String
+    __kw_op104_quick_connect_id = uninitialized ::String
+    __client.delete_quick_connect(instance_id: __kw_op104_instance_id, quick_connect_id: __kw_op104_quick_connect_id)
     __in_delete_routing_profile = uninitialized DeleteRoutingProfileRequest
     __ret_delete_routing_profile : Nil = __client.delete_routing_profile(__in_delete_routing_profile)
-    __kw_op101_instance_id = uninitialized ::String
-    __kw_op101_routing_profile_id = uninitialized ::String
-    __client.delete_routing_profile(instance_id: __kw_op101_instance_id, routing_profile_id: __kw_op101_routing_profile_id)
+    __kw_op105_instance_id = uninitialized ::String
+    __kw_op105_routing_profile_id = uninitialized ::String
+    __client.delete_routing_profile(instance_id: __kw_op105_instance_id, routing_profile_id: __kw_op105_routing_profile_id)
     __in_delete_rule = uninitialized DeleteRuleRequest
     __ret_delete_rule : Nil = __client.delete_rule(__in_delete_rule)
-    __kw_op102_instance_id = uninitialized ::String
-    __kw_op102_rule_id = uninitialized ::String
-    __client.delete_rule(instance_id: __kw_op102_instance_id, rule_id: __kw_op102_rule_id)
+    __kw_op106_instance_id = uninitialized ::String
+    __kw_op106_rule_id = uninitialized ::String
+    __client.delete_rule(instance_id: __kw_op106_instance_id, rule_id: __kw_op106_rule_id)
     __in_delete_security_profile = uninitialized DeleteSecurityProfileRequest
     __ret_delete_security_profile : Nil = __client.delete_security_profile(__in_delete_security_profile)
-    __kw_op103_instance_id = uninitialized ::String
-    __kw_op103_security_profile_id = uninitialized ::String
-    __client.delete_security_profile(instance_id: __kw_op103_instance_id, security_profile_id: __kw_op103_security_profile_id)
+    __kw_op107_instance_id = uninitialized ::String
+    __kw_op107_security_profile_id = uninitialized ::String
+    __client.delete_security_profile(instance_id: __kw_op107_instance_id, security_profile_id: __kw_op107_security_profile_id)
     __in_delete_session = uninitialized DeleteSessionRequest
     __ret_delete_session : DeleteSessionResponse = __client.delete_session(__in_delete_session)
-    __kw_op104_instance_id = uninitialized ::String
-    __kw_op104_session_id = uninitialized ::String
-    __client.delete_session(instance_id: __kw_op104_instance_id, session_id: __kw_op104_session_id)
+    __kw_op108_instance_id = uninitialized ::String
+    __kw_op108_session_id = uninitialized ::String
+    __client.delete_session(instance_id: __kw_op108_instance_id, session_id: __kw_op108_session_id)
     __in_delete_task_template = uninitialized DeleteTaskTemplateRequest
     __ret_delete_task_template : DeleteTaskTemplateResponse = __client.delete_task_template(__in_delete_task_template)
-    __kw_op105_instance_id = uninitialized ::String
-    __kw_op105_task_template_id = uninitialized ::String
-    __client.delete_task_template(instance_id: __kw_op105_instance_id, task_template_id: __kw_op105_task_template_id)
+    __kw_op109_instance_id = uninitialized ::String
+    __kw_op109_task_template_id = uninitialized ::String
+    __client.delete_task_template(instance_id: __kw_op109_instance_id, task_template_id: __kw_op109_task_template_id)
     __in_delete_test_case = uninitialized DeleteTestCaseRequest
     __ret_delete_test_case : DeleteTestCaseResponse = __client.delete_test_case(__in_delete_test_case)
-    __kw_op106_instance_id = uninitialized ::String
-    __kw_op106_test_case_id = uninitialized ::String
-    __client.delete_test_case(instance_id: __kw_op106_instance_id, test_case_id: __kw_op106_test_case_id)
+    __kw_op110_instance_id = uninitialized ::String
+    __kw_op110_test_case_id = uninitialized ::String
+    __client.delete_test_case(instance_id: __kw_op110_instance_id, test_case_id: __kw_op110_test_case_id)
     __in_delete_traffic_distribution_group = uninitialized DeleteTrafficDistributionGroupRequest
     __ret_delete_traffic_distribution_group : DeleteTrafficDistributionGroupResponse = __client.delete_traffic_distribution_group(__in_delete_traffic_distribution_group)
-    __kw_op107_traffic_distribution_group_id = uninitialized ::String
-    __client.delete_traffic_distribution_group(traffic_distribution_group_id: __kw_op107_traffic_distribution_group_id)
+    __kw_op111_traffic_distribution_group_id = uninitialized ::String
+    __client.delete_traffic_distribution_group(traffic_distribution_group_id: __kw_op111_traffic_distribution_group_id)
     __in_delete_use_case = uninitialized DeleteUseCaseRequest
     __ret_delete_use_case : Nil = __client.delete_use_case(__in_delete_use_case)
-    __kw_op108_instance_id = uninitialized ::String
-    __kw_op108_integration_association_id = uninitialized ::String
-    __kw_op108_use_case_id = uninitialized ::String
-    __client.delete_use_case(instance_id: __kw_op108_instance_id, integration_association_id: __kw_op108_integration_association_id, use_case_id: __kw_op108_use_case_id)
+    __kw_op112_instance_id = uninitialized ::String
+    __kw_op112_integration_association_id = uninitialized ::String
+    __kw_op112_use_case_id = uninitialized ::String
+    __client.delete_use_case(instance_id: __kw_op112_instance_id, integration_association_id: __kw_op112_integration_association_id, use_case_id: __kw_op112_use_case_id)
     __in_delete_user = uninitialized DeleteUserRequest
     __ret_delete_user : Nil = __client.delete_user(__in_delete_user)
-    __kw_op109_instance_id = uninitialized ::String
-    __kw_op109_user_id = uninitialized ::String
-    __client.delete_user(instance_id: __kw_op109_instance_id, user_id: __kw_op109_user_id)
+    __kw_op113_instance_id = uninitialized ::String
+    __kw_op113_user_id = uninitialized ::String
+    __client.delete_user(instance_id: __kw_op113_instance_id, user_id: __kw_op113_user_id)
     __in_delete_user_hierarchy_group = uninitialized DeleteUserHierarchyGroupRequest
     __ret_delete_user_hierarchy_group : Nil = __client.delete_user_hierarchy_group(__in_delete_user_hierarchy_group)
-    __kw_op110_hierarchy_group_id = uninitialized ::String
-    __kw_op110_instance_id = uninitialized ::String
-    __client.delete_user_hierarchy_group(hierarchy_group_id: __kw_op110_hierarchy_group_id, instance_id: __kw_op110_instance_id)
+    __kw_op114_hierarchy_group_id = uninitialized ::String
+    __kw_op114_instance_id = uninitialized ::String
+    __client.delete_user_hierarchy_group(hierarchy_group_id: __kw_op114_hierarchy_group_id, instance_id: __kw_op114_instance_id)
     __in_delete_view = uninitialized DeleteViewRequest
     __ret_delete_view : DeleteViewResponse = __client.delete_view(__in_delete_view)
-    __kw_op111_instance_id = uninitialized ::String
-    __kw_op111_view_id = uninitialized ::String
-    __client.delete_view(instance_id: __kw_op111_instance_id, view_id: __kw_op111_view_id)
+    __kw_op115_instance_id = uninitialized ::String
+    __kw_op115_view_id = uninitialized ::String
+    __client.delete_view(instance_id: __kw_op115_instance_id, view_id: __kw_op115_view_id)
     __in_delete_view_version = uninitialized DeleteViewVersionRequest
     __ret_delete_view_version : DeleteViewVersionResponse = __client.delete_view_version(__in_delete_view_version)
-    __kw_op112_instance_id = uninitialized ::String
-    __kw_op112_view_id = uninitialized ::String
-    __kw_op112_view_version = uninitialized ::Int32
-    __client.delete_view_version(instance_id: __kw_op112_instance_id, view_id: __kw_op112_view_id, view_version: __kw_op112_view_version)
+    __kw_op116_instance_id = uninitialized ::String
+    __kw_op116_view_id = uninitialized ::String
+    __kw_op116_view_version = uninitialized ::Int32
+    __client.delete_view_version(instance_id: __kw_op116_instance_id, view_id: __kw_op116_view_id, view_version: __kw_op116_view_version)
     __in_delete_vocabulary = uninitialized DeleteVocabularyRequest
     __ret_delete_vocabulary : DeleteVocabularyResponse = __client.delete_vocabulary(__in_delete_vocabulary)
-    __kw_op113_instance_id = uninitialized ::String
-    __kw_op113_vocabulary_id = uninitialized ::String
-    __client.delete_vocabulary(instance_id: __kw_op113_instance_id, vocabulary_id: __kw_op113_vocabulary_id)
+    __kw_op117_instance_id = uninitialized ::String
+    __kw_op117_vocabulary_id = uninitialized ::String
+    __client.delete_vocabulary(instance_id: __kw_op117_instance_id, vocabulary_id: __kw_op117_vocabulary_id)
     __in_delete_workspace = uninitialized DeleteWorkspaceRequest
     __ret_delete_workspace : DeleteWorkspaceResponse = __client.delete_workspace(__in_delete_workspace)
-    __kw_op114_instance_id = uninitialized ::String
-    __kw_op114_workspace_id = uninitialized ::String
-    __client.delete_workspace(instance_id: __kw_op114_instance_id, workspace_id: __kw_op114_workspace_id)
+    __kw_op118_instance_id = uninitialized ::String
+    __kw_op118_workspace_id = uninitialized ::String
+    __client.delete_workspace(instance_id: __kw_op118_instance_id, workspace_id: __kw_op118_workspace_id)
     __in_delete_workspace_media = uninitialized DeleteWorkspaceMediaRequest
     __ret_delete_workspace_media : DeleteWorkspaceMediaResponse = __client.delete_workspace_media(__in_delete_workspace_media)
-    __kw_op115_instance_id = uninitialized ::String
-    __kw_op115_workspace_id = uninitialized ::String
-    __kw_op115_media_type = uninitialized (MediaType | ::String)
-    __client.delete_workspace_media(instance_id: __kw_op115_instance_id, workspace_id: __kw_op115_workspace_id, media_type: __kw_op115_media_type)
+    __kw_op119_instance_id = uninitialized ::String
+    __kw_op119_workspace_id = uninitialized ::String
+    __kw_op119_media_type = uninitialized (MediaType | ::String)
+    __client.delete_workspace_media(instance_id: __kw_op119_instance_id, workspace_id: __kw_op119_workspace_id, media_type: __kw_op119_media_type)
     __in_delete_workspace_page = uninitialized DeleteWorkspacePageRequest
     __ret_delete_workspace_page : DeleteWorkspacePageResponse = __client.delete_workspace_page(__in_delete_workspace_page)
-    __kw_op116_instance_id = uninitialized ::String
-    __kw_op116_workspace_id = uninitialized ::String
-    __kw_op116_page = uninitialized ::String
-    __client.delete_workspace_page(instance_id: __kw_op116_instance_id, workspace_id: __kw_op116_workspace_id, page: __kw_op116_page)
+    __kw_op120_instance_id = uninitialized ::String
+    __kw_op120_workspace_id = uninitialized ::String
+    __kw_op120_page = uninitialized ::String
+    __client.delete_workspace_page(instance_id: __kw_op120_instance_id, workspace_id: __kw_op120_workspace_id, page: __kw_op120_page)
     __in_describe_agent_status = uninitialized DescribeAgentStatusRequest
     __ret_describe_agent_status : DescribeAgentStatusResponse = __client.describe_agent_status(__in_describe_agent_status)
-    __kw_op117_instance_id = uninitialized ::String
-    __kw_op117_agent_status_id = uninitialized ::String
-    __client.describe_agent_status(instance_id: __kw_op117_instance_id, agent_status_id: __kw_op117_agent_status_id)
+    __kw_op121_instance_id = uninitialized ::String
+    __kw_op121_agent_status_id = uninitialized ::String
+    __client.describe_agent_status(instance_id: __kw_op121_instance_id, agent_status_id: __kw_op121_agent_status_id)
+    __in_describe_analytics_dashboard = uninitialized DescribeAnalyticsDashboardRequest
+    __ret_describe_analytics_dashboard : DescribeAnalyticsDashboardResponse = __client.describe_analytics_dashboard(__in_describe_analytics_dashboard)
+    __kw_op122_instance_id = uninitialized ::String
+    __kw_op122_dashboard_id = uninitialized ::String
+    __client.describe_analytics_dashboard(instance_id: __kw_op122_instance_id, dashboard_id: __kw_op122_dashboard_id)
+    __in_describe_analytics_widget = uninitialized DescribeAnalyticsWidgetRequest
+    __ret_describe_analytics_widget : DescribeAnalyticsWidgetResponse = __client.describe_analytics_widget(__in_describe_analytics_widget)
+    __kw_op123_instance_id = uninitialized ::String
+    __kw_op123_widget_id = uninitialized ::String
+    __client.describe_analytics_widget(instance_id: __kw_op123_instance_id, widget_id: __kw_op123_widget_id)
     __in_describe_attached_files_configuration = uninitialized DescribeAttachedFilesConfigurationRequest
     __ret_describe_attached_files_configuration : DescribeAttachedFilesConfigurationResponse = __client.describe_attached_files_configuration(__in_describe_attached_files_configuration)
-    __kw_op118_instance_id = uninitialized ::String
-    __kw_op118_attachment_scope = uninitialized (AttachmentScope | ::String)
-    __client.describe_attached_files_configuration(instance_id: __kw_op118_instance_id, attachment_scope: __kw_op118_attachment_scope)
+    __kw_op124_instance_id = uninitialized ::String
+    __kw_op124_attachment_scope = uninitialized (AttachmentScope | ::String)
+    __client.describe_attached_files_configuration(instance_id: __kw_op124_instance_id, attachment_scope: __kw_op124_attachment_scope)
     __in_describe_authentication_profile = uninitialized DescribeAuthenticationProfileRequest
     __ret_describe_authentication_profile : DescribeAuthenticationProfileResponse = __client.describe_authentication_profile(__in_describe_authentication_profile)
-    __kw_op119_authentication_profile_id = uninitialized ::String
-    __kw_op119_instance_id = uninitialized ::String
-    __client.describe_authentication_profile(authentication_profile_id: __kw_op119_authentication_profile_id, instance_id: __kw_op119_instance_id)
+    __kw_op125_authentication_profile_id = uninitialized ::String
+    __kw_op125_instance_id = uninitialized ::String
+    __client.describe_authentication_profile(authentication_profile_id: __kw_op125_authentication_profile_id, instance_id: __kw_op125_instance_id)
     __in_describe_contact = uninitialized DescribeContactRequest
     __ret_describe_contact : DescribeContactResponse = __client.describe_contact(__in_describe_contact)
-    __kw_op120_instance_id = uninitialized ::String
-    __kw_op120_contact_id = uninitialized ::String
-    __client.describe_contact(instance_id: __kw_op120_instance_id, contact_id: __kw_op120_contact_id)
+    __kw_op126_instance_id = uninitialized ::String
+    __kw_op126_contact_id = uninitialized ::String
+    __client.describe_contact(instance_id: __kw_op126_instance_id, contact_id: __kw_op126_contact_id)
     __in_describe_contact_evaluation = uninitialized DescribeContactEvaluationRequest
     __ret_describe_contact_evaluation : DescribeContactEvaluationResponse = __client.describe_contact_evaluation(__in_describe_contact_evaluation)
-    __kw_op121_instance_id = uninitialized ::String
-    __kw_op121_evaluation_id = uninitialized ::String
-    __client.describe_contact_evaluation(instance_id: __kw_op121_instance_id, evaluation_id: __kw_op121_evaluation_id)
+    __kw_op127_instance_id = uninitialized ::String
+    __kw_op127_evaluation_id = uninitialized ::String
+    __client.describe_contact_evaluation(instance_id: __kw_op127_instance_id, evaluation_id: __kw_op127_evaluation_id)
     __in_describe_contact_flow = uninitialized DescribeContactFlowRequest
     __ret_describe_contact_flow : DescribeContactFlowResponse = __client.describe_contact_flow(__in_describe_contact_flow)
-    __kw_op122_instance_id = uninitialized ::String
-    __kw_op122_contact_flow_id = uninitialized ::String
-    __client.describe_contact_flow(instance_id: __kw_op122_instance_id, contact_flow_id: __kw_op122_contact_flow_id)
+    __kw_op128_instance_id = uninitialized ::String
+    __kw_op128_contact_flow_id = uninitialized ::String
+    __client.describe_contact_flow(instance_id: __kw_op128_instance_id, contact_flow_id: __kw_op128_contact_flow_id)
     __in_describe_contact_flow_alias = uninitialized DescribeContactFlowAliasRequest
     __ret_describe_contact_flow_alias : DescribeContactFlowAliasResponse = __client.describe_contact_flow_alias(__in_describe_contact_flow_alias)
-    __kw_op123_instance_id = uninitialized ::String
-    __kw_op123_contact_flow_id = uninitialized ::String
-    __kw_op123_alias_id = uninitialized ::String
-    __client.describe_contact_flow_alias(instance_id: __kw_op123_instance_id, contact_flow_id: __kw_op123_contact_flow_id, alias_id: __kw_op123_alias_id)
+    __kw_op129_instance_id = uninitialized ::String
+    __kw_op129_contact_flow_id = uninitialized ::String
+    __kw_op129_alias_id = uninitialized ::String
+    __client.describe_contact_flow_alias(instance_id: __kw_op129_instance_id, contact_flow_id: __kw_op129_contact_flow_id, alias_id: __kw_op129_alias_id)
     __in_describe_contact_flow_module = uninitialized DescribeContactFlowModuleRequest
     __ret_describe_contact_flow_module : DescribeContactFlowModuleResponse = __client.describe_contact_flow_module(__in_describe_contact_flow_module)
-    __kw_op124_instance_id = uninitialized ::String
-    __kw_op124_contact_flow_module_id = uninitialized ::String
-    __client.describe_contact_flow_module(instance_id: __kw_op124_instance_id, contact_flow_module_id: __kw_op124_contact_flow_module_id)
+    __kw_op130_instance_id = uninitialized ::String
+    __kw_op130_contact_flow_module_id = uninitialized ::String
+    __client.describe_contact_flow_module(instance_id: __kw_op130_instance_id, contact_flow_module_id: __kw_op130_contact_flow_module_id)
     __in_describe_contact_flow_module_alias = uninitialized DescribeContactFlowModuleAliasRequest
     __ret_describe_contact_flow_module_alias : DescribeContactFlowModuleAliasResponse = __client.describe_contact_flow_module_alias(__in_describe_contact_flow_module_alias)
-    __kw_op125_instance_id = uninitialized ::String
-    __kw_op125_contact_flow_module_id = uninitialized ::String
-    __kw_op125_alias_id = uninitialized ::String
-    __client.describe_contact_flow_module_alias(instance_id: __kw_op125_instance_id, contact_flow_module_id: __kw_op125_contact_flow_module_id, alias_id: __kw_op125_alias_id)
+    __kw_op131_instance_id = uninitialized ::String
+    __kw_op131_contact_flow_module_id = uninitialized ::String
+    __kw_op131_alias_id = uninitialized ::String
+    __client.describe_contact_flow_module_alias(instance_id: __kw_op131_instance_id, contact_flow_module_id: __kw_op131_contact_flow_module_id, alias_id: __kw_op131_alias_id)
     __in_describe_data_table = uninitialized DescribeDataTableRequest
     __ret_describe_data_table : DescribeDataTableResponse = __client.describe_data_table(__in_describe_data_table)
-    __kw_op126_instance_id = uninitialized ::String
-    __kw_op126_data_table_id = uninitialized ::String
-    __client.describe_data_table(instance_id: __kw_op126_instance_id, data_table_id: __kw_op126_data_table_id)
+    __kw_op132_instance_id = uninitialized ::String
+    __kw_op132_data_table_id = uninitialized ::String
+    __client.describe_data_table(instance_id: __kw_op132_instance_id, data_table_id: __kw_op132_data_table_id)
     __in_describe_data_table_attribute = uninitialized DescribeDataTableAttributeRequest
     __ret_describe_data_table_attribute : DescribeDataTableAttributeResponse = __client.describe_data_table_attribute(__in_describe_data_table_attribute)
-    __kw_op127_instance_id = uninitialized ::String
-    __kw_op127_data_table_id = uninitialized ::String
-    __kw_op127_attribute_name = uninitialized ::String
-    __client.describe_data_table_attribute(instance_id: __kw_op127_instance_id, data_table_id: __kw_op127_data_table_id, attribute_name: __kw_op127_attribute_name)
+    __kw_op133_instance_id = uninitialized ::String
+    __kw_op133_data_table_id = uninitialized ::String
+    __kw_op133_attribute_name = uninitialized ::String
+    __client.describe_data_table_attribute(instance_id: __kw_op133_instance_id, data_table_id: __kw_op133_data_table_id, attribute_name: __kw_op133_attribute_name)
     __in_describe_email_address = uninitialized DescribeEmailAddressRequest
     __ret_describe_email_address : DescribeEmailAddressResponse = __client.describe_email_address(__in_describe_email_address)
-    __kw_op128_instance_id = uninitialized ::String
-    __kw_op128_email_address_id = uninitialized ::String
-    __client.describe_email_address(instance_id: __kw_op128_instance_id, email_address_id: __kw_op128_email_address_id)
+    __kw_op134_instance_id = uninitialized ::String
+    __kw_op134_email_address_id = uninitialized ::String
+    __client.describe_email_address(instance_id: __kw_op134_instance_id, email_address_id: __kw_op134_email_address_id)
     __in_describe_evaluation_form = uninitialized DescribeEvaluationFormRequest
     __ret_describe_evaluation_form : DescribeEvaluationFormResponse = __client.describe_evaluation_form(__in_describe_evaluation_form)
-    __kw_op129_instance_id = uninitialized ::String
-    __kw_op129_evaluation_form_id = uninitialized ::String
-    __client.describe_evaluation_form(instance_id: __kw_op129_instance_id, evaluation_form_id: __kw_op129_evaluation_form_id)
+    __kw_op135_instance_id = uninitialized ::String
+    __kw_op135_evaluation_form_id = uninitialized ::String
+    __client.describe_evaluation_form(instance_id: __kw_op135_instance_id, evaluation_form_id: __kw_op135_evaluation_form_id)
     __in_describe_extraction_definition = uninitialized DescribeExtractionDefinitionRequest
     __ret_describe_extraction_definition : DescribeExtractionDefinitionResponse = __client.describe_extraction_definition(__in_describe_extraction_definition)
-    __kw_op130_instance_id = uninitialized ::String
-    __kw_op130_extraction_definition_id = uninitialized ::String
-    __client.describe_extraction_definition(instance_id: __kw_op130_instance_id, extraction_definition_id: __kw_op130_extraction_definition_id)
+    __kw_op136_instance_id = uninitialized ::String
+    __kw_op136_extraction_definition_id = uninitialized ::String
+    __client.describe_extraction_definition(instance_id: __kw_op136_instance_id, extraction_definition_id: __kw_op136_extraction_definition_id)
     __in_describe_hours_of_operation = uninitialized DescribeHoursOfOperationRequest
     __ret_describe_hours_of_operation : DescribeHoursOfOperationResponse = __client.describe_hours_of_operation(__in_describe_hours_of_operation)
-    __kw_op131_instance_id = uninitialized ::String
-    __kw_op131_hours_of_operation_id = uninitialized ::String
-    __client.describe_hours_of_operation(instance_id: __kw_op131_instance_id, hours_of_operation_id: __kw_op131_hours_of_operation_id)
+    __kw_op137_instance_id = uninitialized ::String
+    __kw_op137_hours_of_operation_id = uninitialized ::String
+    __client.describe_hours_of_operation(instance_id: __kw_op137_instance_id, hours_of_operation_id: __kw_op137_hours_of_operation_id)
     __in_describe_hours_of_operation_override = uninitialized DescribeHoursOfOperationOverrideRequest
     __ret_describe_hours_of_operation_override : DescribeHoursOfOperationOverrideResponse = __client.describe_hours_of_operation_override(__in_describe_hours_of_operation_override)
-    __kw_op132_instance_id = uninitialized ::String
-    __kw_op132_hours_of_operation_id = uninitialized ::String
-    __kw_op132_hours_of_operation_override_id = uninitialized ::String
-    __client.describe_hours_of_operation_override(instance_id: __kw_op132_instance_id, hours_of_operation_id: __kw_op132_hours_of_operation_id, hours_of_operation_override_id: __kw_op132_hours_of_operation_override_id)
+    __kw_op138_instance_id = uninitialized ::String
+    __kw_op138_hours_of_operation_id = uninitialized ::String
+    __kw_op138_hours_of_operation_override_id = uninitialized ::String
+    __client.describe_hours_of_operation_override(instance_id: __kw_op138_instance_id, hours_of_operation_id: __kw_op138_hours_of_operation_id, hours_of_operation_override_id: __kw_op138_hours_of_operation_override_id)
     __in_describe_instance = uninitialized DescribeInstanceRequest
     __ret_describe_instance : DescribeInstanceResponse = __client.describe_instance(__in_describe_instance)
-    __kw_op133_instance_id = uninitialized ::String
-    __client.describe_instance(instance_id: __kw_op133_instance_id)
+    __kw_op139_instance_id = uninitialized ::String
+    __client.describe_instance(instance_id: __kw_op139_instance_id)
     __in_describe_instance_attribute = uninitialized DescribeInstanceAttributeRequest
     __ret_describe_instance_attribute : DescribeInstanceAttributeResponse = __client.describe_instance_attribute(__in_describe_instance_attribute)
-    __kw_op134_instance_id = uninitialized ::String
-    __kw_op134_attribute_type = uninitialized (InstanceAttributeType | ::String)
-    __client.describe_instance_attribute(instance_id: __kw_op134_instance_id, attribute_type: __kw_op134_attribute_type)
+    __kw_op140_instance_id = uninitialized ::String
+    __kw_op140_attribute_type = uninitialized (InstanceAttributeType | ::String)
+    __client.describe_instance_attribute(instance_id: __kw_op140_instance_id, attribute_type: __kw_op140_attribute_type)
     __in_describe_instance_storage_config = uninitialized DescribeInstanceStorageConfigRequest
     __ret_describe_instance_storage_config : DescribeInstanceStorageConfigResponse = __client.describe_instance_storage_config(__in_describe_instance_storage_config)
-    __kw_op135_instance_id = uninitialized ::String
-    __kw_op135_association_id = uninitialized ::String
-    __kw_op135_resource_type = uninitialized (InstanceStorageResourceType | ::String)
-    __client.describe_instance_storage_config(instance_id: __kw_op135_instance_id, association_id: __kw_op135_association_id, resource_type: __kw_op135_resource_type)
+    __kw_op141_instance_id = uninitialized ::String
+    __kw_op141_association_id = uninitialized ::String
+    __kw_op141_resource_type = uninitialized (InstanceStorageResourceType | ::String)
+    __client.describe_instance_storage_config(instance_id: __kw_op141_instance_id, association_id: __kw_op141_association_id, resource_type: __kw_op141_resource_type)
     __in_describe_metric = uninitialized DescribeMetricRequest
     __ret_describe_metric : DescribeMetricResponse = __client.describe_metric(__in_describe_metric)
-    __kw_op136_instance_id = uninitialized ::String
-    __kw_op136_metric_id = uninitialized ::String
-    __client.describe_metric(instance_id: __kw_op136_instance_id, metric_id: __kw_op136_metric_id)
+    __kw_op142_instance_id = uninitialized ::String
+    __kw_op142_metric_id = uninitialized ::String
+    __client.describe_metric(instance_id: __kw_op142_instance_id, metric_id: __kw_op142_metric_id)
     __in_describe_notification = uninitialized DescribeNotificationRequest
     __ret_describe_notification : DescribeNotificationResponse = __client.describe_notification(__in_describe_notification)
-    __kw_op137_instance_id = uninitialized ::String
-    __kw_op137_notification_id = uninitialized ::String
-    __client.describe_notification(instance_id: __kw_op137_instance_id, notification_id: __kw_op137_notification_id)
+    __kw_op143_instance_id = uninitialized ::String
+    __kw_op143_notification_id = uninitialized ::String
+    __client.describe_notification(instance_id: __kw_op143_instance_id, notification_id: __kw_op143_notification_id)
     __in_describe_phone_number = uninitialized DescribePhoneNumberRequest
     __ret_describe_phone_number : DescribePhoneNumberResponse = __client.describe_phone_number(__in_describe_phone_number)
-    __kw_op138_phone_number_id = uninitialized ::String
-    __client.describe_phone_number(phone_number_id: __kw_op138_phone_number_id)
+    __kw_op144_phone_number_id = uninitialized ::String
+    __client.describe_phone_number(phone_number_id: __kw_op144_phone_number_id)
     __in_describe_predefined_attribute = uninitialized DescribePredefinedAttributeRequest
     __ret_describe_predefined_attribute : DescribePredefinedAttributeResponse = __client.describe_predefined_attribute(__in_describe_predefined_attribute)
-    __kw_op139_instance_id = uninitialized ::String
-    __kw_op139_name = uninitialized ::String
-    __client.describe_predefined_attribute(instance_id: __kw_op139_instance_id, name: __kw_op139_name)
+    __kw_op145_instance_id = uninitialized ::String
+    __kw_op145_name = uninitialized ::String
+    __client.describe_predefined_attribute(instance_id: __kw_op145_instance_id, name: __kw_op145_name)
     __in_describe_prompt = uninitialized DescribePromptRequest
     __ret_describe_prompt : DescribePromptResponse = __client.describe_prompt(__in_describe_prompt)
-    __kw_op140_instance_id = uninitialized ::String
-    __kw_op140_prompt_id = uninitialized ::String
-    __client.describe_prompt(instance_id: __kw_op140_instance_id, prompt_id: __kw_op140_prompt_id)
+    __kw_op146_instance_id = uninitialized ::String
+    __kw_op146_prompt_id = uninitialized ::String
+    __client.describe_prompt(instance_id: __kw_op146_instance_id, prompt_id: __kw_op146_prompt_id)
     __in_describe_queue = uninitialized DescribeQueueRequest
     __ret_describe_queue : DescribeQueueResponse = __client.describe_queue(__in_describe_queue)
-    __kw_op141_instance_id = uninitialized ::String
-    __kw_op141_queue_id = uninitialized ::String
-    __client.describe_queue(instance_id: __kw_op141_instance_id, queue_id: __kw_op141_queue_id)
+    __kw_op147_instance_id = uninitialized ::String
+    __kw_op147_queue_id = uninitialized ::String
+    __client.describe_queue(instance_id: __kw_op147_instance_id, queue_id: __kw_op147_queue_id)
     __in_describe_quick_connect = uninitialized DescribeQuickConnectRequest
     __ret_describe_quick_connect : DescribeQuickConnectResponse = __client.describe_quick_connect(__in_describe_quick_connect)
-    __kw_op142_instance_id = uninitialized ::String
-    __kw_op142_quick_connect_id = uninitialized ::String
-    __client.describe_quick_connect(instance_id: __kw_op142_instance_id, quick_connect_id: __kw_op142_quick_connect_id)
+    __kw_op148_instance_id = uninitialized ::String
+    __kw_op148_quick_connect_id = uninitialized ::String
+    __client.describe_quick_connect(instance_id: __kw_op148_instance_id, quick_connect_id: __kw_op148_quick_connect_id)
     __in_describe_routing_profile = uninitialized DescribeRoutingProfileRequest
     __ret_describe_routing_profile : DescribeRoutingProfileResponse = __client.describe_routing_profile(__in_describe_routing_profile)
-    __kw_op143_instance_id = uninitialized ::String
-    __kw_op143_routing_profile_id = uninitialized ::String
-    __client.describe_routing_profile(instance_id: __kw_op143_instance_id, routing_profile_id: __kw_op143_routing_profile_id)
+    __kw_op149_instance_id = uninitialized ::String
+    __kw_op149_routing_profile_id = uninitialized ::String
+    __client.describe_routing_profile(instance_id: __kw_op149_instance_id, routing_profile_id: __kw_op149_routing_profile_id)
     __in_describe_rule = uninitialized DescribeRuleRequest
     __ret_describe_rule : DescribeRuleResponse = __client.describe_rule(__in_describe_rule)
-    __kw_op144_instance_id = uninitialized ::String
-    __kw_op144_rule_id = uninitialized ::String
-    __client.describe_rule(instance_id: __kw_op144_instance_id, rule_id: __kw_op144_rule_id)
+    __kw_op150_instance_id = uninitialized ::String
+    __kw_op150_rule_id = uninitialized ::String
+    __client.describe_rule(instance_id: __kw_op150_instance_id, rule_id: __kw_op150_rule_id)
     __in_describe_security_profile = uninitialized DescribeSecurityProfileRequest
     __ret_describe_security_profile : DescribeSecurityProfileResponse = __client.describe_security_profile(__in_describe_security_profile)
-    __kw_op145_security_profile_id = uninitialized ::String
-    __kw_op145_instance_id = uninitialized ::String
-    __client.describe_security_profile(security_profile_id: __kw_op145_security_profile_id, instance_id: __kw_op145_instance_id)
+    __kw_op151_security_profile_id = uninitialized ::String
+    __kw_op151_instance_id = uninitialized ::String
+    __client.describe_security_profile(security_profile_id: __kw_op151_security_profile_id, instance_id: __kw_op151_instance_id)
     __in_describe_test_case = uninitialized DescribeTestCaseRequest
     __ret_describe_test_case : DescribeTestCaseResponse = __client.describe_test_case(__in_describe_test_case)
-    __kw_op146_instance_id = uninitialized ::String
-    __kw_op146_test_case_id = uninitialized ::String
-    __client.describe_test_case(instance_id: __kw_op146_instance_id, test_case_id: __kw_op146_test_case_id)
+    __kw_op152_instance_id = uninitialized ::String
+    __kw_op152_test_case_id = uninitialized ::String
+    __client.describe_test_case(instance_id: __kw_op152_instance_id, test_case_id: __kw_op152_test_case_id)
     __in_describe_traffic_distribution_group = uninitialized DescribeTrafficDistributionGroupRequest
     __ret_describe_traffic_distribution_group : DescribeTrafficDistributionGroupResponse = __client.describe_traffic_distribution_group(__in_describe_traffic_distribution_group)
-    __kw_op147_traffic_distribution_group_id = uninitialized ::String
-    __client.describe_traffic_distribution_group(traffic_distribution_group_id: __kw_op147_traffic_distribution_group_id)
+    __kw_op153_traffic_distribution_group_id = uninitialized ::String
+    __client.describe_traffic_distribution_group(traffic_distribution_group_id: __kw_op153_traffic_distribution_group_id)
     __in_describe_user = uninitialized DescribeUserRequest
     __ret_describe_user : DescribeUserResponse = __client.describe_user(__in_describe_user)
-    __kw_op148_user_id = uninitialized ::String
-    __kw_op148_instance_id = uninitialized ::String
-    __client.describe_user(user_id: __kw_op148_user_id, instance_id: __kw_op148_instance_id)
+    __kw_op154_user_id = uninitialized ::String
+    __kw_op154_instance_id = uninitialized ::String
+    __client.describe_user(user_id: __kw_op154_user_id, instance_id: __kw_op154_instance_id)
     __in_describe_user_hierarchy_group = uninitialized DescribeUserHierarchyGroupRequest
     __ret_describe_user_hierarchy_group : DescribeUserHierarchyGroupResponse = __client.describe_user_hierarchy_group(__in_describe_user_hierarchy_group)
-    __kw_op149_hierarchy_group_id = uninitialized ::String
-    __kw_op149_instance_id = uninitialized ::String
-    __client.describe_user_hierarchy_group(hierarchy_group_id: __kw_op149_hierarchy_group_id, instance_id: __kw_op149_instance_id)
+    __kw_op155_hierarchy_group_id = uninitialized ::String
+    __kw_op155_instance_id = uninitialized ::String
+    __client.describe_user_hierarchy_group(hierarchy_group_id: __kw_op155_hierarchy_group_id, instance_id: __kw_op155_instance_id)
     __in_describe_user_hierarchy_structure = uninitialized DescribeUserHierarchyStructureRequest
     __ret_describe_user_hierarchy_structure : DescribeUserHierarchyStructureResponse = __client.describe_user_hierarchy_structure(__in_describe_user_hierarchy_structure)
-    __kw_op150_instance_id = uninitialized ::String
-    __client.describe_user_hierarchy_structure(instance_id: __kw_op150_instance_id)
+    __kw_op156_instance_id = uninitialized ::String
+    __client.describe_user_hierarchy_structure(instance_id: __kw_op156_instance_id)
     __in_describe_view = uninitialized DescribeViewRequest
     __ret_describe_view : DescribeViewResponse = __client.describe_view(__in_describe_view)
-    __kw_op151_instance_id = uninitialized ::String
-    __kw_op151_view_id = uninitialized ::String
-    __client.describe_view(instance_id: __kw_op151_instance_id, view_id: __kw_op151_view_id)
+    __kw_op157_instance_id = uninitialized ::String
+    __kw_op157_view_id = uninitialized ::String
+    __client.describe_view(instance_id: __kw_op157_instance_id, view_id: __kw_op157_view_id)
     __in_describe_vocabulary = uninitialized DescribeVocabularyRequest
     __ret_describe_vocabulary : DescribeVocabularyResponse = __client.describe_vocabulary(__in_describe_vocabulary)
-    __kw_op152_instance_id = uninitialized ::String
-    __kw_op152_vocabulary_id = uninitialized ::String
-    __client.describe_vocabulary(instance_id: __kw_op152_instance_id, vocabulary_id: __kw_op152_vocabulary_id)
+    __kw_op158_instance_id = uninitialized ::String
+    __kw_op158_vocabulary_id = uninitialized ::String
+    __client.describe_vocabulary(instance_id: __kw_op158_instance_id, vocabulary_id: __kw_op158_vocabulary_id)
     __in_describe_workspace = uninitialized DescribeWorkspaceRequest
     __ret_describe_workspace : DescribeWorkspaceResponse = __client.describe_workspace(__in_describe_workspace)
-    __kw_op153_instance_id = uninitialized ::String
-    __kw_op153_workspace_id = uninitialized ::String
-    __client.describe_workspace(instance_id: __kw_op153_instance_id, workspace_id: __kw_op153_workspace_id)
+    __kw_op159_instance_id = uninitialized ::String
+    __kw_op159_workspace_id = uninitialized ::String
+    __client.describe_workspace(instance_id: __kw_op159_instance_id, workspace_id: __kw_op159_workspace_id)
     __in_disassociate_analytics_data_set = uninitialized DisassociateAnalyticsDataSetRequest
     __ret_disassociate_analytics_data_set : Nil = __client.disassociate_analytics_data_set(__in_disassociate_analytics_data_set)
-    __kw_op154_instance_id = uninitialized ::String
-    __kw_op154_data_set_id = uninitialized ::String
-    __client.disassociate_analytics_data_set(instance_id: __kw_op154_instance_id, data_set_id: __kw_op154_data_set_id)
+    __kw_op160_instance_id = uninitialized ::String
+    __kw_op160_data_set_id = uninitialized ::String
+    __client.disassociate_analytics_data_set(instance_id: __kw_op160_instance_id, data_set_id: __kw_op160_data_set_id)
     __in_disassociate_approved_origin = uninitialized DisassociateApprovedOriginRequest
     __ret_disassociate_approved_origin : Nil = __client.disassociate_approved_origin(__in_disassociate_approved_origin)
-    __kw_op155_instance_id = uninitialized ::String
-    __kw_op155_origin = uninitialized ::String
-    __client.disassociate_approved_origin(instance_id: __kw_op155_instance_id, origin: __kw_op155_origin)
+    __kw_op161_instance_id = uninitialized ::String
+    __kw_op161_origin = uninitialized ::String
+    __client.disassociate_approved_origin(instance_id: __kw_op161_instance_id, origin: __kw_op161_origin)
     __in_disassociate_bot = uninitialized DisassociateBotRequest
     __ret_disassociate_bot : Nil = __client.disassociate_bot(__in_disassociate_bot)
-    __kw_op156_instance_id = uninitialized ::String
-    __client.disassociate_bot(instance_id: __kw_op156_instance_id)
+    __kw_op162_instance_id = uninitialized ::String
+    __client.disassociate_bot(instance_id: __kw_op162_instance_id)
     __in_disassociate_email_address_alias = uninitialized DisassociateEmailAddressAliasRequest
     __ret_disassociate_email_address_alias : DisassociateEmailAddressAliasResponse = __client.disassociate_email_address_alias(__in_disassociate_email_address_alias)
-    __kw_op157_email_address_id = uninitialized ::String
-    __kw_op157_instance_id = uninitialized ::String
-    __kw_op157_alias_configuration = uninitialized AliasConfiguration
-    __client.disassociate_email_address_alias(email_address_id: __kw_op157_email_address_id, instance_id: __kw_op157_instance_id, alias_configuration: __kw_op157_alias_configuration)
+    __kw_op163_email_address_id = uninitialized ::String
+    __kw_op163_instance_id = uninitialized ::String
+    __kw_op163_alias_configuration = uninitialized AliasConfiguration
+    __client.disassociate_email_address_alias(email_address_id: __kw_op163_email_address_id, instance_id: __kw_op163_instance_id, alias_configuration: __kw_op163_alias_configuration)
     __in_disassociate_flow = uninitialized DisassociateFlowRequest
     __ret_disassociate_flow : DisassociateFlowResponse = __client.disassociate_flow(__in_disassociate_flow)
-    __kw_op158_instance_id = uninitialized ::String
-    __kw_op158_resource_id = uninitialized ::String
-    __kw_op158_resource_type = uninitialized (FlowAssociationResourceType | ::String)
-    __client.disassociate_flow(instance_id: __kw_op158_instance_id, resource_id: __kw_op158_resource_id, resource_type: __kw_op158_resource_type)
+    __kw_op164_instance_id = uninitialized ::String
+    __kw_op164_resource_id = uninitialized ::String
+    __kw_op164_resource_type = uninitialized (FlowAssociationResourceType | ::String)
+    __client.disassociate_flow(instance_id: __kw_op164_instance_id, resource_id: __kw_op164_resource_id, resource_type: __kw_op164_resource_type)
     __in_disassociate_hours_of_operations = uninitialized DisassociateHoursOfOperationsRequest
     __ret_disassociate_hours_of_operations : Nil = __client.disassociate_hours_of_operations(__in_disassociate_hours_of_operations)
-    __kw_op159_instance_id = uninitialized ::String
-    __kw_op159_hours_of_operation_id = uninitialized ::String
-    __kw_op159_parent_hours_of_operation_ids = uninitialized ::Array(::String)
-    __client.disassociate_hours_of_operations(instance_id: __kw_op159_instance_id, hours_of_operation_id: __kw_op159_hours_of_operation_id, parent_hours_of_operation_ids: __kw_op159_parent_hours_of_operation_ids)
+    __kw_op165_instance_id = uninitialized ::String
+    __kw_op165_hours_of_operation_id = uninitialized ::String
+    __kw_op165_parent_hours_of_operation_ids = uninitialized ::Array(::String)
+    __client.disassociate_hours_of_operations(instance_id: __kw_op165_instance_id, hours_of_operation_id: __kw_op165_hours_of_operation_id, parent_hours_of_operation_ids: __kw_op165_parent_hours_of_operation_ids)
     __in_disassociate_instance_storage_config = uninitialized DisassociateInstanceStorageConfigRequest
     __ret_disassociate_instance_storage_config : Nil = __client.disassociate_instance_storage_config(__in_disassociate_instance_storage_config)
-    __kw_op160_instance_id = uninitialized ::String
-    __kw_op160_association_id = uninitialized ::String
-    __kw_op160_resource_type = uninitialized (InstanceStorageResourceType | ::String)
-    __client.disassociate_instance_storage_config(instance_id: __kw_op160_instance_id, association_id: __kw_op160_association_id, resource_type: __kw_op160_resource_type)
+    __kw_op166_instance_id = uninitialized ::String
+    __kw_op166_association_id = uninitialized ::String
+    __kw_op166_resource_type = uninitialized (InstanceStorageResourceType | ::String)
+    __client.disassociate_instance_storage_config(instance_id: __kw_op166_instance_id, association_id: __kw_op166_association_id, resource_type: __kw_op166_resource_type)
     __in_disassociate_lambda_function = uninitialized DisassociateLambdaFunctionRequest
     __ret_disassociate_lambda_function : Nil = __client.disassociate_lambda_function(__in_disassociate_lambda_function)
-    __kw_op161_instance_id = uninitialized ::String
-    __kw_op161_function_arn = uninitialized ::String
-    __client.disassociate_lambda_function(instance_id: __kw_op161_instance_id, function_arn: __kw_op161_function_arn)
+    __kw_op167_instance_id = uninitialized ::String
+    __kw_op167_function_arn = uninitialized ::String
+    __client.disassociate_lambda_function(instance_id: __kw_op167_instance_id, function_arn: __kw_op167_function_arn)
     __in_disassociate_lex_bot = uninitialized DisassociateLexBotRequest
     __ret_disassociate_lex_bot : Nil = __client.disassociate_lex_bot(__in_disassociate_lex_bot)
-    __kw_op162_instance_id = uninitialized ::String
-    __kw_op162_bot_name = uninitialized ::String
-    __kw_op162_lex_region = uninitialized ::String
-    __client.disassociate_lex_bot(instance_id: __kw_op162_instance_id, bot_name: __kw_op162_bot_name, lex_region: __kw_op162_lex_region)
+    __kw_op168_instance_id = uninitialized ::String
+    __kw_op168_bot_name = uninitialized ::String
+    __kw_op168_lex_region = uninitialized ::String
+    __client.disassociate_lex_bot(instance_id: __kw_op168_instance_id, bot_name: __kw_op168_bot_name, lex_region: __kw_op168_lex_region)
     __in_disassociate_phone_number_contact_flow = uninitialized DisassociatePhoneNumberContactFlowRequest
     __ret_disassociate_phone_number_contact_flow : Nil = __client.disassociate_phone_number_contact_flow(__in_disassociate_phone_number_contact_flow)
-    __kw_op163_phone_number_id = uninitialized ::String
-    __kw_op163_instance_id = uninitialized ::String
-    __client.disassociate_phone_number_contact_flow(phone_number_id: __kw_op163_phone_number_id, instance_id: __kw_op163_instance_id)
+    __kw_op169_phone_number_id = uninitialized ::String
+    __kw_op169_instance_id = uninitialized ::String
+    __client.disassociate_phone_number_contact_flow(phone_number_id: __kw_op169_phone_number_id, instance_id: __kw_op169_instance_id)
     __in_disassociate_queue_email_addresses = uninitialized DisassociateQueueEmailAddressesRequest
     __ret_disassociate_queue_email_addresses : Nil = __client.disassociate_queue_email_addresses(__in_disassociate_queue_email_addresses)
-    __kw_op164_instance_id = uninitialized ::String
-    __kw_op164_queue_id = uninitialized ::String
-    __kw_op164_email_addresses_id = uninitialized ::Array(::String)
-    __client.disassociate_queue_email_addresses(instance_id: __kw_op164_instance_id, queue_id: __kw_op164_queue_id, email_addresses_id: __kw_op164_email_addresses_id)
+    __kw_op170_instance_id = uninitialized ::String
+    __kw_op170_queue_id = uninitialized ::String
+    __kw_op170_email_addresses_id = uninitialized ::Array(::String)
+    __client.disassociate_queue_email_addresses(instance_id: __kw_op170_instance_id, queue_id: __kw_op170_queue_id, email_addresses_id: __kw_op170_email_addresses_id)
     __in_disassociate_queue_quick_connects = uninitialized DisassociateQueueQuickConnectsRequest
     __ret_disassociate_queue_quick_connects : Nil = __client.disassociate_queue_quick_connects(__in_disassociate_queue_quick_connects)
-    __kw_op165_instance_id = uninitialized ::String
-    __kw_op165_queue_id = uninitialized ::String
-    __kw_op165_quick_connect_ids = uninitialized ::Array(::String)
-    __client.disassociate_queue_quick_connects(instance_id: __kw_op165_instance_id, queue_id: __kw_op165_queue_id, quick_connect_ids: __kw_op165_quick_connect_ids)
+    __kw_op171_instance_id = uninitialized ::String
+    __kw_op171_queue_id = uninitialized ::String
+    __kw_op171_quick_connect_ids = uninitialized ::Array(::String)
+    __client.disassociate_queue_quick_connects(instance_id: __kw_op171_instance_id, queue_id: __kw_op171_queue_id, quick_connect_ids: __kw_op171_quick_connect_ids)
     __in_disassociate_routing_profile_queues = uninitialized DisassociateRoutingProfileQueuesRequest
     __ret_disassociate_routing_profile_queues : Nil = __client.disassociate_routing_profile_queues(__in_disassociate_routing_profile_queues)
-    __kw_op166_instance_id = uninitialized ::String
-    __kw_op166_routing_profile_id = uninitialized ::String
-    __client.disassociate_routing_profile_queues(instance_id: __kw_op166_instance_id, routing_profile_id: __kw_op166_routing_profile_id)
+    __kw_op172_instance_id = uninitialized ::String
+    __kw_op172_routing_profile_id = uninitialized ::String
+    __client.disassociate_routing_profile_queues(instance_id: __kw_op172_instance_id, routing_profile_id: __kw_op172_routing_profile_id)
     __in_disassociate_security_key = uninitialized DisassociateSecurityKeyRequest
     __ret_disassociate_security_key : Nil = __client.disassociate_security_key(__in_disassociate_security_key)
-    __kw_op167_instance_id = uninitialized ::String
-    __kw_op167_association_id = uninitialized ::String
-    __client.disassociate_security_key(instance_id: __kw_op167_instance_id, association_id: __kw_op167_association_id)
+    __kw_op173_instance_id = uninitialized ::String
+    __kw_op173_association_id = uninitialized ::String
+    __client.disassociate_security_key(instance_id: __kw_op173_instance_id, association_id: __kw_op173_association_id)
     __in_disassociate_security_profiles = uninitialized DisassociateSecurityProfilesRequest
     __ret_disassociate_security_profiles : Nil = __client.disassociate_security_profiles(__in_disassociate_security_profiles)
-    __kw_op168_instance_id = uninitialized ::String
-    __kw_op168_security_profiles = uninitialized ::Array(SecurityProfileItem)
-    __kw_op168_entity_type = uninitialized (EntityType | ::String)
-    __kw_op168_entity_arn = uninitialized ::String
-    __client.disassociate_security_profiles(instance_id: __kw_op168_instance_id, security_profiles: __kw_op168_security_profiles, entity_type: __kw_op168_entity_type, entity_arn: __kw_op168_entity_arn)
+    __kw_op174_instance_id = uninitialized ::String
+    __kw_op174_security_profiles = uninitialized ::Array(SecurityProfileItem)
+    __kw_op174_entity_type = uninitialized (EntityType | ::String)
+    __kw_op174_entity_arn = uninitialized ::String
+    __client.disassociate_security_profiles(instance_id: __kw_op174_instance_id, security_profiles: __kw_op174_security_profiles, entity_type: __kw_op174_entity_type, entity_arn: __kw_op174_entity_arn)
     __in_disassociate_traffic_distribution_group_user = uninitialized DisassociateTrafficDistributionGroupUserRequest
     __ret_disassociate_traffic_distribution_group_user : DisassociateTrafficDistributionGroupUserResponse = __client.disassociate_traffic_distribution_group_user(__in_disassociate_traffic_distribution_group_user)
-    __kw_op169_traffic_distribution_group_id = uninitialized ::String
-    __kw_op169_user_id = uninitialized ::String
-    __kw_op169_instance_id = uninitialized ::String
-    __client.disassociate_traffic_distribution_group_user(traffic_distribution_group_id: __kw_op169_traffic_distribution_group_id, user_id: __kw_op169_user_id, instance_id: __kw_op169_instance_id)
+    __kw_op175_traffic_distribution_group_id = uninitialized ::String
+    __kw_op175_user_id = uninitialized ::String
+    __kw_op175_instance_id = uninitialized ::String
+    __client.disassociate_traffic_distribution_group_user(traffic_distribution_group_id: __kw_op175_traffic_distribution_group_id, user_id: __kw_op175_user_id, instance_id: __kw_op175_instance_id)
     __in_disassociate_user_proficiencies = uninitialized DisassociateUserProficienciesRequest
     __ret_disassociate_user_proficiencies : Nil = __client.disassociate_user_proficiencies(__in_disassociate_user_proficiencies)
-    __kw_op170_instance_id = uninitialized ::String
-    __kw_op170_user_id = uninitialized ::String
-    __kw_op170_user_proficiencies = uninitialized ::Array(UserProficiencyDisassociate)
-    __client.disassociate_user_proficiencies(instance_id: __kw_op170_instance_id, user_id: __kw_op170_user_id, user_proficiencies: __kw_op170_user_proficiencies)
+    __kw_op176_instance_id = uninitialized ::String
+    __kw_op176_user_id = uninitialized ::String
+    __kw_op176_user_proficiencies = uninitialized ::Array(UserProficiencyDisassociate)
+    __client.disassociate_user_proficiencies(instance_id: __kw_op176_instance_id, user_id: __kw_op176_user_id, user_proficiencies: __kw_op176_user_proficiencies)
     __in_disassociate_workspace = uninitialized DisassociateWorkspaceRequest
     __ret_disassociate_workspace : DisassociateWorkspaceResponse = __client.disassociate_workspace(__in_disassociate_workspace)
-    __kw_op171_instance_id = uninitialized ::String
-    __kw_op171_workspace_id = uninitialized ::String
-    __kw_op171_resource_arns = uninitialized ::Array(::String)
-    __client.disassociate_workspace(instance_id: __kw_op171_instance_id, workspace_id: __kw_op171_workspace_id, resource_arns: __kw_op171_resource_arns)
+    __kw_op177_instance_id = uninitialized ::String
+    __kw_op177_workspace_id = uninitialized ::String
+    __kw_op177_resource_arns = uninitialized ::Array(::String)
+    __client.disassociate_workspace(instance_id: __kw_op177_instance_id, workspace_id: __kw_op177_workspace_id, resource_arns: __kw_op177_resource_arns)
     __in_dismiss_user_contact = uninitialized DismissUserContactRequest
     __ret_dismiss_user_contact : DismissUserContactResponse = __client.dismiss_user_contact(__in_dismiss_user_contact)
-    __kw_op172_user_id = uninitialized ::String
-    __kw_op172_instance_id = uninitialized ::String
-    __kw_op172_contact_id = uninitialized ::String
-    __client.dismiss_user_contact(user_id: __kw_op172_user_id, instance_id: __kw_op172_instance_id, contact_id: __kw_op172_contact_id)
+    __kw_op178_user_id = uninitialized ::String
+    __kw_op178_instance_id = uninitialized ::String
+    __kw_op178_contact_id = uninitialized ::String
+    __client.dismiss_user_contact(user_id: __kw_op178_user_id, instance_id: __kw_op178_instance_id, contact_id: __kw_op178_contact_id)
     __in_evaluate_data_table_values = uninitialized EvaluateDataTableValuesRequest
     __ret_evaluate_data_table_values : EvaluateDataTableValuesResponse = __client.evaluate_data_table_values(__in_evaluate_data_table_values)
-    __kw_op173_instance_id = uninitialized ::String
-    __kw_op173_data_table_id = uninitialized ::String
-    __kw_op173_values = uninitialized ::Array(DataTableValueEvaluationSet)
-    __client.evaluate_data_table_values(instance_id: __kw_op173_instance_id, data_table_id: __kw_op173_data_table_id, values: __kw_op173_values)
+    __kw_op179_instance_id = uninitialized ::String
+    __kw_op179_data_table_id = uninitialized ::String
+    __kw_op179_values = uninitialized ::Array(DataTableValueEvaluationSet)
+    __client.evaluate_data_table_values(instance_id: __kw_op179_instance_id, data_table_id: __kw_op179_data_table_id, values: __kw_op179_values)
     __client.evaluate_data_table_values_pages(__in_evaluate_data_table_values).each { |__page| }
     __client.evaluate_data_table_values_each_item(__in_evaluate_data_table_values).each { |__item| }
     __in_get_attached_file = uninitialized GetAttachedFileRequest
     __ret_get_attached_file : GetAttachedFileResponse = __client.get_attached_file(__in_get_attached_file)
-    __kw_op174_instance_id = uninitialized ::String
-    __kw_op174_file_id = uninitialized ::String
-    __kw_op174_associated_resource_arn = uninitialized ::String
-    __client.get_attached_file(instance_id: __kw_op174_instance_id, file_id: __kw_op174_file_id, associated_resource_arn: __kw_op174_associated_resource_arn)
+    __kw_op180_instance_id = uninitialized ::String
+    __kw_op180_file_id = uninitialized ::String
+    __kw_op180_associated_resource_arn = uninitialized ::String
+    __client.get_attached_file(instance_id: __kw_op180_instance_id, file_id: __kw_op180_file_id, associated_resource_arn: __kw_op180_associated_resource_arn)
     __in_get_contact_attributes = uninitialized GetContactAttributesRequest
     __ret_get_contact_attributes : GetContactAttributesResponse = __client.get_contact_attributes(__in_get_contact_attributes)
-    __kw_op175_instance_id = uninitialized ::String
-    __kw_op175_initial_contact_id = uninitialized ::String
-    __client.get_contact_attributes(instance_id: __kw_op175_instance_id, initial_contact_id: __kw_op175_initial_contact_id)
+    __kw_op181_instance_id = uninitialized ::String
+    __kw_op181_initial_contact_id = uninitialized ::String
+    __client.get_contact_attributes(instance_id: __kw_op181_instance_id, initial_contact_id: __kw_op181_initial_contact_id)
     __in_get_contact_metrics = uninitialized GetContactMetricsRequest
     __ret_get_contact_metrics : GetContactMetricsResponse = __client.get_contact_metrics(__in_get_contact_metrics)
-    __kw_op176_instance_id = uninitialized ::String
-    __kw_op176_contact_id = uninitialized ::String
-    __kw_op176_metrics = uninitialized ::Array(ContactMetricInfo)
-    __client.get_contact_metrics(instance_id: __kw_op176_instance_id, contact_id: __kw_op176_contact_id, metrics: __kw_op176_metrics)
+    __kw_op182_instance_id = uninitialized ::String
+    __kw_op182_contact_id = uninitialized ::String
+    __kw_op182_metrics = uninitialized ::Array(ContactMetricInfo)
+    __client.get_contact_metrics(instance_id: __kw_op182_instance_id, contact_id: __kw_op182_contact_id, metrics: __kw_op182_metrics)
     __in_get_cross_region_routing = uninitialized GetCrossRegionRoutingRequest
     __ret_get_cross_region_routing : GetCrossRegionRoutingResponse = __client.get_cross_region_routing(__in_get_cross_region_routing)
-    __kw_op177_instance_id = uninitialized ::String
-    __client.get_cross_region_routing(instance_id: __kw_op177_instance_id)
+    __kw_op183_instance_id = uninitialized ::String
+    __client.get_cross_region_routing(instance_id: __kw_op183_instance_id)
     __in_get_current_metric_data = uninitialized GetCurrentMetricDataRequest
     __ret_get_current_metric_data : GetCurrentMetricDataResponse = __client.get_current_metric_data(__in_get_current_metric_data)
-    __kw_op178_instance_id = uninitialized ::String
-    __kw_op178_filters = uninitialized Filters
-    __kw_op178_current_metrics = uninitialized ::Array(CurrentMetric)
-    __client.get_current_metric_data(instance_id: __kw_op178_instance_id, filters: __kw_op178_filters, current_metrics: __kw_op178_current_metrics)
+    __kw_op184_instance_id = uninitialized ::String
+    __kw_op184_filters = uninitialized Filters
+    __kw_op184_current_metrics = uninitialized ::Array(CurrentMetric)
+    __client.get_current_metric_data(instance_id: __kw_op184_instance_id, filters: __kw_op184_filters, current_metrics: __kw_op184_current_metrics)
     __client.get_current_metric_data_pages(__in_get_current_metric_data).each { |__page| }
     __client.get_current_metric_data_each_item(__in_get_current_metric_data).each { |__item| }
     __in_get_current_user_data = uninitialized GetCurrentUserDataRequest
     __ret_get_current_user_data : GetCurrentUserDataResponse = __client.get_current_user_data(__in_get_current_user_data)
-    __kw_op179_instance_id = uninitialized ::String
-    __kw_op179_filters = uninitialized UserDataFilters
-    __client.get_current_user_data(instance_id: __kw_op179_instance_id, filters: __kw_op179_filters)
+    __kw_op185_instance_id = uninitialized ::String
+    __kw_op185_filters = uninitialized UserDataFilters
+    __client.get_current_user_data(instance_id: __kw_op185_instance_id, filters: __kw_op185_filters)
     __client.get_current_user_data_pages(__in_get_current_user_data).each { |__page| }
     __client.get_current_user_data_each_item(__in_get_current_user_data).each { |__item| }
     __in_get_effective_hours_of_operations = uninitialized GetEffectiveHoursOfOperationsRequest
     __ret_get_effective_hours_of_operations : GetEffectiveHoursOfOperationsResponse = __client.get_effective_hours_of_operations(__in_get_effective_hours_of_operations)
-    __kw_op180_instance_id = uninitialized ::String
-    __kw_op180_hours_of_operation_id = uninitialized ::String
-    __kw_op180_from_date = uninitialized ::String
-    __kw_op180_to_date = uninitialized ::String
-    __client.get_effective_hours_of_operations(instance_id: __kw_op180_instance_id, hours_of_operation_id: __kw_op180_hours_of_operation_id, from_date: __kw_op180_from_date, to_date: __kw_op180_to_date)
+    __kw_op186_instance_id = uninitialized ::String
+    __kw_op186_hours_of_operation_id = uninitialized ::String
+    __kw_op186_from_date = uninitialized ::String
+    __kw_op186_to_date = uninitialized ::String
+    __client.get_effective_hours_of_operations(instance_id: __kw_op186_instance_id, hours_of_operation_id: __kw_op186_hours_of_operation_id, from_date: __kw_op186_from_date, to_date: __kw_op186_to_date)
     __in_get_evaluation_form_validation = uninitialized GetEvaluationFormValidationRequest
     __ret_get_evaluation_form_validation : GetEvaluationFormValidationResponse = __client.get_evaluation_form_validation(__in_get_evaluation_form_validation)
-    __kw_op181_instance_id = uninitialized ::String
-    __kw_op181_evaluation_form_id = uninitialized ::String
-    __client.get_evaluation_form_validation(instance_id: __kw_op181_instance_id, evaluation_form_id: __kw_op181_evaluation_form_id)
+    __kw_op187_instance_id = uninitialized ::String
+    __kw_op187_evaluation_form_id = uninitialized ::String
+    __client.get_evaluation_form_validation(instance_id: __kw_op187_instance_id, evaluation_form_id: __kw_op187_evaluation_form_id)
     __in_get_federation_token = uninitialized GetFederationTokenRequest
     __ret_get_federation_token : GetFederationTokenResponse = __client.get_federation_token(__in_get_federation_token)
-    __kw_op182_instance_id = uninitialized ::String
-    __client.get_federation_token(instance_id: __kw_op182_instance_id)
+    __kw_op188_instance_id = uninitialized ::String
+    __client.get_federation_token(instance_id: __kw_op188_instance_id)
     __in_get_flow_association = uninitialized GetFlowAssociationRequest
     __ret_get_flow_association : GetFlowAssociationResponse = __client.get_flow_association(__in_get_flow_association)
-    __kw_op183_instance_id = uninitialized ::String
-    __kw_op183_resource_id = uninitialized ::String
-    __kw_op183_resource_type = uninitialized (FlowAssociationResourceType | ::String)
-    __client.get_flow_association(instance_id: __kw_op183_instance_id, resource_id: __kw_op183_resource_id, resource_type: __kw_op183_resource_type)
+    __kw_op189_instance_id = uninitialized ::String
+    __kw_op189_resource_id = uninitialized ::String
+    __kw_op189_resource_type = uninitialized (FlowAssociationResourceType | ::String)
+    __client.get_flow_association(instance_id: __kw_op189_instance_id, resource_id: __kw_op189_resource_id, resource_type: __kw_op189_resource_type)
     __in_get_metric_data = uninitialized GetMetricDataRequest
     __ret_get_metric_data : GetMetricDataResponse = __client.get_metric_data(__in_get_metric_data)
-    __kw_op184_instance_id = uninitialized ::String
-    __kw_op184_start_time = uninitialized ::Time
-    __kw_op184_end_time = uninitialized ::Time
-    __kw_op184_filters = uninitialized Filters
-    __kw_op184_historical_metrics = uninitialized ::Array(HistoricalMetric)
-    __client.get_metric_data(instance_id: __kw_op184_instance_id, start_time: __kw_op184_start_time, end_time: __kw_op184_end_time, filters: __kw_op184_filters, historical_metrics: __kw_op184_historical_metrics)
+    __kw_op190_instance_id = uninitialized ::String
+    __kw_op190_start_time = uninitialized ::Time
+    __kw_op190_end_time = uninitialized ::Time
+    __kw_op190_filters = uninitialized Filters
+    __kw_op190_historical_metrics = uninitialized ::Array(HistoricalMetric)
+    __client.get_metric_data(instance_id: __kw_op190_instance_id, start_time: __kw_op190_start_time, end_time: __kw_op190_end_time, filters: __kw_op190_filters, historical_metrics: __kw_op190_historical_metrics)
     __client.get_metric_data_pages(__in_get_metric_data).each { |__page| }
     __client.get_metric_data_each_item(__in_get_metric_data).each { |__item| }
     __in_get_metric_data_v2 = uninitialized GetMetricDataV2Request
     __ret_get_metric_data_v2 : GetMetricDataV2Response = __client.get_metric_data_v2(__in_get_metric_data_v2)
-    __kw_op185_resource_arn = uninitialized ::String
-    __kw_op185_start_time = uninitialized ::Time
-    __kw_op185_end_time = uninitialized ::Time
-    __kw_op185_filters = uninitialized ::Array(FilterV2)
-    __kw_op185_metrics = uninitialized ::Array(MetricV2)
-    __client.get_metric_data_v2(resource_arn: __kw_op185_resource_arn, start_time: __kw_op185_start_time, end_time: __kw_op185_end_time, filters: __kw_op185_filters, metrics: __kw_op185_metrics)
+    __kw_op191_resource_arn = uninitialized ::String
+    __kw_op191_start_time = uninitialized ::Time
+    __kw_op191_end_time = uninitialized ::Time
+    __kw_op191_filters = uninitialized ::Array(FilterV2)
+    __kw_op191_metrics = uninitialized ::Array(MetricV2)
+    __client.get_metric_data_v2(resource_arn: __kw_op191_resource_arn, start_time: __kw_op191_start_time, end_time: __kw_op191_end_time, filters: __kw_op191_filters, metrics: __kw_op191_metrics)
     __client.get_metric_data_v2_pages(__in_get_metric_data_v2).each { |__page| }
     __client.get_metric_data_v2_each_item(__in_get_metric_data_v2).each { |__item| }
     __in_get_prompt_file = uninitialized GetPromptFileRequest
     __ret_get_prompt_file : GetPromptFileResponse = __client.get_prompt_file(__in_get_prompt_file)
-    __kw_op186_instance_id = uninitialized ::String
-    __kw_op186_prompt_id = uninitialized ::String
-    __client.get_prompt_file(instance_id: __kw_op186_instance_id, prompt_id: __kw_op186_prompt_id)
+    __kw_op192_instance_id = uninitialized ::String
+    __kw_op192_prompt_id = uninitialized ::String
+    __client.get_prompt_file(instance_id: __kw_op192_instance_id, prompt_id: __kw_op192_prompt_id)
     __in_get_task_template = uninitialized GetTaskTemplateRequest
     __ret_get_task_template : GetTaskTemplateResponse = __client.get_task_template(__in_get_task_template)
-    __kw_op187_instance_id = uninitialized ::String
-    __kw_op187_task_template_id = uninitialized ::String
-    __client.get_task_template(instance_id: __kw_op187_instance_id, task_template_id: __kw_op187_task_template_id)
+    __kw_op193_instance_id = uninitialized ::String
+    __kw_op193_task_template_id = uninitialized ::String
+    __client.get_task_template(instance_id: __kw_op193_instance_id, task_template_id: __kw_op193_task_template_id)
     __in_get_test_case_execution_summary = uninitialized GetTestCaseExecutionSummaryRequest
     __ret_get_test_case_execution_summary : GetTestCaseExecutionSummaryResponse = __client.get_test_case_execution_summary(__in_get_test_case_execution_summary)
-    __kw_op188_instance_id = uninitialized ::String
-    __kw_op188_test_case_id = uninitialized ::String
-    __kw_op188_test_case_execution_id = uninitialized ::String
-    __client.get_test_case_execution_summary(instance_id: __kw_op188_instance_id, test_case_id: __kw_op188_test_case_id, test_case_execution_id: __kw_op188_test_case_execution_id)
+    __kw_op194_instance_id = uninitialized ::String
+    __kw_op194_test_case_id = uninitialized ::String
+    __kw_op194_test_case_execution_id = uninitialized ::String
+    __client.get_test_case_execution_summary(instance_id: __kw_op194_instance_id, test_case_id: __kw_op194_test_case_id, test_case_execution_id: __kw_op194_test_case_execution_id)
     __in_get_traffic_distribution = uninitialized GetTrafficDistributionRequest
     __ret_get_traffic_distribution : GetTrafficDistributionResponse = __client.get_traffic_distribution(__in_get_traffic_distribution)
-    __kw_op189_id = uninitialized ::String
-    __client.get_traffic_distribution(id: __kw_op189_id)
+    __kw_op195_id = uninitialized ::String
+    __client.get_traffic_distribution(id: __kw_op195_id)
     __in_import_phone_number = uninitialized ImportPhoneNumberRequest
     __ret_import_phone_number : ImportPhoneNumberResponse = __client.import_phone_number(__in_import_phone_number)
-    __kw_op190_instance_id = uninitialized ::String
-    __kw_op190_source_phone_number_arn = uninitialized ::String
-    __client.import_phone_number(instance_id: __kw_op190_instance_id, source_phone_number_arn: __kw_op190_source_phone_number_arn)
+    __kw_op196_instance_id = uninitialized ::String
+    __kw_op196_source_phone_number_arn = uninitialized ::String
+    __client.import_phone_number(instance_id: __kw_op196_instance_id, source_phone_number_arn: __kw_op196_source_phone_number_arn)
     __in_import_workspace_media = uninitialized ImportWorkspaceMediaRequest
     __ret_import_workspace_media : ImportWorkspaceMediaResponse = __client.import_workspace_media(__in_import_workspace_media)
-    __kw_op191_instance_id = uninitialized ::String
-    __kw_op191_workspace_id = uninitialized ::String
-    __kw_op191_media_type = uninitialized (MediaType | ::String)
-    __kw_op191_media_source = uninitialized ::String
-    __client.import_workspace_media(instance_id: __kw_op191_instance_id, workspace_id: __kw_op191_workspace_id, media_type: __kw_op191_media_type, media_source: __kw_op191_media_source)
+    __kw_op197_instance_id = uninitialized ::String
+    __kw_op197_workspace_id = uninitialized ::String
+    __kw_op197_media_type = uninitialized (MediaType | ::String)
+    __kw_op197_media_source = uninitialized ::String
+    __client.import_workspace_media(instance_id: __kw_op197_instance_id, workspace_id: __kw_op197_workspace_id, media_type: __kw_op197_media_type, media_source: __kw_op197_media_source)
     __in_list_agent_statuses = uninitialized ListAgentStatusRequest
     __ret_list_agent_statuses : ListAgentStatusResponse = __client.list_agent_statuses(__in_list_agent_statuses)
-    __kw_op192_instance_id = uninitialized ::String
-    __client.list_agent_statuses(instance_id: __kw_op192_instance_id)
+    __kw_op198_instance_id = uninitialized ::String
+    __client.list_agent_statuses(instance_id: __kw_op198_instance_id)
     __client.list_agent_statuses_pages(__in_list_agent_statuses).each { |__page| }
     __client.list_agent_statuses_each_item(__in_list_agent_statuses).each { |__item| }
+    __in_list_analytics_dashboards = uninitialized ListAnalyticsDashboardsRequest
+    __ret_list_analytics_dashboards : ListAnalyticsDashboardsResponse = __client.list_analytics_dashboards(__in_list_analytics_dashboards)
+    __kw_op199_instance_id = uninitialized ::String
+    __client.list_analytics_dashboards(instance_id: __kw_op199_instance_id)
+    __client.list_analytics_dashboards_pages(__in_list_analytics_dashboards).each { |__page| }
+    __client.list_analytics_dashboards_each_item(__in_list_analytics_dashboards).each { |__item| }
     __in_list_analytics_data_associations = uninitialized ListAnalyticsDataAssociationsRequest
     __ret_list_analytics_data_associations : ListAnalyticsDataAssociationsResponse = __client.list_analytics_data_associations(__in_list_analytics_data_associations)
-    __kw_op193_instance_id = uninitialized ::String
-    __client.list_analytics_data_associations(instance_id: __kw_op193_instance_id)
+    __kw_op200_instance_id = uninitialized ::String
+    __client.list_analytics_data_associations(instance_id: __kw_op200_instance_id)
     __in_list_analytics_data_lake_data_sets = uninitialized ListAnalyticsDataLakeDataSetsRequest
     __ret_list_analytics_data_lake_data_sets : ListAnalyticsDataLakeDataSetsResponse = __client.list_analytics_data_lake_data_sets(__in_list_analytics_data_lake_data_sets)
-    __kw_op194_instance_id = uninitialized ::String
-    __client.list_analytics_data_lake_data_sets(instance_id: __kw_op194_instance_id)
+    __kw_op201_instance_id = uninitialized ::String
+    __client.list_analytics_data_lake_data_sets(instance_id: __kw_op201_instance_id)
+    __in_list_analytics_widgets = uninitialized ListAnalyticsWidgetsRequest
+    __ret_list_analytics_widgets : ListAnalyticsWidgetsResponse = __client.list_analytics_widgets(__in_list_analytics_widgets)
+    __kw_op202_instance_id = uninitialized ::String
+    __client.list_analytics_widgets(instance_id: __kw_op202_instance_id)
+    __client.list_analytics_widgets_pages(__in_list_analytics_widgets).each { |__page| }
+    __client.list_analytics_widgets_each_item(__in_list_analytics_widgets).each { |__item| }
     __in_list_approved_origins = uninitialized ListApprovedOriginsRequest
     __ret_list_approved_origins : ListApprovedOriginsResponse = __client.list_approved_origins(__in_list_approved_origins)
-    __kw_op195_instance_id = uninitialized ::String
-    __client.list_approved_origins(instance_id: __kw_op195_instance_id)
+    __kw_op203_instance_id = uninitialized ::String
+    __client.list_approved_origins(instance_id: __kw_op203_instance_id)
     __client.list_approved_origins_pages(__in_list_approved_origins).each { |__page| }
     __client.list_approved_origins_each_item(__in_list_approved_origins).each { |__item| }
     __in_list_associated_contacts = uninitialized ListAssociatedContactsRequest
     __ret_list_associated_contacts : ListAssociatedContactsResponse = __client.list_associated_contacts(__in_list_associated_contacts)
-    __kw_op196_instance_id = uninitialized ::String
-    __kw_op196_contact_id = uninitialized ::String
-    __client.list_associated_contacts(instance_id: __kw_op196_instance_id, contact_id: __kw_op196_contact_id)
+    __kw_op204_instance_id = uninitialized ::String
+    __kw_op204_contact_id = uninitialized ::String
+    __client.list_associated_contacts(instance_id: __kw_op204_instance_id, contact_id: __kw_op204_contact_id)
     __in_list_attached_files_configurations = uninitialized ListAttachedFilesConfigurationsRequest
     __ret_list_attached_files_configurations : ListAttachedFilesConfigurationsResponse = __client.list_attached_files_configurations(__in_list_attached_files_configurations)
-    __kw_op197_instance_id = uninitialized ::String
-    __client.list_attached_files_configurations(instance_id: __kw_op197_instance_id)
+    __kw_op205_instance_id = uninitialized ::String
+    __client.list_attached_files_configurations(instance_id: __kw_op205_instance_id)
     __client.list_attached_files_configurations_pages(__in_list_attached_files_configurations).each { |__page| }
     __client.list_attached_files_configurations_each_item(__in_list_attached_files_configurations).each { |__item| }
     __in_list_authentication_profiles = uninitialized ListAuthenticationProfilesRequest
     __ret_list_authentication_profiles : ListAuthenticationProfilesResponse = __client.list_authentication_profiles(__in_list_authentication_profiles)
-    __kw_op198_instance_id = uninitialized ::String
-    __client.list_authentication_profiles(instance_id: __kw_op198_instance_id)
+    __kw_op206_instance_id = uninitialized ::String
+    __client.list_authentication_profiles(instance_id: __kw_op206_instance_id)
     __client.list_authentication_profiles_pages(__in_list_authentication_profiles).each { |__page| }
     __client.list_authentication_profiles_each_item(__in_list_authentication_profiles).each { |__item| }
     __in_list_bots = uninitialized ListBotsRequest
     __ret_list_bots : ListBotsResponse = __client.list_bots(__in_list_bots)
-    __kw_op199_instance_id = uninitialized ::String
-    __kw_op199_lex_version = uninitialized (LexVersion | ::String)
-    __client.list_bots(instance_id: __kw_op199_instance_id, lex_version: __kw_op199_lex_version)
+    __kw_op207_instance_id = uninitialized ::String
+    __kw_op207_lex_version = uninitialized (LexVersion | ::String)
+    __client.list_bots(instance_id: __kw_op207_instance_id, lex_version: __kw_op207_lex_version)
     __client.list_bots_pages(__in_list_bots).each { |__page| }
     __client.list_bots_each_item(__in_list_bots).each { |__item| }
     __in_list_child_hours_of_operations = uninitialized ListChildHoursOfOperationsRequest
     __ret_list_child_hours_of_operations : ListChildHoursOfOperationsResponse = __client.list_child_hours_of_operations(__in_list_child_hours_of_operations)
-    __kw_op200_instance_id = uninitialized ::String
-    __kw_op200_hours_of_operation_id = uninitialized ::String
-    __client.list_child_hours_of_operations(instance_id: __kw_op200_instance_id, hours_of_operation_id: __kw_op200_hours_of_operation_id)
+    __kw_op208_instance_id = uninitialized ::String
+    __kw_op208_hours_of_operation_id = uninitialized ::String
+    __client.list_child_hours_of_operations(instance_id: __kw_op208_instance_id, hours_of_operation_id: __kw_op208_hours_of_operation_id)
     __client.list_child_hours_of_operations_pages(__in_list_child_hours_of_operations).each { |__page| }
     __client.list_child_hours_of_operations_each_item(__in_list_child_hours_of_operations).each { |__item| }
     __in_list_contact_evaluations = uninitialized ListContactEvaluationsRequest
     __ret_list_contact_evaluations : ListContactEvaluationsResponse = __client.list_contact_evaluations(__in_list_contact_evaluations)
-    __kw_op201_instance_id = uninitialized ::String
-    __kw_op201_contact_id = uninitialized ::String
-    __client.list_contact_evaluations(instance_id: __kw_op201_instance_id, contact_id: __kw_op201_contact_id)
+    __kw_op209_instance_id = uninitialized ::String
+    __kw_op209_contact_id = uninitialized ::String
+    __client.list_contact_evaluations(instance_id: __kw_op209_instance_id, contact_id: __kw_op209_contact_id)
     __client.list_contact_evaluations_pages(__in_list_contact_evaluations).each { |__page| }
     __client.list_contact_evaluations_each_item(__in_list_contact_evaluations).each { |__item| }
     __in_list_contact_flow_aliases = uninitialized ListContactFlowAliasesRequest
     __ret_list_contact_flow_aliases : ListContactFlowAliasesResponse = __client.list_contact_flow_aliases(__in_list_contact_flow_aliases)
-    __kw_op202_instance_id = uninitialized ::String
-    __kw_op202_contact_flow_id = uninitialized ::String
-    __client.list_contact_flow_aliases(instance_id: __kw_op202_instance_id, contact_flow_id: __kw_op202_contact_flow_id)
+    __kw_op210_instance_id = uninitialized ::String
+    __kw_op210_contact_flow_id = uninitialized ::String
+    __client.list_contact_flow_aliases(instance_id: __kw_op210_instance_id, contact_flow_id: __kw_op210_contact_flow_id)
     __client.list_contact_flow_aliases_pages(__in_list_contact_flow_aliases).each { |__page| }
     __client.list_contact_flow_aliases_each_item(__in_list_contact_flow_aliases).each { |__item| }
     __in_list_contact_flow_module_aliases = uninitialized ListContactFlowModuleAliasesRequest
     __ret_list_contact_flow_module_aliases : ListContactFlowModuleAliasesResponse = __client.list_contact_flow_module_aliases(__in_list_contact_flow_module_aliases)
-    __kw_op203_instance_id = uninitialized ::String
-    __kw_op203_contact_flow_module_id = uninitialized ::String
-    __client.list_contact_flow_module_aliases(instance_id: __kw_op203_instance_id, contact_flow_module_id: __kw_op203_contact_flow_module_id)
+    __kw_op211_instance_id = uninitialized ::String
+    __kw_op211_contact_flow_module_id = uninitialized ::String
+    __client.list_contact_flow_module_aliases(instance_id: __kw_op211_instance_id, contact_flow_module_id: __kw_op211_contact_flow_module_id)
     __client.list_contact_flow_module_aliases_pages(__in_list_contact_flow_module_aliases).each { |__page| }
     __client.list_contact_flow_module_aliases_each_item(__in_list_contact_flow_module_aliases).each { |__item| }
     __in_list_contact_flow_modules = uninitialized ListContactFlowModulesRequest
     __ret_list_contact_flow_modules : ListContactFlowModulesResponse = __client.list_contact_flow_modules(__in_list_contact_flow_modules)
-    __kw_op204_instance_id = uninitialized ::String
-    __client.list_contact_flow_modules(instance_id: __kw_op204_instance_id)
+    __kw_op212_instance_id = uninitialized ::String
+    __client.list_contact_flow_modules(instance_id: __kw_op212_instance_id)
     __client.list_contact_flow_modules_pages(__in_list_contact_flow_modules).each { |__page| }
     __client.list_contact_flow_modules_each_item(__in_list_contact_flow_modules).each { |__item| }
     __in_list_contact_flow_module_versions = uninitialized ListContactFlowModuleVersionsRequest
     __ret_list_contact_flow_module_versions : ListContactFlowModuleVersionsResponse = __client.list_contact_flow_module_versions(__in_list_contact_flow_module_versions)
-    __kw_op205_instance_id = uninitialized ::String
-    __kw_op205_contact_flow_module_id = uninitialized ::String
-    __client.list_contact_flow_module_versions(instance_id: __kw_op205_instance_id, contact_flow_module_id: __kw_op205_contact_flow_module_id)
+    __kw_op213_instance_id = uninitialized ::String
+    __kw_op213_contact_flow_module_id = uninitialized ::String
+    __client.list_contact_flow_module_versions(instance_id: __kw_op213_instance_id, contact_flow_module_id: __kw_op213_contact_flow_module_id)
     __client.list_contact_flow_module_versions_pages(__in_list_contact_flow_module_versions).each { |__page| }
     __client.list_contact_flow_module_versions_each_item(__in_list_contact_flow_module_versions).each { |__item| }
     __in_list_contact_flows = uninitialized ListContactFlowsRequest
     __ret_list_contact_flows : ListContactFlowsResponse = __client.list_contact_flows(__in_list_contact_flows)
-    __kw_op206_instance_id = uninitialized ::String
-    __client.list_contact_flows(instance_id: __kw_op206_instance_id)
+    __kw_op214_instance_id = uninitialized ::String
+    __client.list_contact_flows(instance_id: __kw_op214_instance_id)
     __client.list_contact_flows_pages(__in_list_contact_flows).each { |__page| }
     __client.list_contact_flows_each_item(__in_list_contact_flows).each { |__item| }
     __in_list_contact_flow_versions = uninitialized ListContactFlowVersionsRequest
     __ret_list_contact_flow_versions : ListContactFlowVersionsResponse = __client.list_contact_flow_versions(__in_list_contact_flow_versions)
-    __kw_op207_instance_id = uninitialized ::String
-    __kw_op207_contact_flow_id = uninitialized ::String
-    __client.list_contact_flow_versions(instance_id: __kw_op207_instance_id, contact_flow_id: __kw_op207_contact_flow_id)
+    __kw_op215_instance_id = uninitialized ::String
+    __kw_op215_contact_flow_id = uninitialized ::String
+    __client.list_contact_flow_versions(instance_id: __kw_op215_instance_id, contact_flow_id: __kw_op215_contact_flow_id)
     __client.list_contact_flow_versions_pages(__in_list_contact_flow_versions).each { |__page| }
     __client.list_contact_flow_versions_each_item(__in_list_contact_flow_versions).each { |__item| }
     __in_list_contact_references = uninitialized ListContactReferencesRequest
     __ret_list_contact_references : ListContactReferencesResponse = __client.list_contact_references(__in_list_contact_references)
-    __kw_op208_instance_id = uninitialized ::String
-    __kw_op208_contact_id = uninitialized ::String
-    __kw_op208_reference_types = uninitialized ::Array((ReferenceType | ::String))
-    __client.list_contact_references(instance_id: __kw_op208_instance_id, contact_id: __kw_op208_contact_id, reference_types: __kw_op208_reference_types)
+    __kw_op216_instance_id = uninitialized ::String
+    __kw_op216_contact_id = uninitialized ::String
+    __kw_op216_reference_types = uninitialized ::Array((ReferenceType | ::String))
+    __client.list_contact_references(instance_id: __kw_op216_instance_id, contact_id: __kw_op216_contact_id, reference_types: __kw_op216_reference_types)
     __client.list_contact_references_pages(__in_list_contact_references).each { |__page| }
     __client.list_contact_references_each_item(__in_list_contact_references).each { |__item| }
     __in_list_data_table_attributes = uninitialized ListDataTableAttributesRequest
     __ret_list_data_table_attributes : ListDataTableAttributesResponse = __client.list_data_table_attributes(__in_list_data_table_attributes)
-    __kw_op209_instance_id = uninitialized ::String
-    __kw_op209_data_table_id = uninitialized ::String
-    __client.list_data_table_attributes(instance_id: __kw_op209_instance_id, data_table_id: __kw_op209_data_table_id)
+    __kw_op217_instance_id = uninitialized ::String
+    __kw_op217_data_table_id = uninitialized ::String
+    __client.list_data_table_attributes(instance_id: __kw_op217_instance_id, data_table_id: __kw_op217_data_table_id)
     __client.list_data_table_attributes_pages(__in_list_data_table_attributes).each { |__page| }
     __client.list_data_table_attributes_each_item(__in_list_data_table_attributes).each { |__item| }
     __in_list_data_table_primary_values = uninitialized ListDataTablePrimaryValuesRequest
     __ret_list_data_table_primary_values : ListDataTablePrimaryValuesResponse = __client.list_data_table_primary_values(__in_list_data_table_primary_values)
-    __kw_op210_instance_id = uninitialized ::String
-    __kw_op210_data_table_id = uninitialized ::String
-    __client.list_data_table_primary_values(instance_id: __kw_op210_instance_id, data_table_id: __kw_op210_data_table_id)
+    __kw_op218_instance_id = uninitialized ::String
+    __kw_op218_data_table_id = uninitialized ::String
+    __client.list_data_table_primary_values(instance_id: __kw_op218_instance_id, data_table_id: __kw_op218_data_table_id)
     __client.list_data_table_primary_values_pages(__in_list_data_table_primary_values).each { |__page| }
     __client.list_data_table_primary_values_each_item(__in_list_data_table_primary_values).each { |__item| }
     __in_list_data_tables = uninitialized ListDataTablesRequest
     __ret_list_data_tables : ListDataTablesResponse = __client.list_data_tables(__in_list_data_tables)
-    __kw_op211_instance_id = uninitialized ::String
-    __client.list_data_tables(instance_id: __kw_op211_instance_id)
+    __kw_op219_instance_id = uninitialized ::String
+    __client.list_data_tables(instance_id: __kw_op219_instance_id)
     __client.list_data_tables_pages(__in_list_data_tables).each { |__page| }
     __client.list_data_tables_each_item(__in_list_data_tables).each { |__item| }
     __in_list_data_table_values = uninitialized ListDataTableValuesRequest
     __ret_list_data_table_values : ListDataTableValuesResponse = __client.list_data_table_values(__in_list_data_table_values)
-    __kw_op212_instance_id = uninitialized ::String
-    __kw_op212_data_table_id = uninitialized ::String
-    __client.list_data_table_values(instance_id: __kw_op212_instance_id, data_table_id: __kw_op212_data_table_id)
+    __kw_op220_instance_id = uninitialized ::String
+    __kw_op220_data_table_id = uninitialized ::String
+    __client.list_data_table_values(instance_id: __kw_op220_instance_id, data_table_id: __kw_op220_data_table_id)
     __client.list_data_table_values_pages(__in_list_data_table_values).each { |__page| }
     __client.list_data_table_values_each_item(__in_list_data_table_values).each { |__item| }
     __in_list_default_vocabularies = uninitialized ListDefaultVocabulariesRequest
     __ret_list_default_vocabularies : ListDefaultVocabulariesResponse = __client.list_default_vocabularies(__in_list_default_vocabularies)
-    __kw_op213_instance_id = uninitialized ::String
-    __client.list_default_vocabularies(instance_id: __kw_op213_instance_id)
+    __kw_op221_instance_id = uninitialized ::String
+    __client.list_default_vocabularies(instance_id: __kw_op221_instance_id)
     __client.list_default_vocabularies_pages(__in_list_default_vocabularies).each { |__page| }
     __client.list_default_vocabularies_each_item(__in_list_default_vocabularies).each { |__item| }
     __in_list_entity_security_profiles = uninitialized ListEntitySecurityProfilesRequest
     __ret_list_entity_security_profiles : ListEntitySecurityProfilesResponse = __client.list_entity_security_profiles(__in_list_entity_security_profiles)
-    __kw_op214_instance_id = uninitialized ::String
-    __kw_op214_entity_type = uninitialized (EntityType | ::String)
-    __kw_op214_entity_arn = uninitialized ::String
-    __client.list_entity_security_profiles(instance_id: __kw_op214_instance_id, entity_type: __kw_op214_entity_type, entity_arn: __kw_op214_entity_arn)
+    __kw_op222_instance_id = uninitialized ::String
+    __kw_op222_entity_type = uninitialized (EntityType | ::String)
+    __kw_op222_entity_arn = uninitialized ::String
+    __client.list_entity_security_profiles(instance_id: __kw_op222_instance_id, entity_type: __kw_op222_entity_type, entity_arn: __kw_op222_entity_arn)
     __client.list_entity_security_profiles_pages(__in_list_entity_security_profiles).each { |__page| }
     __client.list_entity_security_profiles_each_item(__in_list_entity_security_profiles).each { |__item| }
     __in_list_evaluation_form_ai_versions = uninitialized ListEvaluationFormAIVersionsRequest
     __ret_list_evaluation_form_ai_versions : ListEvaluationFormAIVersionsResponse = __client.list_evaluation_form_ai_versions(__in_list_evaluation_form_ai_versions)
-    __kw_op215_instance_id = uninitialized ::String
-    __kw_op215_contact_interaction_type = uninitialized (ContactInteractionType | ::String)
-    __client.list_evaluation_form_ai_versions(instance_id: __kw_op215_instance_id, contact_interaction_type: __kw_op215_contact_interaction_type)
+    __kw_op223_instance_id = uninitialized ::String
+    __kw_op223_contact_interaction_type = uninitialized (ContactInteractionType | ::String)
+    __client.list_evaluation_form_ai_versions(instance_id: __kw_op223_instance_id, contact_interaction_type: __kw_op223_contact_interaction_type)
     __client.list_evaluation_form_ai_versions_pages(__in_list_evaluation_form_ai_versions).each { |__page| }
     __client.list_evaluation_form_ai_versions_each_item(__in_list_evaluation_form_ai_versions).each { |__item| }
     __in_list_evaluation_forms = uninitialized ListEvaluationFormsRequest
     __ret_list_evaluation_forms : ListEvaluationFormsResponse = __client.list_evaluation_forms(__in_list_evaluation_forms)
-    __kw_op216_instance_id = uninitialized ::String
-    __client.list_evaluation_forms(instance_id: __kw_op216_instance_id)
+    __kw_op224_instance_id = uninitialized ::String
+    __client.list_evaluation_forms(instance_id: __kw_op224_instance_id)
     __client.list_evaluation_forms_pages(__in_list_evaluation_forms).each { |__page| }
     __client.list_evaluation_forms_each_item(__in_list_evaluation_forms).each { |__item| }
     __in_list_evaluation_form_versions = uninitialized ListEvaluationFormVersionsRequest
     __ret_list_evaluation_form_versions : ListEvaluationFormVersionsResponse = __client.list_evaluation_form_versions(__in_list_evaluation_form_versions)
-    __kw_op217_instance_id = uninitialized ::String
-    __kw_op217_evaluation_form_id = uninitialized ::String
-    __client.list_evaluation_form_versions(instance_id: __kw_op217_instance_id, evaluation_form_id: __kw_op217_evaluation_form_id)
+    __kw_op225_instance_id = uninitialized ::String
+    __kw_op225_evaluation_form_id = uninitialized ::String
+    __client.list_evaluation_form_versions(instance_id: __kw_op225_instance_id, evaluation_form_id: __kw_op225_evaluation_form_id)
     __client.list_evaluation_form_versions_pages(__in_list_evaluation_form_versions).each { |__page| }
     __client.list_evaluation_form_versions_each_item(__in_list_evaluation_form_versions).each { |__item| }
     __in_list_extraction_definitions = uninitialized ListExtractionDefinitionsRequest
     __ret_list_extraction_definitions : ListExtractionDefinitionsResponse = __client.list_extraction_definitions(__in_list_extraction_definitions)
-    __kw_op218_instance_id = uninitialized ::String
-    __client.list_extraction_definitions(instance_id: __kw_op218_instance_id)
+    __kw_op226_instance_id = uninitialized ::String
+    __client.list_extraction_definitions(instance_id: __kw_op226_instance_id)
     __client.list_extraction_definitions_pages(__in_list_extraction_definitions).each { |__page| }
     __client.list_extraction_definitions_each_item(__in_list_extraction_definitions).each { |__item| }
     __in_list_flow_associations = uninitialized ListFlowAssociationsRequest
     __ret_list_flow_associations : ListFlowAssociationsResponse = __client.list_flow_associations(__in_list_flow_associations)
-    __kw_op219_instance_id = uninitialized ::String
-    __client.list_flow_associations(instance_id: __kw_op219_instance_id)
+    __kw_op227_instance_id = uninitialized ::String
+    __client.list_flow_associations(instance_id: __kw_op227_instance_id)
     __client.list_flow_associations_pages(__in_list_flow_associations).each { |__page| }
     __client.list_flow_associations_each_item(__in_list_flow_associations).each { |__item| }
     __in_list_hours_of_operation_overrides = uninitialized ListHoursOfOperationOverridesRequest
     __ret_list_hours_of_operation_overrides : ListHoursOfOperationOverridesResponse = __client.list_hours_of_operation_overrides(__in_list_hours_of_operation_overrides)
-    __kw_op220_instance_id = uninitialized ::String
-    __kw_op220_hours_of_operation_id = uninitialized ::String
-    __client.list_hours_of_operation_overrides(instance_id: __kw_op220_instance_id, hours_of_operation_id: __kw_op220_hours_of_operation_id)
+    __kw_op228_instance_id = uninitialized ::String
+    __kw_op228_hours_of_operation_id = uninitialized ::String
+    __client.list_hours_of_operation_overrides(instance_id: __kw_op228_instance_id, hours_of_operation_id: __kw_op228_hours_of_operation_id)
     __client.list_hours_of_operation_overrides_pages(__in_list_hours_of_operation_overrides).each { |__page| }
     __client.list_hours_of_operation_overrides_each_item(__in_list_hours_of_operation_overrides).each { |__item| }
     __in_list_hours_of_operations = uninitialized ListHoursOfOperationsRequest
     __ret_list_hours_of_operations : ListHoursOfOperationsResponse = __client.list_hours_of_operations(__in_list_hours_of_operations)
-    __kw_op221_instance_id = uninitialized ::String
-    __client.list_hours_of_operations(instance_id: __kw_op221_instance_id)
+    __kw_op229_instance_id = uninitialized ::String
+    __client.list_hours_of_operations(instance_id: __kw_op229_instance_id)
     __client.list_hours_of_operations_pages(__in_list_hours_of_operations).each { |__page| }
     __client.list_hours_of_operations_each_item(__in_list_hours_of_operations).each { |__item| }
     __in_list_instance_attributes = uninitialized ListInstanceAttributesRequest
     __ret_list_instance_attributes : ListInstanceAttributesResponse = __client.list_instance_attributes(__in_list_instance_attributes)
-    __kw_op222_instance_id = uninitialized ::String
-    __client.list_instance_attributes(instance_id: __kw_op222_instance_id)
+    __kw_op230_instance_id = uninitialized ::String
+    __client.list_instance_attributes(instance_id: __kw_op230_instance_id)
     __client.list_instance_attributes_pages(__in_list_instance_attributes).each { |__page| }
     __client.list_instance_attributes_each_item(__in_list_instance_attributes).each { |__item| }
     __in_list_instances = uninitialized ListInstancesRequest
@@ -1298,43 +1344,43 @@ module AWS::Connect
     __client.list_instances_each_item(__in_list_instances).each { |__item| }
     __in_list_instance_storage_configs = uninitialized ListInstanceStorageConfigsRequest
     __ret_list_instance_storage_configs : ListInstanceStorageConfigsResponse = __client.list_instance_storage_configs(__in_list_instance_storage_configs)
-    __kw_op224_instance_id = uninitialized ::String
-    __kw_op224_resource_type = uninitialized (InstanceStorageResourceType | ::String)
-    __client.list_instance_storage_configs(instance_id: __kw_op224_instance_id, resource_type: __kw_op224_resource_type)
+    __kw_op232_instance_id = uninitialized ::String
+    __kw_op232_resource_type = uninitialized (InstanceStorageResourceType | ::String)
+    __client.list_instance_storage_configs(instance_id: __kw_op232_instance_id, resource_type: __kw_op232_resource_type)
     __client.list_instance_storage_configs_pages(__in_list_instance_storage_configs).each { |__page| }
     __client.list_instance_storage_configs_each_item(__in_list_instance_storage_configs).each { |__item| }
     __in_list_integration_associations = uninitialized ListIntegrationAssociationsRequest
     __ret_list_integration_associations : ListIntegrationAssociationsResponse = __client.list_integration_associations(__in_list_integration_associations)
-    __kw_op225_instance_id = uninitialized ::String
-    __client.list_integration_associations(instance_id: __kw_op225_instance_id)
+    __kw_op233_instance_id = uninitialized ::String
+    __client.list_integration_associations(instance_id: __kw_op233_instance_id)
     __client.list_integration_associations_pages(__in_list_integration_associations).each { |__page| }
     __client.list_integration_associations_each_item(__in_list_integration_associations).each { |__item| }
     __in_list_lambda_functions = uninitialized ListLambdaFunctionsRequest
     __ret_list_lambda_functions : ListLambdaFunctionsResponse = __client.list_lambda_functions(__in_list_lambda_functions)
-    __kw_op226_instance_id = uninitialized ::String
-    __client.list_lambda_functions(instance_id: __kw_op226_instance_id)
+    __kw_op234_instance_id = uninitialized ::String
+    __client.list_lambda_functions(instance_id: __kw_op234_instance_id)
     __client.list_lambda_functions_pages(__in_list_lambda_functions).each { |__page| }
     __client.list_lambda_functions_each_item(__in_list_lambda_functions).each { |__item| }
     __in_list_lex_bots = uninitialized ListLexBotsRequest
     __ret_list_lex_bots : ListLexBotsResponse = __client.list_lex_bots(__in_list_lex_bots)
-    __kw_op227_instance_id = uninitialized ::String
-    __client.list_lex_bots(instance_id: __kw_op227_instance_id)
+    __kw_op235_instance_id = uninitialized ::String
+    __client.list_lex_bots(instance_id: __kw_op235_instance_id)
     __client.list_lex_bots_pages(__in_list_lex_bots).each { |__page| }
     __client.list_lex_bots_each_item(__in_list_lex_bots).each { |__item| }
     __in_list_metrics = uninitialized ListMetricsRequest
     __ret_list_metrics : ListMetricsResponse = __client.list_metrics(__in_list_metrics)
-    __kw_op228_instance_id = uninitialized ::String
-    __client.list_metrics(instance_id: __kw_op228_instance_id)
+    __kw_op236_instance_id = uninitialized ::String
+    __client.list_metrics(instance_id: __kw_op236_instance_id)
     __client.list_metrics_pages(__in_list_metrics).each { |__page| }
     __client.list_metrics_each_item(__in_list_metrics).each { |__item| }
     __in_list_notifications = uninitialized ListNotificationsRequest
     __ret_list_notifications : ListNotificationsResponse = __client.list_notifications(__in_list_notifications)
-    __kw_op229_instance_id = uninitialized ::String
-    __client.list_notifications(instance_id: __kw_op229_instance_id)
+    __kw_op237_instance_id = uninitialized ::String
+    __client.list_notifications(instance_id: __kw_op237_instance_id)
     __in_list_phone_numbers = uninitialized ListPhoneNumbersRequest
     __ret_list_phone_numbers : ListPhoneNumbersResponse = __client.list_phone_numbers(__in_list_phone_numbers)
-    __kw_op230_instance_id = uninitialized ::String
-    __client.list_phone_numbers(instance_id: __kw_op230_instance_id)
+    __kw_op238_instance_id = uninitialized ::String
+    __client.list_phone_numbers(instance_id: __kw_op238_instance_id)
     __client.list_phone_numbers_pages(__in_list_phone_numbers).each { |__page| }
     __client.list_phone_numbers_each_item(__in_list_phone_numbers).each { |__item| }
     __in_list_phone_numbers_v2 = uninitialized ListPhoneNumbersV2Request
@@ -1344,146 +1390,146 @@ module AWS::Connect
     __client.list_phone_numbers_v2_each_item(__in_list_phone_numbers_v2).each { |__item| }
     __in_list_predefined_attributes = uninitialized ListPredefinedAttributesRequest
     __ret_list_predefined_attributes : ListPredefinedAttributesResponse = __client.list_predefined_attributes(__in_list_predefined_attributes)
-    __kw_op232_instance_id = uninitialized ::String
-    __client.list_predefined_attributes(instance_id: __kw_op232_instance_id)
+    __kw_op240_instance_id = uninitialized ::String
+    __client.list_predefined_attributes(instance_id: __kw_op240_instance_id)
     __client.list_predefined_attributes_pages(__in_list_predefined_attributes).each { |__page| }
     __client.list_predefined_attributes_each_item(__in_list_predefined_attributes).each { |__item| }
     __in_list_prompts = uninitialized ListPromptsRequest
     __ret_list_prompts : ListPromptsResponse = __client.list_prompts(__in_list_prompts)
-    __kw_op233_instance_id = uninitialized ::String
-    __client.list_prompts(instance_id: __kw_op233_instance_id)
+    __kw_op241_instance_id = uninitialized ::String
+    __client.list_prompts(instance_id: __kw_op241_instance_id)
     __client.list_prompts_pages(__in_list_prompts).each { |__page| }
     __client.list_prompts_each_item(__in_list_prompts).each { |__item| }
     __in_list_queue_email_addresses = uninitialized ListQueueEmailAddressesRequest
     __ret_list_queue_email_addresses : ListQueueEmailAddressesResponse = __client.list_queue_email_addresses(__in_list_queue_email_addresses)
-    __kw_op234_instance_id = uninitialized ::String
-    __kw_op234_queue_id = uninitialized ::String
-    __client.list_queue_email_addresses(instance_id: __kw_op234_instance_id, queue_id: __kw_op234_queue_id)
+    __kw_op242_instance_id = uninitialized ::String
+    __kw_op242_queue_id = uninitialized ::String
+    __client.list_queue_email_addresses(instance_id: __kw_op242_instance_id, queue_id: __kw_op242_queue_id)
     __in_list_queue_quick_connects = uninitialized ListQueueQuickConnectsRequest
     __ret_list_queue_quick_connects : ListQueueQuickConnectsResponse = __client.list_queue_quick_connects(__in_list_queue_quick_connects)
-    __kw_op235_instance_id = uninitialized ::String
-    __kw_op235_queue_id = uninitialized ::String
-    __client.list_queue_quick_connects(instance_id: __kw_op235_instance_id, queue_id: __kw_op235_queue_id)
+    __kw_op243_instance_id = uninitialized ::String
+    __kw_op243_queue_id = uninitialized ::String
+    __client.list_queue_quick_connects(instance_id: __kw_op243_instance_id, queue_id: __kw_op243_queue_id)
     __client.list_queue_quick_connects_pages(__in_list_queue_quick_connects).each { |__page| }
     __client.list_queue_quick_connects_each_item(__in_list_queue_quick_connects).each { |__item| }
     __in_list_queues = uninitialized ListQueuesRequest
     __ret_list_queues : ListQueuesResponse = __client.list_queues(__in_list_queues)
-    __kw_op236_instance_id = uninitialized ::String
-    __client.list_queues(instance_id: __kw_op236_instance_id)
+    __kw_op244_instance_id = uninitialized ::String
+    __client.list_queues(instance_id: __kw_op244_instance_id)
     __client.list_queues_pages(__in_list_queues).each { |__page| }
     __client.list_queues_each_item(__in_list_queues).each { |__item| }
     __in_list_quick_connects = uninitialized ListQuickConnectsRequest
     __ret_list_quick_connects : ListQuickConnectsResponse = __client.list_quick_connects(__in_list_quick_connects)
-    __kw_op237_instance_id = uninitialized ::String
-    __client.list_quick_connects(instance_id: __kw_op237_instance_id)
+    __kw_op245_instance_id = uninitialized ::String
+    __client.list_quick_connects(instance_id: __kw_op245_instance_id)
     __client.list_quick_connects_pages(__in_list_quick_connects).each { |__page| }
     __client.list_quick_connects_each_item(__in_list_quick_connects).each { |__item| }
     __in_list_realtime_contact_analysis_segments_v2 = uninitialized ListRealtimeContactAnalysisSegmentsV2Request
     __ret_list_realtime_contact_analysis_segments_v2 : ListRealtimeContactAnalysisSegmentsV2Response = __client.list_realtime_contact_analysis_segments_v2(__in_list_realtime_contact_analysis_segments_v2)
-    __kw_op238_instance_id = uninitialized ::String
-    __kw_op238_contact_id = uninitialized ::String
-    __kw_op238_output_type = uninitialized (RealTimeContactAnalysisOutputType | ::String)
-    __kw_op238_segment_types = uninitialized ::Array((RealTimeContactAnalysisSegmentType | ::String))
-    __client.list_realtime_contact_analysis_segments_v2(instance_id: __kw_op238_instance_id, contact_id: __kw_op238_contact_id, output_type: __kw_op238_output_type, segment_types: __kw_op238_segment_types)
+    __kw_op246_instance_id = uninitialized ::String
+    __kw_op246_contact_id = uninitialized ::String
+    __kw_op246_output_type = uninitialized (RealTimeContactAnalysisOutputType | ::String)
+    __kw_op246_segment_types = uninitialized ::Array((RealTimeContactAnalysisSegmentType | ::String))
+    __client.list_realtime_contact_analysis_segments_v2(instance_id: __kw_op246_instance_id, contact_id: __kw_op246_contact_id, output_type: __kw_op246_output_type, segment_types: __kw_op246_segment_types)
     __client.list_realtime_contact_analysis_segments_v2_pages(__in_list_realtime_contact_analysis_segments_v2).each { |__page| }
     __client.list_realtime_contact_analysis_segments_v2_each_item(__in_list_realtime_contact_analysis_segments_v2).each { |__item| }
     __in_list_replication_findings = uninitialized ListReplicationFindingsRequest
     __ret_list_replication_findings : ListReplicationFindingsResponse = __client.list_replication_findings(__in_list_replication_findings)
-    __kw_op239_instance_id = uninitialized ::String
-    __kw_op239_resource_type = uninitialized ::String
-    __client.list_replication_findings(instance_id: __kw_op239_instance_id, resource_type: __kw_op239_resource_type)
+    __kw_op247_instance_id = uninitialized ::String
+    __kw_op247_resource_type = uninitialized ::String
+    __client.list_replication_findings(instance_id: __kw_op247_instance_id, resource_type: __kw_op247_resource_type)
     __client.list_replication_findings_pages(__in_list_replication_findings).each { |__page| }
     __client.list_replication_findings_each_item(__in_list_replication_findings).each { |__item| }
     __in_list_routing_profile_manual_assignment_queues = uninitialized ListRoutingProfileManualAssignmentQueuesRequest
     __ret_list_routing_profile_manual_assignment_queues : ListRoutingProfileManualAssignmentQueuesResponse = __client.list_routing_profile_manual_assignment_queues(__in_list_routing_profile_manual_assignment_queues)
-    __kw_op240_instance_id = uninitialized ::String
-    __kw_op240_routing_profile_id = uninitialized ::String
-    __client.list_routing_profile_manual_assignment_queues(instance_id: __kw_op240_instance_id, routing_profile_id: __kw_op240_routing_profile_id)
+    __kw_op248_instance_id = uninitialized ::String
+    __kw_op248_routing_profile_id = uninitialized ::String
+    __client.list_routing_profile_manual_assignment_queues(instance_id: __kw_op248_instance_id, routing_profile_id: __kw_op248_routing_profile_id)
     __client.list_routing_profile_manual_assignment_queues_pages(__in_list_routing_profile_manual_assignment_queues).each { |__page| }
     __client.list_routing_profile_manual_assignment_queues_each_item(__in_list_routing_profile_manual_assignment_queues).each { |__item| }
     __in_list_routing_profile_queues = uninitialized ListRoutingProfileQueuesRequest
     __ret_list_routing_profile_queues : ListRoutingProfileQueuesResponse = __client.list_routing_profile_queues(__in_list_routing_profile_queues)
-    __kw_op241_instance_id = uninitialized ::String
-    __kw_op241_routing_profile_id = uninitialized ::String
-    __client.list_routing_profile_queues(instance_id: __kw_op241_instance_id, routing_profile_id: __kw_op241_routing_profile_id)
+    __kw_op249_instance_id = uninitialized ::String
+    __kw_op249_routing_profile_id = uninitialized ::String
+    __client.list_routing_profile_queues(instance_id: __kw_op249_instance_id, routing_profile_id: __kw_op249_routing_profile_id)
     __client.list_routing_profile_queues_pages(__in_list_routing_profile_queues).each { |__page| }
     __client.list_routing_profile_queues_each_item(__in_list_routing_profile_queues).each { |__item| }
     __in_list_routing_profiles = uninitialized ListRoutingProfilesRequest
     __ret_list_routing_profiles : ListRoutingProfilesResponse = __client.list_routing_profiles(__in_list_routing_profiles)
-    __kw_op242_instance_id = uninitialized ::String
-    __client.list_routing_profiles(instance_id: __kw_op242_instance_id)
+    __kw_op250_instance_id = uninitialized ::String
+    __client.list_routing_profiles(instance_id: __kw_op250_instance_id)
     __client.list_routing_profiles_pages(__in_list_routing_profiles).each { |__page| }
     __client.list_routing_profiles_each_item(__in_list_routing_profiles).each { |__item| }
     __in_list_rules = uninitialized ListRulesRequest
     __ret_list_rules : ListRulesResponse = __client.list_rules(__in_list_rules)
-    __kw_op243_instance_id = uninitialized ::String
-    __client.list_rules(instance_id: __kw_op243_instance_id)
+    __kw_op251_instance_id = uninitialized ::String
+    __client.list_rules(instance_id: __kw_op251_instance_id)
     __client.list_rules_pages(__in_list_rules).each { |__page| }
     __client.list_rules_each_item(__in_list_rules).each { |__item| }
     __in_list_security_keys = uninitialized ListSecurityKeysRequest
     __ret_list_security_keys : ListSecurityKeysResponse = __client.list_security_keys(__in_list_security_keys)
-    __kw_op244_instance_id = uninitialized ::String
-    __client.list_security_keys(instance_id: __kw_op244_instance_id)
+    __kw_op252_instance_id = uninitialized ::String
+    __client.list_security_keys(instance_id: __kw_op252_instance_id)
     __client.list_security_keys_pages(__in_list_security_keys).each { |__page| }
     __client.list_security_keys_each_item(__in_list_security_keys).each { |__item| }
     __in_list_security_profile_ai_agents = uninitialized ListSecurityProfileAIAgentsRequest
     __ret_list_security_profile_ai_agents : ListSecurityProfileAIAgentsResponse = __client.list_security_profile_ai_agents(__in_list_security_profile_ai_agents)
-    __kw_op245_security_profile_id = uninitialized ::String
-    __kw_op245_instance_id = uninitialized ::String
-    __client.list_security_profile_ai_agents(security_profile_id: __kw_op245_security_profile_id, instance_id: __kw_op245_instance_id)
+    __kw_op253_security_profile_id = uninitialized ::String
+    __kw_op253_instance_id = uninitialized ::String
+    __client.list_security_profile_ai_agents(security_profile_id: __kw_op253_security_profile_id, instance_id: __kw_op253_instance_id)
     __client.list_security_profile_ai_agents_pages(__in_list_security_profile_ai_agents).each { |__page| }
     __client.list_security_profile_ai_agents_each_item(__in_list_security_profile_ai_agents).each { |__item| }
     __in_list_security_profile_applications = uninitialized ListSecurityProfileApplicationsRequest
     __ret_list_security_profile_applications : ListSecurityProfileApplicationsResponse = __client.list_security_profile_applications(__in_list_security_profile_applications)
-    __kw_op246_security_profile_id = uninitialized ::String
-    __kw_op246_instance_id = uninitialized ::String
-    __client.list_security_profile_applications(security_profile_id: __kw_op246_security_profile_id, instance_id: __kw_op246_instance_id)
+    __kw_op254_security_profile_id = uninitialized ::String
+    __kw_op254_instance_id = uninitialized ::String
+    __client.list_security_profile_applications(security_profile_id: __kw_op254_security_profile_id, instance_id: __kw_op254_instance_id)
     __client.list_security_profile_applications_pages(__in_list_security_profile_applications).each { |__page| }
     __client.list_security_profile_applications_each_item(__in_list_security_profile_applications).each { |__item| }
     __in_list_security_profile_flow_modules = uninitialized ListSecurityProfileFlowModulesRequest
     __ret_list_security_profile_flow_modules : ListSecurityProfileFlowModulesResponse = __client.list_security_profile_flow_modules(__in_list_security_profile_flow_modules)
-    __kw_op247_security_profile_id = uninitialized ::String
-    __kw_op247_instance_id = uninitialized ::String
-    __client.list_security_profile_flow_modules(security_profile_id: __kw_op247_security_profile_id, instance_id: __kw_op247_instance_id)
+    __kw_op255_security_profile_id = uninitialized ::String
+    __kw_op255_instance_id = uninitialized ::String
+    __client.list_security_profile_flow_modules(security_profile_id: __kw_op255_security_profile_id, instance_id: __kw_op255_instance_id)
     __client.list_security_profile_flow_modules_pages(__in_list_security_profile_flow_modules).each { |__page| }
     __client.list_security_profile_flow_modules_each_item(__in_list_security_profile_flow_modules).each { |__item| }
     __in_list_security_profile_permissions = uninitialized ListSecurityProfilePermissionsRequest
     __ret_list_security_profile_permissions : ListSecurityProfilePermissionsResponse = __client.list_security_profile_permissions(__in_list_security_profile_permissions)
-    __kw_op248_security_profile_id = uninitialized ::String
-    __kw_op248_instance_id = uninitialized ::String
-    __client.list_security_profile_permissions(security_profile_id: __kw_op248_security_profile_id, instance_id: __kw_op248_instance_id)
+    __kw_op256_security_profile_id = uninitialized ::String
+    __kw_op256_instance_id = uninitialized ::String
+    __client.list_security_profile_permissions(security_profile_id: __kw_op256_security_profile_id, instance_id: __kw_op256_instance_id)
     __client.list_security_profile_permissions_pages(__in_list_security_profile_permissions).each { |__page| }
     __client.list_security_profile_permissions_each_item(__in_list_security_profile_permissions).each { |__item| }
     __in_list_security_profiles = uninitialized ListSecurityProfilesRequest
     __ret_list_security_profiles : ListSecurityProfilesResponse = __client.list_security_profiles(__in_list_security_profiles)
-    __kw_op249_instance_id = uninitialized ::String
-    __client.list_security_profiles(instance_id: __kw_op249_instance_id)
+    __kw_op257_instance_id = uninitialized ::String
+    __client.list_security_profiles(instance_id: __kw_op257_instance_id)
     __client.list_security_profiles_pages(__in_list_security_profiles).each { |__page| }
     __client.list_security_profiles_each_item(__in_list_security_profiles).each { |__item| }
     __in_list_tags_for_resource = uninitialized ListTagsForResourceRequest
     __ret_list_tags_for_resource : ListTagsForResourceResponse = __client.list_tags_for_resource(__in_list_tags_for_resource)
-    __kw_op250_resource_arn = uninitialized ::String
-    __client.list_tags_for_resource(resource_arn: __kw_op250_resource_arn)
+    __kw_op258_resource_arn = uninitialized ::String
+    __client.list_tags_for_resource(resource_arn: __kw_op258_resource_arn)
     __in_list_task_templates = uninitialized ListTaskTemplatesRequest
     __ret_list_task_templates : ListTaskTemplatesResponse = __client.list_task_templates(__in_list_task_templates)
-    __kw_op251_instance_id = uninitialized ::String
-    __client.list_task_templates(instance_id: __kw_op251_instance_id)
+    __kw_op259_instance_id = uninitialized ::String
+    __client.list_task_templates(instance_id: __kw_op259_instance_id)
     __client.list_task_templates_pages(__in_list_task_templates).each { |__page| }
     __client.list_task_templates_each_item(__in_list_task_templates).each { |__item| }
     __in_list_test_case_execution_records = uninitialized ListTestCaseExecutionRecordsRequest
     __ret_list_test_case_execution_records : ListTestCaseExecutionRecordsResponse = __client.list_test_case_execution_records(__in_list_test_case_execution_records)
-    __kw_op252_instance_id = uninitialized ::String
-    __kw_op252_test_case_id = uninitialized ::String
-    __kw_op252_test_case_execution_id = uninitialized ::String
-    __client.list_test_case_execution_records(instance_id: __kw_op252_instance_id, test_case_id: __kw_op252_test_case_id, test_case_execution_id: __kw_op252_test_case_execution_id)
+    __kw_op260_instance_id = uninitialized ::String
+    __kw_op260_test_case_id = uninitialized ::String
+    __kw_op260_test_case_execution_id = uninitialized ::String
+    __client.list_test_case_execution_records(instance_id: __kw_op260_instance_id, test_case_id: __kw_op260_test_case_id, test_case_execution_id: __kw_op260_test_case_execution_id)
     __in_list_test_case_executions = uninitialized ListTestCaseExecutionsRequest
     __ret_list_test_case_executions : ListTestCaseExecutionsResponse = __client.list_test_case_executions(__in_list_test_case_executions)
-    __kw_op253_instance_id = uninitialized ::String
-    __client.list_test_case_executions(instance_id: __kw_op253_instance_id)
+    __kw_op261_instance_id = uninitialized ::String
+    __client.list_test_case_executions(instance_id: __kw_op261_instance_id)
     __in_list_test_cases = uninitialized ListTestCasesRequest
     __ret_list_test_cases : ListTestCasesResponse = __client.list_test_cases(__in_list_test_cases)
-    __kw_op254_instance_id = uninitialized ::String
-    __client.list_test_cases(instance_id: __kw_op254_instance_id)
+    __kw_op262_instance_id = uninitialized ::String
+    __client.list_test_cases(instance_id: __kw_op262_instance_id)
     __client.list_test_cases_pages(__in_list_test_cases).each { |__page| }
     __client.list_test_cases_each_item(__in_list_test_cases).each { |__item| }
     __in_list_traffic_distribution_groups = uninitialized ListTrafficDistributionGroupsRequest
@@ -1493,868 +1539,900 @@ module AWS::Connect
     __client.list_traffic_distribution_groups_each_item(__in_list_traffic_distribution_groups).each { |__item| }
     __in_list_traffic_distribution_group_users = uninitialized ListTrafficDistributionGroupUsersRequest
     __ret_list_traffic_distribution_group_users : ListTrafficDistributionGroupUsersResponse = __client.list_traffic_distribution_group_users(__in_list_traffic_distribution_group_users)
-    __kw_op256_traffic_distribution_group_id = uninitialized ::String
-    __client.list_traffic_distribution_group_users(traffic_distribution_group_id: __kw_op256_traffic_distribution_group_id)
+    __kw_op264_traffic_distribution_group_id = uninitialized ::String
+    __client.list_traffic_distribution_group_users(traffic_distribution_group_id: __kw_op264_traffic_distribution_group_id)
     __client.list_traffic_distribution_group_users_pages(__in_list_traffic_distribution_group_users).each { |__page| }
     __client.list_traffic_distribution_group_users_each_item(__in_list_traffic_distribution_group_users).each { |__item| }
     __in_list_use_cases = uninitialized ListUseCasesRequest
     __ret_list_use_cases : ListUseCasesResponse = __client.list_use_cases(__in_list_use_cases)
-    __kw_op257_instance_id = uninitialized ::String
-    __kw_op257_integration_association_id = uninitialized ::String
-    __client.list_use_cases(instance_id: __kw_op257_instance_id, integration_association_id: __kw_op257_integration_association_id)
+    __kw_op265_instance_id = uninitialized ::String
+    __kw_op265_integration_association_id = uninitialized ::String
+    __client.list_use_cases(instance_id: __kw_op265_instance_id, integration_association_id: __kw_op265_integration_association_id)
     __client.list_use_cases_pages(__in_list_use_cases).each { |__page| }
     __client.list_use_cases_each_item(__in_list_use_cases).each { |__item| }
     __in_list_user_hierarchy_groups = uninitialized ListUserHierarchyGroupsRequest
     __ret_list_user_hierarchy_groups : ListUserHierarchyGroupsResponse = __client.list_user_hierarchy_groups(__in_list_user_hierarchy_groups)
-    __kw_op258_instance_id = uninitialized ::String
-    __client.list_user_hierarchy_groups(instance_id: __kw_op258_instance_id)
+    __kw_op266_instance_id = uninitialized ::String
+    __client.list_user_hierarchy_groups(instance_id: __kw_op266_instance_id)
     __client.list_user_hierarchy_groups_pages(__in_list_user_hierarchy_groups).each { |__page| }
     __client.list_user_hierarchy_groups_each_item(__in_list_user_hierarchy_groups).each { |__item| }
     __in_list_user_notifications = uninitialized ListUserNotificationsRequest
     __ret_list_user_notifications : ListUserNotificationsResponse = __client.list_user_notifications(__in_list_user_notifications)
-    __kw_op259_instance_id = uninitialized ::String
-    __kw_op259_user_id = uninitialized ::String
-    __client.list_user_notifications(instance_id: __kw_op259_instance_id, user_id: __kw_op259_user_id)
+    __kw_op267_instance_id = uninitialized ::String
+    __kw_op267_user_id = uninitialized ::String
+    __client.list_user_notifications(instance_id: __kw_op267_instance_id, user_id: __kw_op267_user_id)
     __in_list_user_proficiencies = uninitialized ListUserProficienciesRequest
     __ret_list_user_proficiencies : ListUserProficienciesResponse = __client.list_user_proficiencies(__in_list_user_proficiencies)
-    __kw_op260_instance_id = uninitialized ::String
-    __kw_op260_user_id = uninitialized ::String
-    __client.list_user_proficiencies(instance_id: __kw_op260_instance_id, user_id: __kw_op260_user_id)
+    __kw_op268_instance_id = uninitialized ::String
+    __kw_op268_user_id = uninitialized ::String
+    __client.list_user_proficiencies(instance_id: __kw_op268_instance_id, user_id: __kw_op268_user_id)
     __client.list_user_proficiencies_pages(__in_list_user_proficiencies).each { |__page| }
     __client.list_user_proficiencies_each_item(__in_list_user_proficiencies).each { |__item| }
     __in_list_users = uninitialized ListUsersRequest
     __ret_list_users : ListUsersResponse = __client.list_users(__in_list_users)
-    __kw_op261_instance_id = uninitialized ::String
-    __client.list_users(instance_id: __kw_op261_instance_id)
+    __kw_op269_instance_id = uninitialized ::String
+    __client.list_users(instance_id: __kw_op269_instance_id)
     __client.list_users_pages(__in_list_users).each { |__page| }
     __client.list_users_each_item(__in_list_users).each { |__item| }
     __in_list_views = uninitialized ListViewsRequest
     __ret_list_views : ListViewsResponse = __client.list_views(__in_list_views)
-    __kw_op262_instance_id = uninitialized ::String
-    __client.list_views(instance_id: __kw_op262_instance_id)
+    __kw_op270_instance_id = uninitialized ::String
+    __client.list_views(instance_id: __kw_op270_instance_id)
     __client.list_views_pages(__in_list_views).each { |__page| }
     __client.list_views_each_item(__in_list_views).each { |__item| }
     __in_list_view_versions = uninitialized ListViewVersionsRequest
     __ret_list_view_versions : ListViewVersionsResponse = __client.list_view_versions(__in_list_view_versions)
-    __kw_op263_instance_id = uninitialized ::String
-    __kw_op263_view_id = uninitialized ::String
-    __client.list_view_versions(instance_id: __kw_op263_instance_id, view_id: __kw_op263_view_id)
+    __kw_op271_instance_id = uninitialized ::String
+    __kw_op271_view_id = uninitialized ::String
+    __client.list_view_versions(instance_id: __kw_op271_instance_id, view_id: __kw_op271_view_id)
     __client.list_view_versions_pages(__in_list_view_versions).each { |__page| }
     __client.list_view_versions_each_item(__in_list_view_versions).each { |__item| }
     __in_list_workspace_media = uninitialized ListWorkspaceMediaRequest
     __ret_list_workspace_media : ListWorkspaceMediaResponse = __client.list_workspace_media(__in_list_workspace_media)
-    __kw_op264_instance_id = uninitialized ::String
-    __kw_op264_workspace_id = uninitialized ::String
-    __client.list_workspace_media(instance_id: __kw_op264_instance_id, workspace_id: __kw_op264_workspace_id)
+    __kw_op272_instance_id = uninitialized ::String
+    __kw_op272_workspace_id = uninitialized ::String
+    __client.list_workspace_media(instance_id: __kw_op272_instance_id, workspace_id: __kw_op272_workspace_id)
     __in_list_workspace_pages = uninitialized ListWorkspacePagesRequest
     __ret_list_workspace_pages : ListWorkspacePagesResponse = __client.list_workspace_pages(__in_list_workspace_pages)
-    __kw_op265_instance_id = uninitialized ::String
-    __kw_op265_workspace_id = uninitialized ::String
-    __client.list_workspace_pages(instance_id: __kw_op265_instance_id, workspace_id: __kw_op265_workspace_id)
+    __kw_op273_instance_id = uninitialized ::String
+    __kw_op273_workspace_id = uninitialized ::String
+    __client.list_workspace_pages(instance_id: __kw_op273_instance_id, workspace_id: __kw_op273_workspace_id)
     __client.list_workspace_pages_pages(__in_list_workspace_pages).each { |__page| }
     __client.list_workspace_pages_each_item(__in_list_workspace_pages).each { |__item| }
     __in_list_workspaces = uninitialized ListWorkspacesRequest
     __ret_list_workspaces : ListWorkspacesResponse = __client.list_workspaces(__in_list_workspaces)
-    __kw_op266_instance_id = uninitialized ::String
-    __client.list_workspaces(instance_id: __kw_op266_instance_id)
+    __kw_op274_instance_id = uninitialized ::String
+    __client.list_workspaces(instance_id: __kw_op274_instance_id)
     __client.list_workspaces_pages(__in_list_workspaces).each { |__page| }
     __client.list_workspaces_each_item(__in_list_workspaces).each { |__item| }
     __in_monitor_contact = uninitialized MonitorContactRequest
     __ret_monitor_contact : MonitorContactResponse = __client.monitor_contact(__in_monitor_contact)
-    __kw_op267_instance_id = uninitialized ::String
-    __kw_op267_contact_id = uninitialized ::String
-    __kw_op267_user_id = uninitialized ::String
-    __client.monitor_contact(instance_id: __kw_op267_instance_id, contact_id: __kw_op267_contact_id, user_id: __kw_op267_user_id)
+    __kw_op275_instance_id = uninitialized ::String
+    __kw_op275_contact_id = uninitialized ::String
+    __kw_op275_user_id = uninitialized ::String
+    __client.monitor_contact(instance_id: __kw_op275_instance_id, contact_id: __kw_op275_contact_id, user_id: __kw_op275_user_id)
     __in_pause_contact = uninitialized PauseContactRequest
     __ret_pause_contact : PauseContactResponse = __client.pause_contact(__in_pause_contact)
-    __kw_op268_contact_id = uninitialized ::String
-    __kw_op268_instance_id = uninitialized ::String
-    __client.pause_contact(contact_id: __kw_op268_contact_id, instance_id: __kw_op268_instance_id)
+    __kw_op276_contact_id = uninitialized ::String
+    __kw_op276_instance_id = uninitialized ::String
+    __client.pause_contact(contact_id: __kw_op276_contact_id, instance_id: __kw_op276_instance_id)
     __in_put_user_status = uninitialized PutUserStatusRequest
     __ret_put_user_status : PutUserStatusResponse = __client.put_user_status(__in_put_user_status)
-    __kw_op269_user_id = uninitialized ::String
-    __kw_op269_instance_id = uninitialized ::String
-    __kw_op269_agent_status_id = uninitialized ::String
-    __client.put_user_status(user_id: __kw_op269_user_id, instance_id: __kw_op269_instance_id, agent_status_id: __kw_op269_agent_status_id)
+    __kw_op277_user_id = uninitialized ::String
+    __kw_op277_instance_id = uninitialized ::String
+    __kw_op277_agent_status_id = uninitialized ::String
+    __client.put_user_status(user_id: __kw_op277_user_id, instance_id: __kw_op277_instance_id, agent_status_id: __kw_op277_agent_status_id)
     __in_release_phone_number = uninitialized ReleasePhoneNumberRequest
     __ret_release_phone_number : Nil = __client.release_phone_number(__in_release_phone_number)
-    __kw_op270_phone_number_id = uninitialized ::String
-    __client.release_phone_number(phone_number_id: __kw_op270_phone_number_id)
+    __kw_op278_phone_number_id = uninitialized ::String
+    __client.release_phone_number(phone_number_id: __kw_op278_phone_number_id)
     __in_replicate_instance = uninitialized ReplicateInstanceRequest
     __ret_replicate_instance : ReplicateInstanceResponse = __client.replicate_instance(__in_replicate_instance)
-    __kw_op271_instance_id = uninitialized ::String
-    __kw_op271_replica_region = uninitialized ::String
-    __client.replicate_instance(instance_id: __kw_op271_instance_id, replica_region: __kw_op271_replica_region)
+    __kw_op279_instance_id = uninitialized ::String
+    __kw_op279_replica_region = uninitialized ::String
+    __client.replicate_instance(instance_id: __kw_op279_instance_id, replica_region: __kw_op279_replica_region)
     __in_resume_contact = uninitialized ResumeContactRequest
     __ret_resume_contact : ResumeContactResponse = __client.resume_contact(__in_resume_contact)
-    __kw_op272_contact_id = uninitialized ::String
-    __kw_op272_instance_id = uninitialized ::String
-    __client.resume_contact(contact_id: __kw_op272_contact_id, instance_id: __kw_op272_instance_id)
+    __kw_op280_contact_id = uninitialized ::String
+    __kw_op280_instance_id = uninitialized ::String
+    __client.resume_contact(contact_id: __kw_op280_contact_id, instance_id: __kw_op280_instance_id)
     __in_resume_contact_recording = uninitialized ResumeContactRecordingRequest
     __ret_resume_contact_recording : ResumeContactRecordingResponse = __client.resume_contact_recording(__in_resume_contact_recording)
-    __kw_op273_instance_id = uninitialized ::String
-    __kw_op273_contact_id = uninitialized ::String
-    __kw_op273_initial_contact_id = uninitialized ::String
-    __client.resume_contact_recording(instance_id: __kw_op273_instance_id, contact_id: __kw_op273_contact_id, initial_contact_id: __kw_op273_initial_contact_id)
+    __kw_op281_instance_id = uninitialized ::String
+    __kw_op281_contact_id = uninitialized ::String
+    __kw_op281_initial_contact_id = uninitialized ::String
+    __client.resume_contact_recording(instance_id: __kw_op281_instance_id, contact_id: __kw_op281_contact_id, initial_contact_id: __kw_op281_initial_contact_id)
     __in_search_agent_statuses = uninitialized SearchAgentStatusesRequest
     __ret_search_agent_statuses : SearchAgentStatusesResponse = __client.search_agent_statuses(__in_search_agent_statuses)
-    __kw_op274_instance_id = uninitialized ::String
-    __client.search_agent_statuses(instance_id: __kw_op274_instance_id)
+    __kw_op282_instance_id = uninitialized ::String
+    __client.search_agent_statuses(instance_id: __kw_op282_instance_id)
     __client.search_agent_statuses_pages(__in_search_agent_statuses).each { |__page| }
     __client.search_agent_statuses_each_item(__in_search_agent_statuses).each { |__item| }
+    __in_search_analytics_dashboards = uninitialized SearchAnalyticsDashboardsRequest
+    __ret_search_analytics_dashboards : SearchAnalyticsDashboardsResponse = __client.search_analytics_dashboards(__in_search_analytics_dashboards)
+    __kw_op283_instance_id = uninitialized ::String
+    __client.search_analytics_dashboards(instance_id: __kw_op283_instance_id)
+    __client.search_analytics_dashboards_pages(__in_search_analytics_dashboards).each { |__page| }
+    __client.search_analytics_dashboards_each_item(__in_search_analytics_dashboards).each { |__item| }
+    __in_search_analytics_widgets = uninitialized SearchAnalyticsWidgetsRequest
+    __ret_search_analytics_widgets : SearchAnalyticsWidgetsResponse = __client.search_analytics_widgets(__in_search_analytics_widgets)
+    __kw_op284_instance_id = uninitialized ::String
+    __client.search_analytics_widgets(instance_id: __kw_op284_instance_id)
+    __client.search_analytics_widgets_pages(__in_search_analytics_widgets).each { |__page| }
+    __client.search_analytics_widgets_each_item(__in_search_analytics_widgets).each { |__item| }
     __in_search_available_phone_numbers = uninitialized SearchAvailablePhoneNumbersRequest
     __ret_search_available_phone_numbers : SearchAvailablePhoneNumbersResponse = __client.search_available_phone_numbers(__in_search_available_phone_numbers)
-    __kw_op275_phone_number_country_code = uninitialized (PhoneNumberCountryCode | ::String)
-    __kw_op275_phone_number_type = uninitialized (PhoneNumberType | ::String)
-    __client.search_available_phone_numbers(phone_number_country_code: __kw_op275_phone_number_country_code, phone_number_type: __kw_op275_phone_number_type)
+    __kw_op285_phone_number_country_code = uninitialized (PhoneNumberCountryCode | ::String)
+    __kw_op285_phone_number_type = uninitialized (PhoneNumberType | ::String)
+    __client.search_available_phone_numbers(phone_number_country_code: __kw_op285_phone_number_country_code, phone_number_type: __kw_op285_phone_number_type)
     __client.search_available_phone_numbers_pages(__in_search_available_phone_numbers).each { |__page| }
     __client.search_available_phone_numbers_each_item(__in_search_available_phone_numbers).each { |__item| }
     __in_search_contact_evaluations = uninitialized SearchContactEvaluationsRequest
     __ret_search_contact_evaluations : SearchContactEvaluationsResponse = __client.search_contact_evaluations(__in_search_contact_evaluations)
-    __kw_op276_instance_id = uninitialized ::String
-    __client.search_contact_evaluations(instance_id: __kw_op276_instance_id)
+    __kw_op286_instance_id = uninitialized ::String
+    __client.search_contact_evaluations(instance_id: __kw_op286_instance_id)
     __in_search_contact_flow_modules = uninitialized SearchContactFlowModulesRequest
     __ret_search_contact_flow_modules : SearchContactFlowModulesResponse = __client.search_contact_flow_modules(__in_search_contact_flow_modules)
-    __kw_op277_instance_id = uninitialized ::String
-    __client.search_contact_flow_modules(instance_id: __kw_op277_instance_id)
+    __kw_op287_instance_id = uninitialized ::String
+    __client.search_contact_flow_modules(instance_id: __kw_op287_instance_id)
     __client.search_contact_flow_modules_pages(__in_search_contact_flow_modules).each { |__page| }
     __client.search_contact_flow_modules_each_item(__in_search_contact_flow_modules).each { |__item| }
     __in_search_contact_flows = uninitialized SearchContactFlowsRequest
     __ret_search_contact_flows : SearchContactFlowsResponse = __client.search_contact_flows(__in_search_contact_flows)
-    __kw_op278_instance_id = uninitialized ::String
-    __client.search_contact_flows(instance_id: __kw_op278_instance_id)
+    __kw_op288_instance_id = uninitialized ::String
+    __client.search_contact_flows(instance_id: __kw_op288_instance_id)
     __client.search_contact_flows_pages(__in_search_contact_flows).each { |__page| }
     __client.search_contact_flows_each_item(__in_search_contact_flows).each { |__item| }
     __in_search_contacts = uninitialized SearchContactsRequest
     __ret_search_contacts : SearchContactsResponse = __client.search_contacts(__in_search_contacts)
-    __kw_op279_instance_id = uninitialized ::String
-    __kw_op279_time_range = uninitialized SearchContactsTimeRange
-    __client.search_contacts(instance_id: __kw_op279_instance_id, time_range: __kw_op279_time_range)
+    __kw_op289_instance_id = uninitialized ::String
+    __kw_op289_time_range = uninitialized SearchContactsTimeRange
+    __client.search_contacts(instance_id: __kw_op289_instance_id, time_range: __kw_op289_time_range)
     __client.search_contacts_pages(__in_search_contacts).each { |__page| }
     __client.search_contacts_each_item(__in_search_contacts).each { |__item| }
     __in_search_data_tables = uninitialized SearchDataTablesRequest
     __ret_search_data_tables : SearchDataTablesResponse = __client.search_data_tables(__in_search_data_tables)
-    __kw_op280_instance_id = uninitialized ::String
-    __client.search_data_tables(instance_id: __kw_op280_instance_id)
+    __kw_op290_instance_id = uninitialized ::String
+    __client.search_data_tables(instance_id: __kw_op290_instance_id)
     __client.search_data_tables_pages(__in_search_data_tables).each { |__page| }
     __client.search_data_tables_each_item(__in_search_data_tables).each { |__item| }
     __in_search_email_addresses = uninitialized SearchEmailAddressesRequest
     __ret_search_email_addresses : SearchEmailAddressesResponse = __client.search_email_addresses(__in_search_email_addresses)
-    __kw_op281_instance_id = uninitialized ::String
-    __client.search_email_addresses(instance_id: __kw_op281_instance_id)
+    __kw_op291_instance_id = uninitialized ::String
+    __client.search_email_addresses(instance_id: __kw_op291_instance_id)
     __in_search_evaluation_forms = uninitialized SearchEvaluationFormsRequest
     __ret_search_evaluation_forms : SearchEvaluationFormsResponse = __client.search_evaluation_forms(__in_search_evaluation_forms)
-    __kw_op282_instance_id = uninitialized ::String
-    __client.search_evaluation_forms(instance_id: __kw_op282_instance_id)
+    __kw_op292_instance_id = uninitialized ::String
+    __client.search_evaluation_forms(instance_id: __kw_op292_instance_id)
     __in_search_hours_of_operation_overrides = uninitialized SearchHoursOfOperationOverridesRequest
     __ret_search_hours_of_operation_overrides : SearchHoursOfOperationOverridesResponse = __client.search_hours_of_operation_overrides(__in_search_hours_of_operation_overrides)
-    __kw_op283_instance_id = uninitialized ::String
-    __client.search_hours_of_operation_overrides(instance_id: __kw_op283_instance_id)
+    __kw_op293_instance_id = uninitialized ::String
+    __client.search_hours_of_operation_overrides(instance_id: __kw_op293_instance_id)
     __client.search_hours_of_operation_overrides_pages(__in_search_hours_of_operation_overrides).each { |__page| }
     __client.search_hours_of_operation_overrides_each_item(__in_search_hours_of_operation_overrides).each { |__item| }
     __in_search_hours_of_operations = uninitialized SearchHoursOfOperationsRequest
     __ret_search_hours_of_operations : SearchHoursOfOperationsResponse = __client.search_hours_of_operations(__in_search_hours_of_operations)
-    __kw_op284_instance_id = uninitialized ::String
-    __client.search_hours_of_operations(instance_id: __kw_op284_instance_id)
+    __kw_op294_instance_id = uninitialized ::String
+    __client.search_hours_of_operations(instance_id: __kw_op294_instance_id)
     __client.search_hours_of_operations_pages(__in_search_hours_of_operations).each { |__page| }
     __client.search_hours_of_operations_each_item(__in_search_hours_of_operations).each { |__item| }
     __in_search_metrics = uninitialized SearchMetricsRequest
     __ret_search_metrics : SearchMetricsResponse = __client.search_metrics(__in_search_metrics)
-    __kw_op285_instance_id = uninitialized ::String
-    __client.search_metrics(instance_id: __kw_op285_instance_id)
+    __kw_op295_instance_id = uninitialized ::String
+    __client.search_metrics(instance_id: __kw_op295_instance_id)
     __client.search_metrics_pages(__in_search_metrics).each { |__page| }
     __client.search_metrics_each_item(__in_search_metrics).each { |__item| }
     __in_search_notifications = uninitialized SearchNotificationsRequest
     __ret_search_notifications : SearchNotificationsResponse = __client.search_notifications(__in_search_notifications)
-    __kw_op286_instance_id = uninitialized ::String
-    __client.search_notifications(instance_id: __kw_op286_instance_id)
+    __kw_op296_instance_id = uninitialized ::String
+    __client.search_notifications(instance_id: __kw_op296_instance_id)
     __in_search_predefined_attributes = uninitialized SearchPredefinedAttributesRequest
     __ret_search_predefined_attributes : SearchPredefinedAttributesResponse = __client.search_predefined_attributes(__in_search_predefined_attributes)
-    __kw_op287_instance_id = uninitialized ::String
-    __client.search_predefined_attributes(instance_id: __kw_op287_instance_id)
+    __kw_op297_instance_id = uninitialized ::String
+    __client.search_predefined_attributes(instance_id: __kw_op297_instance_id)
     __client.search_predefined_attributes_pages(__in_search_predefined_attributes).each { |__page| }
     __client.search_predefined_attributes_each_item(__in_search_predefined_attributes).each { |__item| }
     __in_search_prompts = uninitialized SearchPromptsRequest
     __ret_search_prompts : SearchPromptsResponse = __client.search_prompts(__in_search_prompts)
-    __kw_op288_instance_id = uninitialized ::String
-    __client.search_prompts(instance_id: __kw_op288_instance_id)
+    __kw_op298_instance_id = uninitialized ::String
+    __client.search_prompts(instance_id: __kw_op298_instance_id)
     __client.search_prompts_pages(__in_search_prompts).each { |__page| }
     __client.search_prompts_each_item(__in_search_prompts).each { |__item| }
     __in_search_queues = uninitialized SearchQueuesRequest
     __ret_search_queues : SearchQueuesResponse = __client.search_queues(__in_search_queues)
-    __kw_op289_instance_id = uninitialized ::String
-    __client.search_queues(instance_id: __kw_op289_instance_id)
+    __kw_op299_instance_id = uninitialized ::String
+    __client.search_queues(instance_id: __kw_op299_instance_id)
     __client.search_queues_pages(__in_search_queues).each { |__page| }
     __client.search_queues_each_item(__in_search_queues).each { |__item| }
     __in_search_quick_connects = uninitialized SearchQuickConnectsRequest
     __ret_search_quick_connects : SearchQuickConnectsResponse = __client.search_quick_connects(__in_search_quick_connects)
-    __kw_op290_instance_id = uninitialized ::String
-    __client.search_quick_connects(instance_id: __kw_op290_instance_id)
+    __kw_op300_instance_id = uninitialized ::String
+    __client.search_quick_connects(instance_id: __kw_op300_instance_id)
     __client.search_quick_connects_pages(__in_search_quick_connects).each { |__page| }
     __client.search_quick_connects_each_item(__in_search_quick_connects).each { |__item| }
     __in_search_resource_tags = uninitialized SearchResourceTagsRequest
     __ret_search_resource_tags : SearchResourceTagsResponse = __client.search_resource_tags(__in_search_resource_tags)
-    __kw_op291_instance_id = uninitialized ::String
-    __client.search_resource_tags(instance_id: __kw_op291_instance_id)
+    __kw_op301_instance_id = uninitialized ::String
+    __client.search_resource_tags(instance_id: __kw_op301_instance_id)
     __client.search_resource_tags_pages(__in_search_resource_tags).each { |__page| }
     __client.search_resource_tags_each_item(__in_search_resource_tags).each { |__item| }
     __in_search_routing_profiles = uninitialized SearchRoutingProfilesRequest
     __ret_search_routing_profiles : SearchRoutingProfilesResponse = __client.search_routing_profiles(__in_search_routing_profiles)
-    __kw_op292_instance_id = uninitialized ::String
-    __client.search_routing_profiles(instance_id: __kw_op292_instance_id)
+    __kw_op302_instance_id = uninitialized ::String
+    __client.search_routing_profiles(instance_id: __kw_op302_instance_id)
     __client.search_routing_profiles_pages(__in_search_routing_profiles).each { |__page| }
     __client.search_routing_profiles_each_item(__in_search_routing_profiles).each { |__item| }
     __in_search_rules = uninitialized SearchRulesRequest
     __ret_search_rules : SearchRulesResponse = __client.search_rules(__in_search_rules)
-    __kw_op293_instance_id = uninitialized ::String
-    __client.search_rules(instance_id: __kw_op293_instance_id)
+    __kw_op303_instance_id = uninitialized ::String
+    __client.search_rules(instance_id: __kw_op303_instance_id)
     __client.search_rules_pages(__in_search_rules).each { |__page| }
     __client.search_rules_each_item(__in_search_rules).each { |__item| }
     __in_search_security_profiles = uninitialized SearchSecurityProfilesRequest
     __ret_search_security_profiles : SearchSecurityProfilesResponse = __client.search_security_profiles(__in_search_security_profiles)
-    __kw_op294_instance_id = uninitialized ::String
-    __client.search_security_profiles(instance_id: __kw_op294_instance_id)
+    __kw_op304_instance_id = uninitialized ::String
+    __client.search_security_profiles(instance_id: __kw_op304_instance_id)
     __client.search_security_profiles_pages(__in_search_security_profiles).each { |__page| }
     __client.search_security_profiles_each_item(__in_search_security_profiles).each { |__item| }
     __in_search_test_cases = uninitialized SearchTestCasesRequest
     __ret_search_test_cases : SearchTestCasesResponse = __client.search_test_cases(__in_search_test_cases)
-    __kw_op295_instance_id = uninitialized ::String
-    __client.search_test_cases(instance_id: __kw_op295_instance_id)
+    __kw_op305_instance_id = uninitialized ::String
+    __client.search_test_cases(instance_id: __kw_op305_instance_id)
     __client.search_test_cases_pages(__in_search_test_cases).each { |__page| }
     __client.search_test_cases_each_item(__in_search_test_cases).each { |__item| }
     __in_search_user_hierarchy_groups = uninitialized SearchUserHierarchyGroupsRequest
     __ret_search_user_hierarchy_groups : SearchUserHierarchyGroupsResponse = __client.search_user_hierarchy_groups(__in_search_user_hierarchy_groups)
-    __kw_op296_instance_id = uninitialized ::String
-    __client.search_user_hierarchy_groups(instance_id: __kw_op296_instance_id)
+    __kw_op306_instance_id = uninitialized ::String
+    __client.search_user_hierarchy_groups(instance_id: __kw_op306_instance_id)
     __client.search_user_hierarchy_groups_pages(__in_search_user_hierarchy_groups).each { |__page| }
     __client.search_user_hierarchy_groups_each_item(__in_search_user_hierarchy_groups).each { |__item| }
     __in_search_users = uninitialized SearchUsersRequest
     __ret_search_users : SearchUsersResponse = __client.search_users(__in_search_users)
-    __kw_op297_instance_id = uninitialized ::String
-    __client.search_users(instance_id: __kw_op297_instance_id)
+    __kw_op307_instance_id = uninitialized ::String
+    __client.search_users(instance_id: __kw_op307_instance_id)
     __client.search_users_pages(__in_search_users).each { |__page| }
     __client.search_users_each_item(__in_search_users).each { |__item| }
     __in_search_views = uninitialized SearchViewsRequest
     __ret_search_views : SearchViewsResponse = __client.search_views(__in_search_views)
-    __kw_op298_instance_id = uninitialized ::String
-    __client.search_views(instance_id: __kw_op298_instance_id)
+    __kw_op308_instance_id = uninitialized ::String
+    __client.search_views(instance_id: __kw_op308_instance_id)
     __client.search_views_pages(__in_search_views).each { |__page| }
     __client.search_views_each_item(__in_search_views).each { |__item| }
     __in_search_vocabularies = uninitialized SearchVocabulariesRequest
     __ret_search_vocabularies : SearchVocabulariesResponse = __client.search_vocabularies(__in_search_vocabularies)
-    __kw_op299_instance_id = uninitialized ::String
-    __client.search_vocabularies(instance_id: __kw_op299_instance_id)
+    __kw_op309_instance_id = uninitialized ::String
+    __client.search_vocabularies(instance_id: __kw_op309_instance_id)
     __client.search_vocabularies_pages(__in_search_vocabularies).each { |__page| }
     __client.search_vocabularies_each_item(__in_search_vocabularies).each { |__item| }
     __in_search_workspace_associations = uninitialized SearchWorkspaceAssociationsRequest
     __ret_search_workspace_associations : SearchWorkspaceAssociationsResponse = __client.search_workspace_associations(__in_search_workspace_associations)
-    __kw_op300_instance_id = uninitialized ::String
-    __client.search_workspace_associations(instance_id: __kw_op300_instance_id)
+    __kw_op310_instance_id = uninitialized ::String
+    __client.search_workspace_associations(instance_id: __kw_op310_instance_id)
     __client.search_workspace_associations_pages(__in_search_workspace_associations).each { |__page| }
     __client.search_workspace_associations_each_item(__in_search_workspace_associations).each { |__item| }
     __in_search_workspaces = uninitialized SearchWorkspacesRequest
     __ret_search_workspaces : SearchWorkspacesResponse = __client.search_workspaces(__in_search_workspaces)
-    __kw_op301_instance_id = uninitialized ::String
-    __client.search_workspaces(instance_id: __kw_op301_instance_id)
+    __kw_op311_instance_id = uninitialized ::String
+    __client.search_workspaces(instance_id: __kw_op311_instance_id)
     __client.search_workspaces_pages(__in_search_workspaces).each { |__page| }
     __client.search_workspaces_each_item(__in_search_workspaces).each { |__item| }
     __in_send_chat_integration_event = uninitialized SendChatIntegrationEventRequest
     __ret_send_chat_integration_event : SendChatIntegrationEventResponse = __client.send_chat_integration_event(__in_send_chat_integration_event)
-    __kw_op302_source_id = uninitialized ::String
-    __kw_op302_destination_id = uninitialized ::String
-    __kw_op302_event = uninitialized ChatEvent
-    __client.send_chat_integration_event(source_id: __kw_op302_source_id, destination_id: __kw_op302_destination_id, event: __kw_op302_event)
+    __kw_op312_source_id = uninitialized ::String
+    __kw_op312_destination_id = uninitialized ::String
+    __kw_op312_event = uninitialized ChatEvent
+    __client.send_chat_integration_event(source_id: __kw_op312_source_id, destination_id: __kw_op312_destination_id, event: __kw_op312_event)
     __in_send_outbound_email = uninitialized SendOutboundEmailRequest
     __ret_send_outbound_email : SendOutboundEmailResponse = __client.send_outbound_email(__in_send_outbound_email)
-    __kw_op303_instance_id = uninitialized ::String
-    __kw_op303_from_email_address = uninitialized EmailAddressInfo
-    __kw_op303_destination_email_address = uninitialized EmailAddressInfo
-    __kw_op303_email_message = uninitialized OutboundEmailContent
-    __kw_op303_traffic_type = uninitialized (TrafficType | ::String)
-    __client.send_outbound_email(instance_id: __kw_op303_instance_id, from_email_address: __kw_op303_from_email_address, destination_email_address: __kw_op303_destination_email_address, email_message: __kw_op303_email_message, traffic_type: __kw_op303_traffic_type)
+    __kw_op313_instance_id = uninitialized ::String
+    __kw_op313_from_email_address = uninitialized EmailAddressInfo
+    __kw_op313_destination_email_address = uninitialized EmailAddressInfo
+    __kw_op313_email_message = uninitialized OutboundEmailContent
+    __kw_op313_traffic_type = uninitialized (TrafficType | ::String)
+    __client.send_outbound_email(instance_id: __kw_op313_instance_id, from_email_address: __kw_op313_from_email_address, destination_email_address: __kw_op313_destination_email_address, email_message: __kw_op313_email_message, traffic_type: __kw_op313_traffic_type)
     __in_send_outbound_web_notification = uninitialized SendOutboundWebNotificationRequest
     __ret_send_outbound_web_notification : SendOutboundWebNotificationResponse = __client.send_outbound_web_notification(__in_send_outbound_web_notification)
-    __kw_op304_instance_id = uninitialized ::String
-    __kw_op304_browser_id = uninitialized ::String
-    __kw_op304_session_id = uninitialized ::String
-    __kw_op304_expires_at = uninitialized ::Time
-    __kw_op304_source = uninitialized WebNotificationSource
-    __kw_op304_destination = uninitialized WidgetDestination
-    __kw_op304_content = uninitialized WebNotificationContent
-    __client.send_outbound_web_notification(instance_id: __kw_op304_instance_id, browser_id: __kw_op304_browser_id, session_id: __kw_op304_session_id, expires_at: __kw_op304_expires_at, source: __kw_op304_source, destination: __kw_op304_destination, content: __kw_op304_content)
+    __kw_op314_instance_id = uninitialized ::String
+    __kw_op314_browser_id = uninitialized ::String
+    __kw_op314_session_id = uninitialized ::String
+    __kw_op314_expires_at = uninitialized ::Time
+    __kw_op314_source = uninitialized WebNotificationSource
+    __kw_op314_destination = uninitialized WidgetDestination
+    __kw_op314_content = uninitialized WebNotificationContent
+    __client.send_outbound_web_notification(instance_id: __kw_op314_instance_id, browser_id: __kw_op314_browser_id, session_id: __kw_op314_session_id, expires_at: __kw_op314_expires_at, source: __kw_op314_source, destination: __kw_op314_destination, content: __kw_op314_content)
     __in_start_assistant_contact = uninitialized StartAssistantContactRequest
     __ret_start_assistant_contact : StartAssistantContactResponse = __client.start_assistant_contact(__in_start_assistant_contact)
-    __kw_op305_instance_id = uninitialized ::String
-    __kw_op305_ai_agent = uninitialized AiAgentInput
-    __kw_op305_participant_details = uninitialized ParticipantDetails
-    __client.start_assistant_contact(instance_id: __kw_op305_instance_id, ai_agent: __kw_op305_ai_agent, participant_details: __kw_op305_participant_details)
+    __kw_op315_instance_id = uninitialized ::String
+    __kw_op315_ai_agent = uninitialized AiAgentInput
+    __kw_op315_participant_details = uninitialized ParticipantDetails
+    __client.start_assistant_contact(instance_id: __kw_op315_instance_id, ai_agent: __kw_op315_ai_agent, participant_details: __kw_op315_participant_details)
     __in_start_attached_file_upload = uninitialized StartAttachedFileUploadRequest
     __ret_start_attached_file_upload : StartAttachedFileUploadResponse = __client.start_attached_file_upload(__in_start_attached_file_upload)
-    __kw_op306_instance_id = uninitialized ::String
-    __kw_op306_file_name = uninitialized ::String
-    __kw_op306_file_size_in_bytes = uninitialized ::Int64
-    __kw_op306_file_use_case_type = uninitialized (FileUseCaseType | ::String)
-    __kw_op306_associated_resource_arn = uninitialized ::String
-    __client.start_attached_file_upload(instance_id: __kw_op306_instance_id, file_name: __kw_op306_file_name, file_size_in_bytes: __kw_op306_file_size_in_bytes, file_use_case_type: __kw_op306_file_use_case_type, associated_resource_arn: __kw_op306_associated_resource_arn)
+    __kw_op316_instance_id = uninitialized ::String
+    __kw_op316_file_name = uninitialized ::String
+    __kw_op316_file_size_in_bytes = uninitialized ::Int64
+    __kw_op316_file_use_case_type = uninitialized (FileUseCaseType | ::String)
+    __kw_op316_associated_resource_arn = uninitialized ::String
+    __client.start_attached_file_upload(instance_id: __kw_op316_instance_id, file_name: __kw_op316_file_name, file_size_in_bytes: __kw_op316_file_size_in_bytes, file_use_case_type: __kw_op316_file_use_case_type, associated_resource_arn: __kw_op316_associated_resource_arn)
     __in_start_chat_contact = uninitialized StartChatContactRequest
     __ret_start_chat_contact : StartChatContactResponse = __client.start_chat_contact(__in_start_chat_contact)
-    __kw_op307_instance_id = uninitialized ::String
-    __kw_op307_contact_flow_id = uninitialized ::String
-    __kw_op307_participant_details = uninitialized ParticipantDetails
-    __client.start_chat_contact(instance_id: __kw_op307_instance_id, contact_flow_id: __kw_op307_contact_flow_id, participant_details: __kw_op307_participant_details)
+    __kw_op317_instance_id = uninitialized ::String
+    __kw_op317_contact_flow_id = uninitialized ::String
+    __kw_op317_participant_details = uninitialized ParticipantDetails
+    __client.start_chat_contact(instance_id: __kw_op317_instance_id, contact_flow_id: __kw_op317_contact_flow_id, participant_details: __kw_op317_participant_details)
     __in_start_contact_conversational_analytics_job = uninitialized StartContactConversationalAnalyticsJobRequest
     __ret_start_contact_conversational_analytics_job : StartContactConversationalAnalyticsJobResponse = __client.start_contact_conversational_analytics_job(__in_start_contact_conversational_analytics_job)
-    __kw_op308_instance_id = uninitialized ::String
-    __kw_op308_contact_id = uninitialized ::String
-    __kw_op308_analytics_modes = uninitialized ::Array((AnalyticsMode | ::String))
-    __kw_op308_analytics_configuration = uninitialized AnalyticsConfiguration
-    __client.start_contact_conversational_analytics_job(instance_id: __kw_op308_instance_id, contact_id: __kw_op308_contact_id, analytics_modes: __kw_op308_analytics_modes, analytics_configuration: __kw_op308_analytics_configuration)
+    __kw_op318_instance_id = uninitialized ::String
+    __kw_op318_contact_id = uninitialized ::String
+    __kw_op318_analytics_modes = uninitialized ::Array((AnalyticsMode | ::String))
+    __kw_op318_analytics_configuration = uninitialized AnalyticsConfiguration
+    __client.start_contact_conversational_analytics_job(instance_id: __kw_op318_instance_id, contact_id: __kw_op318_contact_id, analytics_modes: __kw_op318_analytics_modes, analytics_configuration: __kw_op318_analytics_configuration)
     __in_start_contact_evaluation = uninitialized StartContactEvaluationRequest
     __ret_start_contact_evaluation : StartContactEvaluationResponse = __client.start_contact_evaluation(__in_start_contact_evaluation)
-    __kw_op309_instance_id = uninitialized ::String
-    __kw_op309_contact_id = uninitialized ::String
-    __kw_op309_evaluation_form_id = uninitialized ::String
-    __client.start_contact_evaluation(instance_id: __kw_op309_instance_id, contact_id: __kw_op309_contact_id, evaluation_form_id: __kw_op309_evaluation_form_id)
+    __kw_op319_instance_id = uninitialized ::String
+    __kw_op319_contact_id = uninitialized ::String
+    __kw_op319_evaluation_form_id = uninitialized ::String
+    __client.start_contact_evaluation(instance_id: __kw_op319_instance_id, contact_id: __kw_op319_contact_id, evaluation_form_id: __kw_op319_evaluation_form_id)
     __in_start_contact_media_processing = uninitialized StartContactMediaProcessingRequest
     __ret_start_contact_media_processing : StartContactMediaProcessingResponse = __client.start_contact_media_processing(__in_start_contact_media_processing)
     __client.start_contact_media_processing
     __in_start_contact_recording = uninitialized StartContactRecordingRequest
     __ret_start_contact_recording : StartContactRecordingResponse = __client.start_contact_recording(__in_start_contact_recording)
-    __kw_op311_instance_id = uninitialized ::String
-    __kw_op311_contact_id = uninitialized ::String
-    __kw_op311_initial_contact_id = uninitialized ::String
-    __kw_op311_voice_recording_configuration = uninitialized VoiceRecordingConfiguration
-    __client.start_contact_recording(instance_id: __kw_op311_instance_id, contact_id: __kw_op311_contact_id, initial_contact_id: __kw_op311_initial_contact_id, voice_recording_configuration: __kw_op311_voice_recording_configuration)
+    __kw_op321_instance_id = uninitialized ::String
+    __kw_op321_contact_id = uninitialized ::String
+    __kw_op321_initial_contact_id = uninitialized ::String
+    __kw_op321_voice_recording_configuration = uninitialized VoiceRecordingConfiguration
+    __client.start_contact_recording(instance_id: __kw_op321_instance_id, contact_id: __kw_op321_contact_id, initial_contact_id: __kw_op321_initial_contact_id, voice_recording_configuration: __kw_op321_voice_recording_configuration)
     __in_start_contact_streaming = uninitialized StartContactStreamingRequest
     __ret_start_contact_streaming : StartContactStreamingResponse = __client.start_contact_streaming(__in_start_contact_streaming)
-    __kw_op312_instance_id = uninitialized ::String
-    __kw_op312_contact_id = uninitialized ::String
-    __kw_op312_chat_streaming_configuration = uninitialized ChatStreamingConfiguration
-    __kw_op312_client_token = uninitialized ::String
-    __client.start_contact_streaming(instance_id: __kw_op312_instance_id, contact_id: __kw_op312_contact_id, chat_streaming_configuration: __kw_op312_chat_streaming_configuration, client_token: __kw_op312_client_token)
+    __kw_op322_instance_id = uninitialized ::String
+    __kw_op322_contact_id = uninitialized ::String
+    __kw_op322_chat_streaming_configuration = uninitialized ChatStreamingConfiguration
+    __kw_op322_client_token = uninitialized ::String
+    __client.start_contact_streaming(instance_id: __kw_op322_instance_id, contact_id: __kw_op322_contact_id, chat_streaming_configuration: __kw_op322_chat_streaming_configuration, client_token: __kw_op322_client_token)
     __in_start_email_contact = uninitialized StartEmailContactRequest
     __ret_start_email_contact : StartEmailContactResponse = __client.start_email_contact(__in_start_email_contact)
-    __kw_op313_instance_id = uninitialized ::String
-    __kw_op313_from_email_address = uninitialized EmailAddressInfo
-    __kw_op313_destination_email_address = uninitialized ::String
-    __kw_op313_email_message = uninitialized InboundEmailContent
-    __client.start_email_contact(instance_id: __kw_op313_instance_id, from_email_address: __kw_op313_from_email_address, destination_email_address: __kw_op313_destination_email_address, email_message: __kw_op313_email_message)
+    __kw_op323_instance_id = uninitialized ::String
+    __kw_op323_from_email_address = uninitialized EmailAddressInfo
+    __kw_op323_destination_email_address = uninitialized ::String
+    __kw_op323_email_message = uninitialized InboundEmailContent
+    __client.start_email_contact(instance_id: __kw_op323_instance_id, from_email_address: __kw_op323_from_email_address, destination_email_address: __kw_op323_destination_email_address, email_message: __kw_op323_email_message)
     __in_start_evaluation_form_validation = uninitialized StartEvaluationFormValidationRequest
     __ret_start_evaluation_form_validation : StartEvaluationFormValidationResponse = __client.start_evaluation_form_validation(__in_start_evaluation_form_validation)
-    __kw_op314_instance_id = uninitialized ::String
-    __kw_op314_evaluation_form_id = uninitialized ::String
-    __kw_op314_evaluation_form_version = uninitialized ::Int32
-    __client.start_evaluation_form_validation(instance_id: __kw_op314_instance_id, evaluation_form_id: __kw_op314_evaluation_form_id, evaluation_form_version: __kw_op314_evaluation_form_version)
+    __kw_op324_instance_id = uninitialized ::String
+    __kw_op324_evaluation_form_id = uninitialized ::String
+    __kw_op324_evaluation_form_version = uninitialized ::Int32
+    __client.start_evaluation_form_validation(instance_id: __kw_op324_instance_id, evaluation_form_id: __kw_op324_evaluation_form_id, evaluation_form_version: __kw_op324_evaluation_form_version)
     __in_start_outbound_chat_contact = uninitialized StartOutboundChatContactRequest
     __ret_start_outbound_chat_contact : StartOutboundChatContactResponse = __client.start_outbound_chat_contact(__in_start_outbound_chat_contact)
-    __kw_op315_source_endpoint = uninitialized Endpoint
-    __kw_op315_destination_endpoint = uninitialized Endpoint
-    __kw_op315_instance_id = uninitialized ::String
-    __kw_op315_segment_attributes = uninitialized ::Hash(::String, SegmentAttributeValue)
-    __kw_op315_contact_flow_id = uninitialized ::String
-    __client.start_outbound_chat_contact(source_endpoint: __kw_op315_source_endpoint, destination_endpoint: __kw_op315_destination_endpoint, instance_id: __kw_op315_instance_id, segment_attributes: __kw_op315_segment_attributes, contact_flow_id: __kw_op315_contact_flow_id)
+    __kw_op325_source_endpoint = uninitialized Endpoint
+    __kw_op325_destination_endpoint = uninitialized Endpoint
+    __kw_op325_instance_id = uninitialized ::String
+    __kw_op325_segment_attributes = uninitialized ::Hash(::String, SegmentAttributeValue)
+    __kw_op325_contact_flow_id = uninitialized ::String
+    __client.start_outbound_chat_contact(source_endpoint: __kw_op325_source_endpoint, destination_endpoint: __kw_op325_destination_endpoint, instance_id: __kw_op325_instance_id, segment_attributes: __kw_op325_segment_attributes, contact_flow_id: __kw_op325_contact_flow_id)
     __in_start_outbound_email_contact = uninitialized StartOutboundEmailContactRequest
     __ret_start_outbound_email_contact : StartOutboundEmailContactResponse = __client.start_outbound_email_contact(__in_start_outbound_email_contact)
-    __kw_op316_instance_id = uninitialized ::String
-    __kw_op316_contact_id = uninitialized ::String
-    __kw_op316_destination_email_address = uninitialized EmailAddressInfo
-    __kw_op316_email_message = uninitialized OutboundEmailContent
-    __client.start_outbound_email_contact(instance_id: __kw_op316_instance_id, contact_id: __kw_op316_contact_id, destination_email_address: __kw_op316_destination_email_address, email_message: __kw_op316_email_message)
+    __kw_op326_instance_id = uninitialized ::String
+    __kw_op326_contact_id = uninitialized ::String
+    __kw_op326_destination_email_address = uninitialized EmailAddressInfo
+    __kw_op326_email_message = uninitialized OutboundEmailContent
+    __client.start_outbound_email_contact(instance_id: __kw_op326_instance_id, contact_id: __kw_op326_contact_id, destination_email_address: __kw_op326_destination_email_address, email_message: __kw_op326_email_message)
     __in_start_outbound_voice_contact = uninitialized StartOutboundVoiceContactRequest
     __ret_start_outbound_voice_contact : StartOutboundVoiceContactResponse = __client.start_outbound_voice_contact(__in_start_outbound_voice_contact)
-    __kw_op317_destination_phone_number = uninitialized ::String
-    __kw_op317_contact_flow_id = uninitialized ::String
-    __kw_op317_instance_id = uninitialized ::String
-    __client.start_outbound_voice_contact(destination_phone_number: __kw_op317_destination_phone_number, contact_flow_id: __kw_op317_contact_flow_id, instance_id: __kw_op317_instance_id)
+    __kw_op327_destination_phone_number = uninitialized ::String
+    __kw_op327_contact_flow_id = uninitialized ::String
+    __kw_op327_instance_id = uninitialized ::String
+    __client.start_outbound_voice_contact(destination_phone_number: __kw_op327_destination_phone_number, contact_flow_id: __kw_op327_contact_flow_id, instance_id: __kw_op327_instance_id)
     __in_start_screen_sharing = uninitialized StartScreenSharingRequest
     __ret_start_screen_sharing : StartScreenSharingResponse = __client.start_screen_sharing(__in_start_screen_sharing)
-    __kw_op318_instance_id = uninitialized ::String
-    __kw_op318_contact_id = uninitialized ::String
-    __client.start_screen_sharing(instance_id: __kw_op318_instance_id, contact_id: __kw_op318_contact_id)
+    __kw_op328_instance_id = uninitialized ::String
+    __kw_op328_contact_id = uninitialized ::String
+    __client.start_screen_sharing(instance_id: __kw_op328_instance_id, contact_id: __kw_op328_contact_id)
     __in_start_task_contact = uninitialized StartTaskContactRequest
     __ret_start_task_contact : StartTaskContactResponse = __client.start_task_contact(__in_start_task_contact)
-    __kw_op319_instance_id = uninitialized ::String
-    __kw_op319_name = uninitialized ::String
-    __client.start_task_contact(instance_id: __kw_op319_instance_id, name: __kw_op319_name)
+    __kw_op329_instance_id = uninitialized ::String
+    __kw_op329_name = uninitialized ::String
+    __client.start_task_contact(instance_id: __kw_op329_instance_id, name: __kw_op329_name)
     __in_start_test_case_execution = uninitialized StartTestCaseExecutionRequest
     __ret_start_test_case_execution : StartTestCaseExecutionResponse = __client.start_test_case_execution(__in_start_test_case_execution)
-    __kw_op320_instance_id = uninitialized ::String
-    __kw_op320_test_case_id = uninitialized ::String
-    __client.start_test_case_execution(instance_id: __kw_op320_instance_id, test_case_id: __kw_op320_test_case_id)
+    __kw_op330_instance_id = uninitialized ::String
+    __kw_op330_test_case_id = uninitialized ::String
+    __client.start_test_case_execution(instance_id: __kw_op330_instance_id, test_case_id: __kw_op330_test_case_id)
     __in_start_web_rtc_contact = uninitialized StartWebRTCContactRequest
     __ret_start_web_rtc_contact : StartWebRTCContactResponse = __client.start_web_rtc_contact(__in_start_web_rtc_contact)
-    __kw_op321_contact_flow_id = uninitialized ::String
-    __kw_op321_instance_id = uninitialized ::String
-    __kw_op321_participant_details = uninitialized ParticipantDetails
-    __client.start_web_rtc_contact(contact_flow_id: __kw_op321_contact_flow_id, instance_id: __kw_op321_instance_id, participant_details: __kw_op321_participant_details)
+    __kw_op331_contact_flow_id = uninitialized ::String
+    __kw_op331_instance_id = uninitialized ::String
+    __kw_op331_participant_details = uninitialized ParticipantDetails
+    __client.start_web_rtc_contact(contact_flow_id: __kw_op331_contact_flow_id, instance_id: __kw_op331_instance_id, participant_details: __kw_op331_participant_details)
     __in_stop_contact = uninitialized StopContactRequest
     __ret_stop_contact : StopContactResponse = __client.stop_contact(__in_stop_contact)
-    __kw_op322_contact_id = uninitialized ::String
-    __kw_op322_instance_id = uninitialized ::String
-    __client.stop_contact(contact_id: __kw_op322_contact_id, instance_id: __kw_op322_instance_id)
+    __kw_op332_contact_id = uninitialized ::String
+    __kw_op332_instance_id = uninitialized ::String
+    __client.stop_contact(contact_id: __kw_op332_contact_id, instance_id: __kw_op332_instance_id)
     __in_stop_contact_media_processing = uninitialized StopContactMediaProcessingRequest
     __ret_stop_contact_media_processing : StopContactMediaProcessingResponse = __client.stop_contact_media_processing(__in_stop_contact_media_processing)
     __client.stop_contact_media_processing
     __in_stop_contact_recording = uninitialized StopContactRecordingRequest
     __ret_stop_contact_recording : StopContactRecordingResponse = __client.stop_contact_recording(__in_stop_contact_recording)
-    __kw_op324_instance_id = uninitialized ::String
-    __kw_op324_contact_id = uninitialized ::String
-    __kw_op324_initial_contact_id = uninitialized ::String
-    __client.stop_contact_recording(instance_id: __kw_op324_instance_id, contact_id: __kw_op324_contact_id, initial_contact_id: __kw_op324_initial_contact_id)
+    __kw_op334_instance_id = uninitialized ::String
+    __kw_op334_contact_id = uninitialized ::String
+    __kw_op334_initial_contact_id = uninitialized ::String
+    __client.stop_contact_recording(instance_id: __kw_op334_instance_id, contact_id: __kw_op334_contact_id, initial_contact_id: __kw_op334_initial_contact_id)
     __in_stop_contact_streaming = uninitialized StopContactStreamingRequest
     __ret_stop_contact_streaming : StopContactStreamingResponse = __client.stop_contact_streaming(__in_stop_contact_streaming)
-    __kw_op325_instance_id = uninitialized ::String
-    __kw_op325_contact_id = uninitialized ::String
-    __kw_op325_streaming_id = uninitialized ::String
-    __client.stop_contact_streaming(instance_id: __kw_op325_instance_id, contact_id: __kw_op325_contact_id, streaming_id: __kw_op325_streaming_id)
+    __kw_op335_instance_id = uninitialized ::String
+    __kw_op335_contact_id = uninitialized ::String
+    __kw_op335_streaming_id = uninitialized ::String
+    __client.stop_contact_streaming(instance_id: __kw_op335_instance_id, contact_id: __kw_op335_contact_id, streaming_id: __kw_op335_streaming_id)
     __in_stop_test_case_execution = uninitialized StopTestCaseExecutionRequest
     __ret_stop_test_case_execution : StopTestCaseExecutionResponse = __client.stop_test_case_execution(__in_stop_test_case_execution)
-    __kw_op326_instance_id = uninitialized ::String
-    __kw_op326_test_case_execution_id = uninitialized ::String
-    __kw_op326_test_case_id = uninitialized ::String
-    __client.stop_test_case_execution(instance_id: __kw_op326_instance_id, test_case_execution_id: __kw_op326_test_case_execution_id, test_case_id: __kw_op326_test_case_id)
+    __kw_op336_instance_id = uninitialized ::String
+    __kw_op336_test_case_execution_id = uninitialized ::String
+    __kw_op336_test_case_id = uninitialized ::String
+    __client.stop_test_case_execution(instance_id: __kw_op336_instance_id, test_case_execution_id: __kw_op336_test_case_execution_id, test_case_id: __kw_op336_test_case_id)
     __in_submit_contact_evaluation = uninitialized SubmitContactEvaluationRequest
     __ret_submit_contact_evaluation : SubmitContactEvaluationResponse = __client.submit_contact_evaluation(__in_submit_contact_evaluation)
-    __kw_op327_instance_id = uninitialized ::String
-    __kw_op327_evaluation_id = uninitialized ::String
-    __client.submit_contact_evaluation(instance_id: __kw_op327_instance_id, evaluation_id: __kw_op327_evaluation_id)
+    __kw_op337_instance_id = uninitialized ::String
+    __kw_op337_evaluation_id = uninitialized ::String
+    __client.submit_contact_evaluation(instance_id: __kw_op337_instance_id, evaluation_id: __kw_op337_evaluation_id)
     __in_suspend_contact_recording = uninitialized SuspendContactRecordingRequest
     __ret_suspend_contact_recording : SuspendContactRecordingResponse = __client.suspend_contact_recording(__in_suspend_contact_recording)
-    __kw_op328_instance_id = uninitialized ::String
-    __kw_op328_contact_id = uninitialized ::String
-    __kw_op328_initial_contact_id = uninitialized ::String
-    __client.suspend_contact_recording(instance_id: __kw_op328_instance_id, contact_id: __kw_op328_contact_id, initial_contact_id: __kw_op328_initial_contact_id)
+    __kw_op338_instance_id = uninitialized ::String
+    __kw_op338_contact_id = uninitialized ::String
+    __kw_op338_initial_contact_id = uninitialized ::String
+    __client.suspend_contact_recording(instance_id: __kw_op338_instance_id, contact_id: __kw_op338_contact_id, initial_contact_id: __kw_op338_initial_contact_id)
     __in_tag_contact = uninitialized TagContactRequest
     __ret_tag_contact : TagContactResponse = __client.tag_contact(__in_tag_contact)
-    __kw_op329_contact_id = uninitialized ::String
-    __kw_op329_instance_id = uninitialized ::String
-    __kw_op329_tags = uninitialized ::Hash(::String, ::String)
-    __client.tag_contact(contact_id: __kw_op329_contact_id, instance_id: __kw_op329_instance_id, tags: __kw_op329_tags)
+    __kw_op339_contact_id = uninitialized ::String
+    __kw_op339_instance_id = uninitialized ::String
+    __kw_op339_tags = uninitialized ::Hash(::String, ::String)
+    __client.tag_contact(contact_id: __kw_op339_contact_id, instance_id: __kw_op339_instance_id, tags: __kw_op339_tags)
     __in_tag_resource = uninitialized TagResourceRequest
     __ret_tag_resource : Nil = __client.tag_resource(__in_tag_resource)
-    __kw_op330_resource_arn = uninitialized ::String
-    __kw_op330_tags = uninitialized ::Hash(::String, ::String)
-    __client.tag_resource(resource_arn: __kw_op330_resource_arn, tags: __kw_op330_tags)
+    __kw_op340_resource_arn = uninitialized ::String
+    __kw_op340_tags = uninitialized ::Hash(::String, ::String)
+    __client.tag_resource(resource_arn: __kw_op340_resource_arn, tags: __kw_op340_tags)
     __in_transfer_contact = uninitialized TransferContactRequest
     __ret_transfer_contact : TransferContactResponse = __client.transfer_contact(__in_transfer_contact)
-    __kw_op331_instance_id = uninitialized ::String
-    __kw_op331_contact_id = uninitialized ::String
-    __kw_op331_contact_flow_id = uninitialized ::String
-    __client.transfer_contact(instance_id: __kw_op331_instance_id, contact_id: __kw_op331_contact_id, contact_flow_id: __kw_op331_contact_flow_id)
+    __kw_op341_instance_id = uninitialized ::String
+    __kw_op341_contact_id = uninitialized ::String
+    __kw_op341_contact_flow_id = uninitialized ::String
+    __client.transfer_contact(instance_id: __kw_op341_instance_id, contact_id: __kw_op341_contact_id, contact_flow_id: __kw_op341_contact_flow_id)
     __in_untag_contact = uninitialized UntagContactRequest
     __ret_untag_contact : UntagContactResponse = __client.untag_contact(__in_untag_contact)
-    __kw_op332_contact_id = uninitialized ::String
-    __kw_op332_instance_id = uninitialized ::String
-    __kw_op332_tag_keys = uninitialized ::Array(::String)
-    __client.untag_contact(contact_id: __kw_op332_contact_id, instance_id: __kw_op332_instance_id, tag_keys: __kw_op332_tag_keys)
+    __kw_op342_contact_id = uninitialized ::String
+    __kw_op342_instance_id = uninitialized ::String
+    __kw_op342_tag_keys = uninitialized ::Array(::String)
+    __client.untag_contact(contact_id: __kw_op342_contact_id, instance_id: __kw_op342_instance_id, tag_keys: __kw_op342_tag_keys)
     __in_untag_resource = uninitialized UntagResourceRequest
     __ret_untag_resource : Nil = __client.untag_resource(__in_untag_resource)
-    __kw_op333_resource_arn = uninitialized ::String
-    __kw_op333_tag_keys = uninitialized ::Array(::String)
-    __client.untag_resource(resource_arn: __kw_op333_resource_arn, tag_keys: __kw_op333_tag_keys)
+    __kw_op343_resource_arn = uninitialized ::String
+    __kw_op343_tag_keys = uninitialized ::Array(::String)
+    __client.untag_resource(resource_arn: __kw_op343_resource_arn, tag_keys: __kw_op343_tag_keys)
     __in_update_agent_status = uninitialized UpdateAgentStatusRequest
     __ret_update_agent_status : Nil = __client.update_agent_status(__in_update_agent_status)
-    __kw_op334_instance_id = uninitialized ::String
-    __kw_op334_agent_status_id = uninitialized ::String
-    __client.update_agent_status(instance_id: __kw_op334_instance_id, agent_status_id: __kw_op334_agent_status_id)
+    __kw_op344_instance_id = uninitialized ::String
+    __kw_op344_agent_status_id = uninitialized ::String
+    __client.update_agent_status(instance_id: __kw_op344_instance_id, agent_status_id: __kw_op344_agent_status_id)
+    __in_update_analytics_dashboard_content = uninitialized UpdateAnalyticsDashboardContentRequest
+    __ret_update_analytics_dashboard_content : UpdateAnalyticsDashboardContentResponse = __client.update_analytics_dashboard_content(__in_update_analytics_dashboard_content)
+    __kw_op345_instance_id = uninitialized ::String
+    __kw_op345_dashboard_id = uninitialized ::String
+    __client.update_analytics_dashboard_content(instance_id: __kw_op345_instance_id, dashboard_id: __kw_op345_dashboard_id)
+    __in_update_analytics_dashboard_metadata = uninitialized UpdateAnalyticsDashboardMetadataRequest
+    __ret_update_analytics_dashboard_metadata : UpdateAnalyticsDashboardMetadataResponse = __client.update_analytics_dashboard_metadata(__in_update_analytics_dashboard_metadata)
+    __kw_op346_instance_id = uninitialized ::String
+    __kw_op346_dashboard_id = uninitialized ::String
+    __client.update_analytics_dashboard_metadata(instance_id: __kw_op346_instance_id, dashboard_id: __kw_op346_dashboard_id)
+    __in_update_analytics_widget_content = uninitialized UpdateAnalyticsWidgetContentRequest
+    __ret_update_analytics_widget_content : UpdateAnalyticsWidgetContentResponse = __client.update_analytics_widget_content(__in_update_analytics_widget_content)
+    __kw_op347_instance_id = uninitialized ::String
+    __kw_op347_widget_id = uninitialized ::String
+    __client.update_analytics_widget_content(instance_id: __kw_op347_instance_id, widget_id: __kw_op347_widget_id)
+    __in_update_analytics_widget_metadata = uninitialized UpdateAnalyticsWidgetMetadataRequest
+    __ret_update_analytics_widget_metadata : UpdateAnalyticsWidgetMetadataResponse = __client.update_analytics_widget_metadata(__in_update_analytics_widget_metadata)
+    __kw_op348_instance_id = uninitialized ::String
+    __kw_op348_widget_id = uninitialized ::String
+    __client.update_analytics_widget_metadata(instance_id: __kw_op348_instance_id, widget_id: __kw_op348_widget_id)
     __in_update_attached_files_configuration = uninitialized UpdateAttachedFilesConfigurationRequest
     __ret_update_attached_files_configuration : UpdateAttachedFilesConfigurationResponse = __client.update_attached_files_configuration(__in_update_attached_files_configuration)
-    __kw_op335_instance_id = uninitialized ::String
-    __kw_op335_attachment_scope = uninitialized (AttachmentScope | ::String)
-    __client.update_attached_files_configuration(instance_id: __kw_op335_instance_id, attachment_scope: __kw_op335_attachment_scope)
+    __kw_op349_instance_id = uninitialized ::String
+    __kw_op349_attachment_scope = uninitialized (AttachmentScope | ::String)
+    __client.update_attached_files_configuration(instance_id: __kw_op349_instance_id, attachment_scope: __kw_op349_attachment_scope)
     __in_update_authentication_profile = uninitialized UpdateAuthenticationProfileRequest
     __ret_update_authentication_profile : Nil = __client.update_authentication_profile(__in_update_authentication_profile)
-    __kw_op336_authentication_profile_id = uninitialized ::String
-    __kw_op336_instance_id = uninitialized ::String
-    __client.update_authentication_profile(authentication_profile_id: __kw_op336_authentication_profile_id, instance_id: __kw_op336_instance_id)
+    __kw_op350_authentication_profile_id = uninitialized ::String
+    __kw_op350_instance_id = uninitialized ::String
+    __client.update_authentication_profile(authentication_profile_id: __kw_op350_authentication_profile_id, instance_id: __kw_op350_instance_id)
     __in_update_contact = uninitialized UpdateContactRequest
     __ret_update_contact : UpdateContactResponse = __client.update_contact(__in_update_contact)
-    __kw_op337_instance_id = uninitialized ::String
-    __kw_op337_contact_id = uninitialized ::String
-    __client.update_contact(instance_id: __kw_op337_instance_id, contact_id: __kw_op337_contact_id)
+    __kw_op351_instance_id = uninitialized ::String
+    __kw_op351_contact_id = uninitialized ::String
+    __client.update_contact(instance_id: __kw_op351_instance_id, contact_id: __kw_op351_contact_id)
     __in_update_contact_attributes = uninitialized UpdateContactAttributesRequest
     __ret_update_contact_attributes : UpdateContactAttributesResponse = __client.update_contact_attributes(__in_update_contact_attributes)
-    __kw_op338_initial_contact_id = uninitialized ::String
-    __kw_op338_instance_id = uninitialized ::String
-    __kw_op338_attributes = uninitialized ::Hash(::String, ::String)
-    __client.update_contact_attributes(initial_contact_id: __kw_op338_initial_contact_id, instance_id: __kw_op338_instance_id, attributes: __kw_op338_attributes)
+    __kw_op352_initial_contact_id = uninitialized ::String
+    __kw_op352_instance_id = uninitialized ::String
+    __kw_op352_attributes = uninitialized ::Hash(::String, ::String)
+    __client.update_contact_attributes(initial_contact_id: __kw_op352_initial_contact_id, instance_id: __kw_op352_instance_id, attributes: __kw_op352_attributes)
     __in_update_contact_evaluation = uninitialized UpdateContactEvaluationRequest
     __ret_update_contact_evaluation : UpdateContactEvaluationResponse = __client.update_contact_evaluation(__in_update_contact_evaluation)
-    __kw_op339_instance_id = uninitialized ::String
-    __kw_op339_evaluation_id = uninitialized ::String
-    __client.update_contact_evaluation(instance_id: __kw_op339_instance_id, evaluation_id: __kw_op339_evaluation_id)
+    __kw_op353_instance_id = uninitialized ::String
+    __kw_op353_evaluation_id = uninitialized ::String
+    __client.update_contact_evaluation(instance_id: __kw_op353_instance_id, evaluation_id: __kw_op353_evaluation_id)
     __in_update_contact_flow_alias = uninitialized UpdateContactFlowAliasRequest
     __ret_update_contact_flow_alias : UpdateContactFlowAliasResponse = __client.update_contact_flow_alias(__in_update_contact_flow_alias)
-    __kw_op340_instance_id = uninitialized ::String
-    __kw_op340_contact_flow_id = uninitialized ::String
-    __kw_op340_alias_id = uninitialized ::String
-    __client.update_contact_flow_alias(instance_id: __kw_op340_instance_id, contact_flow_id: __kw_op340_contact_flow_id, alias_id: __kw_op340_alias_id)
+    __kw_op354_instance_id = uninitialized ::String
+    __kw_op354_contact_flow_id = uninitialized ::String
+    __kw_op354_alias_id = uninitialized ::String
+    __client.update_contact_flow_alias(instance_id: __kw_op354_instance_id, contact_flow_id: __kw_op354_contact_flow_id, alias_id: __kw_op354_alias_id)
     __in_update_contact_flow_content = uninitialized UpdateContactFlowContentRequest
     __ret_update_contact_flow_content : UpdateContactFlowContentResponse = __client.update_contact_flow_content(__in_update_contact_flow_content)
-    __kw_op341_instance_id = uninitialized ::String
-    __kw_op341_contact_flow_id = uninitialized ::String
-    __kw_op341_content = uninitialized ::String
-    __client.update_contact_flow_content(instance_id: __kw_op341_instance_id, contact_flow_id: __kw_op341_contact_flow_id, content: __kw_op341_content)
+    __kw_op355_instance_id = uninitialized ::String
+    __kw_op355_contact_flow_id = uninitialized ::String
+    __kw_op355_content = uninitialized ::String
+    __client.update_contact_flow_content(instance_id: __kw_op355_instance_id, contact_flow_id: __kw_op355_contact_flow_id, content: __kw_op355_content)
     __in_update_contact_flow_metadata = uninitialized UpdateContactFlowMetadataRequest
     __ret_update_contact_flow_metadata : UpdateContactFlowMetadataResponse = __client.update_contact_flow_metadata(__in_update_contact_flow_metadata)
-    __kw_op342_instance_id = uninitialized ::String
-    __kw_op342_contact_flow_id = uninitialized ::String
-    __client.update_contact_flow_metadata(instance_id: __kw_op342_instance_id, contact_flow_id: __kw_op342_contact_flow_id)
+    __kw_op356_instance_id = uninitialized ::String
+    __kw_op356_contact_flow_id = uninitialized ::String
+    __client.update_contact_flow_metadata(instance_id: __kw_op356_instance_id, contact_flow_id: __kw_op356_contact_flow_id)
     __in_update_contact_flow_module_alias = uninitialized UpdateContactFlowModuleAliasRequest
     __ret_update_contact_flow_module_alias : UpdateContactFlowModuleAliasResponse = __client.update_contact_flow_module_alias(__in_update_contact_flow_module_alias)
-    __kw_op343_instance_id = uninitialized ::String
-    __kw_op343_contact_flow_module_id = uninitialized ::String
-    __kw_op343_alias_id = uninitialized ::String
-    __client.update_contact_flow_module_alias(instance_id: __kw_op343_instance_id, contact_flow_module_id: __kw_op343_contact_flow_module_id, alias_id: __kw_op343_alias_id)
+    __kw_op357_instance_id = uninitialized ::String
+    __kw_op357_contact_flow_module_id = uninitialized ::String
+    __kw_op357_alias_id = uninitialized ::String
+    __client.update_contact_flow_module_alias(instance_id: __kw_op357_instance_id, contact_flow_module_id: __kw_op357_contact_flow_module_id, alias_id: __kw_op357_alias_id)
     __in_update_contact_flow_module_content = uninitialized UpdateContactFlowModuleContentRequest
     __ret_update_contact_flow_module_content : UpdateContactFlowModuleContentResponse = __client.update_contact_flow_module_content(__in_update_contact_flow_module_content)
-    __kw_op344_instance_id = uninitialized ::String
-    __kw_op344_contact_flow_module_id = uninitialized ::String
-    __client.update_contact_flow_module_content(instance_id: __kw_op344_instance_id, contact_flow_module_id: __kw_op344_contact_flow_module_id)
+    __kw_op358_instance_id = uninitialized ::String
+    __kw_op358_contact_flow_module_id = uninitialized ::String
+    __client.update_contact_flow_module_content(instance_id: __kw_op358_instance_id, contact_flow_module_id: __kw_op358_contact_flow_module_id)
     __in_update_contact_flow_module_metadata = uninitialized UpdateContactFlowModuleMetadataRequest
     __ret_update_contact_flow_module_metadata : UpdateContactFlowModuleMetadataResponse = __client.update_contact_flow_module_metadata(__in_update_contact_flow_module_metadata)
-    __kw_op345_instance_id = uninitialized ::String
-    __kw_op345_contact_flow_module_id = uninitialized ::String
-    __client.update_contact_flow_module_metadata(instance_id: __kw_op345_instance_id, contact_flow_module_id: __kw_op345_contact_flow_module_id)
+    __kw_op359_instance_id = uninitialized ::String
+    __kw_op359_contact_flow_module_id = uninitialized ::String
+    __client.update_contact_flow_module_metadata(instance_id: __kw_op359_instance_id, contact_flow_module_id: __kw_op359_contact_flow_module_id)
     __in_update_contact_flow_name = uninitialized UpdateContactFlowNameRequest
     __ret_update_contact_flow_name : UpdateContactFlowNameResponse = __client.update_contact_flow_name(__in_update_contact_flow_name)
-    __kw_op346_instance_id = uninitialized ::String
-    __kw_op346_contact_flow_id = uninitialized ::String
-    __client.update_contact_flow_name(instance_id: __kw_op346_instance_id, contact_flow_id: __kw_op346_contact_flow_id)
+    __kw_op360_instance_id = uninitialized ::String
+    __kw_op360_contact_flow_id = uninitialized ::String
+    __client.update_contact_flow_name(instance_id: __kw_op360_instance_id, contact_flow_id: __kw_op360_contact_flow_id)
     __in_update_contact_routing_data = uninitialized UpdateContactRoutingDataRequest
     __ret_update_contact_routing_data : UpdateContactRoutingDataResponse = __client.update_contact_routing_data(__in_update_contact_routing_data)
-    __kw_op347_instance_id = uninitialized ::String
-    __kw_op347_contact_id = uninitialized ::String
-    __client.update_contact_routing_data(instance_id: __kw_op347_instance_id, contact_id: __kw_op347_contact_id)
+    __kw_op361_instance_id = uninitialized ::String
+    __kw_op361_contact_id = uninitialized ::String
+    __client.update_contact_routing_data(instance_id: __kw_op361_instance_id, contact_id: __kw_op361_contact_id)
     __in_update_contact_schedule = uninitialized UpdateContactScheduleRequest
     __ret_update_contact_schedule : UpdateContactScheduleResponse = __client.update_contact_schedule(__in_update_contact_schedule)
-    __kw_op348_instance_id = uninitialized ::String
-    __kw_op348_contact_id = uninitialized ::String
-    __kw_op348_scheduled_time = uninitialized ::Time
-    __client.update_contact_schedule(instance_id: __kw_op348_instance_id, contact_id: __kw_op348_contact_id, scheduled_time: __kw_op348_scheduled_time)
+    __kw_op362_instance_id = uninitialized ::String
+    __kw_op362_contact_id = uninitialized ::String
+    __kw_op362_scheduled_time = uninitialized ::Time
+    __client.update_contact_schedule(instance_id: __kw_op362_instance_id, contact_id: __kw_op362_contact_id, scheduled_time: __kw_op362_scheduled_time)
     __in_update_contact_task_template = uninitialized UpdateContactTaskTemplateRequest
     __ret_update_contact_task_template : UpdateContactTaskTemplateResponse = __client.update_contact_task_template(__in_update_contact_task_template)
-    __kw_op349_instance_id = uninitialized ::String
-    __kw_op349_task_template_id = uninitialized ::String
-    __kw_op349_contact_id = uninitialized ::String
-    __client.update_contact_task_template(instance_id: __kw_op349_instance_id, task_template_id: __kw_op349_task_template_id, contact_id: __kw_op349_contact_id)
+    __kw_op363_instance_id = uninitialized ::String
+    __kw_op363_task_template_id = uninitialized ::String
+    __kw_op363_contact_id = uninitialized ::String
+    __client.update_contact_task_template(instance_id: __kw_op363_instance_id, task_template_id: __kw_op363_task_template_id, contact_id: __kw_op363_contact_id)
     __in_update_cross_region_routing = uninitialized UpdateCrossRegionRoutingRequest
     __ret_update_cross_region_routing : UpdateCrossRegionRoutingResponse = __client.update_cross_region_routing(__in_update_cross_region_routing)
-    __kw_op350_instance_id = uninitialized ::String
-    __kw_op350_isolated_all = uninitialized ::Bool
-    __client.update_cross_region_routing(instance_id: __kw_op350_instance_id, isolated_all: __kw_op350_isolated_all)
+    __kw_op364_instance_id = uninitialized ::String
+    __kw_op364_isolated_all = uninitialized ::Bool
+    __client.update_cross_region_routing(instance_id: __kw_op364_instance_id, isolated_all: __kw_op364_isolated_all)
     __in_update_data_table_attribute = uninitialized UpdateDataTableAttributeRequest
     __ret_update_data_table_attribute : UpdateDataTableAttributeResponse = __client.update_data_table_attribute(__in_update_data_table_attribute)
-    __kw_op351_instance_id = uninitialized ::String
-    __kw_op351_data_table_id = uninitialized ::String
-    __kw_op351_attribute_name = uninitialized ::String
-    __kw_op351_name = uninitialized ::String
-    __kw_op351_value_type = uninitialized (DataTableAttributeValueType | ::String)
-    __client.update_data_table_attribute(instance_id: __kw_op351_instance_id, data_table_id: __kw_op351_data_table_id, attribute_name: __kw_op351_attribute_name, name: __kw_op351_name, value_type: __kw_op351_value_type)
+    __kw_op365_instance_id = uninitialized ::String
+    __kw_op365_data_table_id = uninitialized ::String
+    __kw_op365_attribute_name = uninitialized ::String
+    __kw_op365_name = uninitialized ::String
+    __kw_op365_value_type = uninitialized (DataTableAttributeValueType | ::String)
+    __client.update_data_table_attribute(instance_id: __kw_op365_instance_id, data_table_id: __kw_op365_data_table_id, attribute_name: __kw_op365_attribute_name, name: __kw_op365_name, value_type: __kw_op365_value_type)
     __in_update_data_table_metadata = uninitialized UpdateDataTableMetadataRequest
     __ret_update_data_table_metadata : UpdateDataTableMetadataResponse = __client.update_data_table_metadata(__in_update_data_table_metadata)
-    __kw_op352_instance_id = uninitialized ::String
-    __kw_op352_data_table_id = uninitialized ::String
-    __kw_op352_name = uninitialized ::String
-    __kw_op352_value_lock_level = uninitialized (DataTableLockLevel | ::String)
-    __kw_op352_time_zone = uninitialized ::String
-    __client.update_data_table_metadata(instance_id: __kw_op352_instance_id, data_table_id: __kw_op352_data_table_id, name: __kw_op352_name, value_lock_level: __kw_op352_value_lock_level, time_zone: __kw_op352_time_zone)
+    __kw_op366_instance_id = uninitialized ::String
+    __kw_op366_data_table_id = uninitialized ::String
+    __kw_op366_name = uninitialized ::String
+    __kw_op366_value_lock_level = uninitialized (DataTableLockLevel | ::String)
+    __kw_op366_time_zone = uninitialized ::String
+    __client.update_data_table_metadata(instance_id: __kw_op366_instance_id, data_table_id: __kw_op366_data_table_id, name: __kw_op366_name, value_lock_level: __kw_op366_value_lock_level, time_zone: __kw_op366_time_zone)
     __in_update_data_table_primary_values = uninitialized UpdateDataTablePrimaryValuesRequest
     __ret_update_data_table_primary_values : UpdateDataTablePrimaryValuesResponse = __client.update_data_table_primary_values(__in_update_data_table_primary_values)
-    __kw_op353_instance_id = uninitialized ::String
-    __kw_op353_data_table_id = uninitialized ::String
-    __kw_op353_primary_values = uninitialized ::Array(PrimaryValue)
-    __kw_op353_new_primary_values = uninitialized ::Array(PrimaryValue)
-    __kw_op353_lock_version = uninitialized DataTableLockVersion
-    __client.update_data_table_primary_values(instance_id: __kw_op353_instance_id, data_table_id: __kw_op353_data_table_id, primary_values: __kw_op353_primary_values, new_primary_values: __kw_op353_new_primary_values, lock_version: __kw_op353_lock_version)
+    __kw_op367_instance_id = uninitialized ::String
+    __kw_op367_data_table_id = uninitialized ::String
+    __kw_op367_primary_values = uninitialized ::Array(PrimaryValue)
+    __kw_op367_new_primary_values = uninitialized ::Array(PrimaryValue)
+    __kw_op367_lock_version = uninitialized DataTableLockVersion
+    __client.update_data_table_primary_values(instance_id: __kw_op367_instance_id, data_table_id: __kw_op367_data_table_id, primary_values: __kw_op367_primary_values, new_primary_values: __kw_op367_new_primary_values, lock_version: __kw_op367_lock_version)
     __in_update_email_address_metadata = uninitialized UpdateEmailAddressMetadataRequest
     __ret_update_email_address_metadata : UpdateEmailAddressMetadataResponse = __client.update_email_address_metadata(__in_update_email_address_metadata)
-    __kw_op354_instance_id = uninitialized ::String
-    __kw_op354_email_address_id = uninitialized ::String
-    __client.update_email_address_metadata(instance_id: __kw_op354_instance_id, email_address_id: __kw_op354_email_address_id)
+    __kw_op368_instance_id = uninitialized ::String
+    __kw_op368_email_address_id = uninitialized ::String
+    __client.update_email_address_metadata(instance_id: __kw_op368_instance_id, email_address_id: __kw_op368_email_address_id)
     __in_update_evaluation_form = uninitialized UpdateEvaluationFormRequest
     __ret_update_evaluation_form : UpdateEvaluationFormResponse = __client.update_evaluation_form(__in_update_evaluation_form)
-    __kw_op355_instance_id = uninitialized ::String
-    __kw_op355_evaluation_form_id = uninitialized ::String
-    __kw_op355_evaluation_form_version = uninitialized ::Int32
-    __kw_op355_title = uninitialized ::String
-    __kw_op355_items = uninitialized ::Array(EvaluationFormItem::Type)
-    __client.update_evaluation_form(instance_id: __kw_op355_instance_id, evaluation_form_id: __kw_op355_evaluation_form_id, evaluation_form_version: __kw_op355_evaluation_form_version, title: __kw_op355_title, items: __kw_op355_items)
+    __kw_op369_instance_id = uninitialized ::String
+    __kw_op369_evaluation_form_id = uninitialized ::String
+    __kw_op369_evaluation_form_version = uninitialized ::Int32
+    __kw_op369_title = uninitialized ::String
+    __kw_op369_items = uninitialized ::Array(EvaluationFormItem::Type)
+    __client.update_evaluation_form(instance_id: __kw_op369_instance_id, evaluation_form_id: __kw_op369_evaluation_form_id, evaluation_form_version: __kw_op369_evaluation_form_version, title: __kw_op369_title, items: __kw_op369_items)
     __in_update_extraction_definition = uninitialized UpdateExtractionDefinitionRequest
     __ret_update_extraction_definition : UpdateExtractionDefinitionResponse = __client.update_extraction_definition(__in_update_extraction_definition)
-    __kw_op356_extraction_definition_id = uninitialized ::String
-    __kw_op356_instance_id = uninitialized ::String
-    __kw_op356_name = uninitialized ::String
-    __kw_op356_extraction_configuration = uninitialized ExtractionConfiguration
-    __client.update_extraction_definition(extraction_definition_id: __kw_op356_extraction_definition_id, instance_id: __kw_op356_instance_id, name: __kw_op356_name, extraction_configuration: __kw_op356_extraction_configuration)
+    __kw_op370_extraction_definition_id = uninitialized ::String
+    __kw_op370_instance_id = uninitialized ::String
+    __kw_op370_name = uninitialized ::String
+    __kw_op370_extraction_configuration = uninitialized ExtractionConfiguration
+    __client.update_extraction_definition(extraction_definition_id: __kw_op370_extraction_definition_id, instance_id: __kw_op370_instance_id, name: __kw_op370_name, extraction_configuration: __kw_op370_extraction_configuration)
     __in_update_hours_of_operation = uninitialized UpdateHoursOfOperationRequest
     __ret_update_hours_of_operation : Nil = __client.update_hours_of_operation(__in_update_hours_of_operation)
-    __kw_op357_instance_id = uninitialized ::String
-    __kw_op357_hours_of_operation_id = uninitialized ::String
-    __client.update_hours_of_operation(instance_id: __kw_op357_instance_id, hours_of_operation_id: __kw_op357_hours_of_operation_id)
+    __kw_op371_instance_id = uninitialized ::String
+    __kw_op371_hours_of_operation_id = uninitialized ::String
+    __client.update_hours_of_operation(instance_id: __kw_op371_instance_id, hours_of_operation_id: __kw_op371_hours_of_operation_id)
     __in_update_hours_of_operation_override = uninitialized UpdateHoursOfOperationOverrideRequest
     __ret_update_hours_of_operation_override : Nil = __client.update_hours_of_operation_override(__in_update_hours_of_operation_override)
-    __kw_op358_instance_id = uninitialized ::String
-    __kw_op358_hours_of_operation_id = uninitialized ::String
-    __kw_op358_hours_of_operation_override_id = uninitialized ::String
-    __client.update_hours_of_operation_override(instance_id: __kw_op358_instance_id, hours_of_operation_id: __kw_op358_hours_of_operation_id, hours_of_operation_override_id: __kw_op358_hours_of_operation_override_id)
+    __kw_op372_instance_id = uninitialized ::String
+    __kw_op372_hours_of_operation_id = uninitialized ::String
+    __kw_op372_hours_of_operation_override_id = uninitialized ::String
+    __client.update_hours_of_operation_override(instance_id: __kw_op372_instance_id, hours_of_operation_id: __kw_op372_hours_of_operation_id, hours_of_operation_override_id: __kw_op372_hours_of_operation_override_id)
     __in_update_instance_attribute = uninitialized UpdateInstanceAttributeRequest
     __ret_update_instance_attribute : Nil = __client.update_instance_attribute(__in_update_instance_attribute)
-    __kw_op359_instance_id = uninitialized ::String
-    __kw_op359_attribute_type = uninitialized (InstanceAttributeType | ::String)
-    __kw_op359_value = uninitialized ::String
-    __client.update_instance_attribute(instance_id: __kw_op359_instance_id, attribute_type: __kw_op359_attribute_type, value: __kw_op359_value)
+    __kw_op373_instance_id = uninitialized ::String
+    __kw_op373_attribute_type = uninitialized (InstanceAttributeType | ::String)
+    __kw_op373_value = uninitialized ::String
+    __client.update_instance_attribute(instance_id: __kw_op373_instance_id, attribute_type: __kw_op373_attribute_type, value: __kw_op373_value)
     __in_update_instance_storage_config = uninitialized UpdateInstanceStorageConfigRequest
     __ret_update_instance_storage_config : Nil = __client.update_instance_storage_config(__in_update_instance_storage_config)
-    __kw_op360_instance_id = uninitialized ::String
-    __kw_op360_association_id = uninitialized ::String
-    __kw_op360_resource_type = uninitialized (InstanceStorageResourceType | ::String)
-    __kw_op360_storage_config = uninitialized InstanceStorageConfig
-    __client.update_instance_storage_config(instance_id: __kw_op360_instance_id, association_id: __kw_op360_association_id, resource_type: __kw_op360_resource_type, storage_config: __kw_op360_storage_config)
+    __kw_op374_instance_id = uninitialized ::String
+    __kw_op374_association_id = uninitialized ::String
+    __kw_op374_resource_type = uninitialized (InstanceStorageResourceType | ::String)
+    __kw_op374_storage_config = uninitialized InstanceStorageConfig
+    __client.update_instance_storage_config(instance_id: __kw_op374_instance_id, association_id: __kw_op374_association_id, resource_type: __kw_op374_resource_type, storage_config: __kw_op374_storage_config)
     __in_update_metric_content = uninitialized UpdateMetricContentRequest
     __ret_update_metric_content : UpdateMetricContentResponse = __client.update_metric_content(__in_update_metric_content)
-    __kw_op361_instance_id = uninitialized ::String
-    __kw_op361_metric_id = uninitialized ::String
-    __client.update_metric_content(instance_id: __kw_op361_instance_id, metric_id: __kw_op361_metric_id)
+    __kw_op375_instance_id = uninitialized ::String
+    __kw_op375_metric_id = uninitialized ::String
+    __client.update_metric_content(instance_id: __kw_op375_instance_id, metric_id: __kw_op375_metric_id)
     __in_update_metric_metadata = uninitialized UpdateMetricMetadataRequest
     __ret_update_metric_metadata : UpdateMetricMetadataResponse = __client.update_metric_metadata(__in_update_metric_metadata)
-    __kw_op362_instance_id = uninitialized ::String
-    __kw_op362_metric_id = uninitialized ::String
-    __client.update_metric_metadata(instance_id: __kw_op362_instance_id, metric_id: __kw_op362_metric_id)
+    __kw_op376_instance_id = uninitialized ::String
+    __kw_op376_metric_id = uninitialized ::String
+    __client.update_metric_metadata(instance_id: __kw_op376_instance_id, metric_id: __kw_op376_metric_id)
     __in_update_notification_content = uninitialized UpdateNotificationContentRequest
     __ret_update_notification_content : UpdateNotificationContentResponse = __client.update_notification_content(__in_update_notification_content)
-    __kw_op363_instance_id = uninitialized ::String
-    __kw_op363_notification_id = uninitialized ::String
-    __kw_op363_content = uninitialized ::Hash((LocaleCode | ::String), ::String)
-    __client.update_notification_content(instance_id: __kw_op363_instance_id, notification_id: __kw_op363_notification_id, content: __kw_op363_content)
+    __kw_op377_instance_id = uninitialized ::String
+    __kw_op377_notification_id = uninitialized ::String
+    __kw_op377_content = uninitialized ::Hash((LocaleCode | ::String), ::String)
+    __client.update_notification_content(instance_id: __kw_op377_instance_id, notification_id: __kw_op377_notification_id, content: __kw_op377_content)
     __in_update_outbound_email_contact_message = uninitialized UpdateOutboundEmailContactMessageRequest
     __ret_update_outbound_email_contact_message : UpdateOutboundEmailContactMessageResponse = __client.update_outbound_email_contact_message(__in_update_outbound_email_contact_message)
-    __kw_op364_instance_id = uninitialized ::String
-    __kw_op364_contact_id = uninitialized ::String
-    __kw_op364_email_message = uninitialized UpdateOutboundEmailContent
-    __client.update_outbound_email_contact_message(instance_id: __kw_op364_instance_id, contact_id: __kw_op364_contact_id, email_message: __kw_op364_email_message)
+    __kw_op378_instance_id = uninitialized ::String
+    __kw_op378_contact_id = uninitialized ::String
+    __kw_op378_email_message = uninitialized UpdateOutboundEmailContent
+    __client.update_outbound_email_contact_message(instance_id: __kw_op378_instance_id, contact_id: __kw_op378_contact_id, email_message: __kw_op378_email_message)
     __in_update_participant_authentication = uninitialized UpdateParticipantAuthenticationRequest
     __ret_update_participant_authentication : UpdateParticipantAuthenticationResponse = __client.update_participant_authentication(__in_update_participant_authentication)
-    __kw_op365_state = uninitialized ::String
-    __kw_op365_instance_id = uninitialized ::String
-    __client.update_participant_authentication(state: __kw_op365_state, instance_id: __kw_op365_instance_id)
+    __kw_op379_state = uninitialized ::String
+    __kw_op379_instance_id = uninitialized ::String
+    __client.update_participant_authentication(state: __kw_op379_state, instance_id: __kw_op379_instance_id)
     __in_update_participant_role_config = uninitialized UpdateParticipantRoleConfigRequest
     __ret_update_participant_role_config : UpdateParticipantRoleConfigResponse = __client.update_participant_role_config(__in_update_participant_role_config)
-    __kw_op366_instance_id = uninitialized ::String
-    __kw_op366_contact_id = uninitialized ::String
-    __kw_op366_channel_configuration = uninitialized UpdateParticipantRoleConfigChannelInfo::Type
-    __client.update_participant_role_config(instance_id: __kw_op366_instance_id, contact_id: __kw_op366_contact_id, channel_configuration: __kw_op366_channel_configuration)
+    __kw_op380_instance_id = uninitialized ::String
+    __kw_op380_contact_id = uninitialized ::String
+    __kw_op380_channel_configuration = uninitialized UpdateParticipantRoleConfigChannelInfo::Type
+    __client.update_participant_role_config(instance_id: __kw_op380_instance_id, contact_id: __kw_op380_contact_id, channel_configuration: __kw_op380_channel_configuration)
     __in_update_phone_number = uninitialized UpdatePhoneNumberRequest
     __ret_update_phone_number : UpdatePhoneNumberResponse = __client.update_phone_number(__in_update_phone_number)
-    __kw_op367_phone_number_id = uninitialized ::String
-    __client.update_phone_number(phone_number_id: __kw_op367_phone_number_id)
+    __kw_op381_phone_number_id = uninitialized ::String
+    __client.update_phone_number(phone_number_id: __kw_op381_phone_number_id)
     __in_update_phone_number_metadata = uninitialized UpdatePhoneNumberMetadataRequest
     __ret_update_phone_number_metadata : Nil = __client.update_phone_number_metadata(__in_update_phone_number_metadata)
-    __kw_op368_phone_number_id = uninitialized ::String
-    __client.update_phone_number_metadata(phone_number_id: __kw_op368_phone_number_id)
+    __kw_op382_phone_number_id = uninitialized ::String
+    __client.update_phone_number_metadata(phone_number_id: __kw_op382_phone_number_id)
     __in_update_predefined_attribute = uninitialized UpdatePredefinedAttributeRequest
     __ret_update_predefined_attribute : Nil = __client.update_predefined_attribute(__in_update_predefined_attribute)
-    __kw_op369_instance_id = uninitialized ::String
-    __kw_op369_name = uninitialized ::String
-    __client.update_predefined_attribute(instance_id: __kw_op369_instance_id, name: __kw_op369_name)
+    __kw_op383_instance_id = uninitialized ::String
+    __kw_op383_name = uninitialized ::String
+    __client.update_predefined_attribute(instance_id: __kw_op383_instance_id, name: __kw_op383_name)
     __in_update_prompt = uninitialized UpdatePromptRequest
     __ret_update_prompt : UpdatePromptResponse = __client.update_prompt(__in_update_prompt)
-    __kw_op370_instance_id = uninitialized ::String
-    __kw_op370_prompt_id = uninitialized ::String
-    __client.update_prompt(instance_id: __kw_op370_instance_id, prompt_id: __kw_op370_prompt_id)
+    __kw_op384_instance_id = uninitialized ::String
+    __kw_op384_prompt_id = uninitialized ::String
+    __client.update_prompt(instance_id: __kw_op384_instance_id, prompt_id: __kw_op384_prompt_id)
     __in_update_queue_hours_of_operation = uninitialized UpdateQueueHoursOfOperationRequest
     __ret_update_queue_hours_of_operation : Nil = __client.update_queue_hours_of_operation(__in_update_queue_hours_of_operation)
-    __kw_op371_instance_id = uninitialized ::String
-    __kw_op371_queue_id = uninitialized ::String
-    __kw_op371_hours_of_operation_id = uninitialized ::String
-    __client.update_queue_hours_of_operation(instance_id: __kw_op371_instance_id, queue_id: __kw_op371_queue_id, hours_of_operation_id: __kw_op371_hours_of_operation_id)
+    __kw_op385_instance_id = uninitialized ::String
+    __kw_op385_queue_id = uninitialized ::String
+    __kw_op385_hours_of_operation_id = uninitialized ::String
+    __client.update_queue_hours_of_operation(instance_id: __kw_op385_instance_id, queue_id: __kw_op385_queue_id, hours_of_operation_id: __kw_op385_hours_of_operation_id)
     __in_update_queue_max_contacts = uninitialized UpdateQueueMaxContactsRequest
     __ret_update_queue_max_contacts : Nil = __client.update_queue_max_contacts(__in_update_queue_max_contacts)
-    __kw_op372_instance_id = uninitialized ::String
-    __kw_op372_queue_id = uninitialized ::String
-    __client.update_queue_max_contacts(instance_id: __kw_op372_instance_id, queue_id: __kw_op372_queue_id)
+    __kw_op386_instance_id = uninitialized ::String
+    __kw_op386_queue_id = uninitialized ::String
+    __client.update_queue_max_contacts(instance_id: __kw_op386_instance_id, queue_id: __kw_op386_queue_id)
     __in_update_queue_name = uninitialized UpdateQueueNameRequest
     __ret_update_queue_name : Nil = __client.update_queue_name(__in_update_queue_name)
-    __kw_op373_instance_id = uninitialized ::String
-    __kw_op373_queue_id = uninitialized ::String
-    __client.update_queue_name(instance_id: __kw_op373_instance_id, queue_id: __kw_op373_queue_id)
+    __kw_op387_instance_id = uninitialized ::String
+    __kw_op387_queue_id = uninitialized ::String
+    __client.update_queue_name(instance_id: __kw_op387_instance_id, queue_id: __kw_op387_queue_id)
     __in_update_queue_outbound_caller_config = uninitialized UpdateQueueOutboundCallerConfigRequest
     __ret_update_queue_outbound_caller_config : Nil = __client.update_queue_outbound_caller_config(__in_update_queue_outbound_caller_config)
-    __kw_op374_instance_id = uninitialized ::String
-    __kw_op374_queue_id = uninitialized ::String
-    __kw_op374_outbound_caller_config = uninitialized OutboundCallerConfig
-    __client.update_queue_outbound_caller_config(instance_id: __kw_op374_instance_id, queue_id: __kw_op374_queue_id, outbound_caller_config: __kw_op374_outbound_caller_config)
+    __kw_op388_instance_id = uninitialized ::String
+    __kw_op388_queue_id = uninitialized ::String
+    __kw_op388_outbound_caller_config = uninitialized OutboundCallerConfig
+    __client.update_queue_outbound_caller_config(instance_id: __kw_op388_instance_id, queue_id: __kw_op388_queue_id, outbound_caller_config: __kw_op388_outbound_caller_config)
     __in_update_queue_outbound_email_config = uninitialized UpdateQueueOutboundEmailConfigRequest
     __ret_update_queue_outbound_email_config : Nil = __client.update_queue_outbound_email_config(__in_update_queue_outbound_email_config)
-    __kw_op375_instance_id = uninitialized ::String
-    __kw_op375_queue_id = uninitialized ::String
-    __kw_op375_outbound_email_config = uninitialized OutboundEmailConfig
-    __client.update_queue_outbound_email_config(instance_id: __kw_op375_instance_id, queue_id: __kw_op375_queue_id, outbound_email_config: __kw_op375_outbound_email_config)
+    __kw_op389_instance_id = uninitialized ::String
+    __kw_op389_queue_id = uninitialized ::String
+    __kw_op389_outbound_email_config = uninitialized OutboundEmailConfig
+    __client.update_queue_outbound_email_config(instance_id: __kw_op389_instance_id, queue_id: __kw_op389_queue_id, outbound_email_config: __kw_op389_outbound_email_config)
     __in_update_queue_status = uninitialized UpdateQueueStatusRequest
     __ret_update_queue_status : Nil = __client.update_queue_status(__in_update_queue_status)
-    __kw_op376_instance_id = uninitialized ::String
-    __kw_op376_queue_id = uninitialized ::String
-    __kw_op376_status = uninitialized (QueueStatus | ::String)
-    __client.update_queue_status(instance_id: __kw_op376_instance_id, queue_id: __kw_op376_queue_id, status: __kw_op376_status)
+    __kw_op390_instance_id = uninitialized ::String
+    __kw_op390_queue_id = uninitialized ::String
+    __kw_op390_status = uninitialized (QueueStatus | ::String)
+    __client.update_queue_status(instance_id: __kw_op390_instance_id, queue_id: __kw_op390_queue_id, status: __kw_op390_status)
     __in_update_quick_connect_config = uninitialized UpdateQuickConnectConfigRequest
     __ret_update_quick_connect_config : Nil = __client.update_quick_connect_config(__in_update_quick_connect_config)
-    __kw_op377_instance_id = uninitialized ::String
-    __kw_op377_quick_connect_id = uninitialized ::String
-    __kw_op377_quick_connect_config = uninitialized QuickConnectConfig
-    __client.update_quick_connect_config(instance_id: __kw_op377_instance_id, quick_connect_id: __kw_op377_quick_connect_id, quick_connect_config: __kw_op377_quick_connect_config)
+    __kw_op391_instance_id = uninitialized ::String
+    __kw_op391_quick_connect_id = uninitialized ::String
+    __kw_op391_quick_connect_config = uninitialized QuickConnectConfig
+    __client.update_quick_connect_config(instance_id: __kw_op391_instance_id, quick_connect_id: __kw_op391_quick_connect_id, quick_connect_config: __kw_op391_quick_connect_config)
     __in_update_quick_connect_name = uninitialized UpdateQuickConnectNameRequest
     __ret_update_quick_connect_name : Nil = __client.update_quick_connect_name(__in_update_quick_connect_name)
-    __kw_op378_instance_id = uninitialized ::String
-    __kw_op378_quick_connect_id = uninitialized ::String
-    __client.update_quick_connect_name(instance_id: __kw_op378_instance_id, quick_connect_id: __kw_op378_quick_connect_id)
+    __kw_op392_instance_id = uninitialized ::String
+    __kw_op392_quick_connect_id = uninitialized ::String
+    __client.update_quick_connect_name(instance_id: __kw_op392_instance_id, quick_connect_id: __kw_op392_quick_connect_id)
     __in_update_routing_profile_agent_availability_timer = uninitialized UpdateRoutingProfileAgentAvailabilityTimerRequest
     __ret_update_routing_profile_agent_availability_timer : Nil = __client.update_routing_profile_agent_availability_timer(__in_update_routing_profile_agent_availability_timer)
-    __kw_op379_instance_id = uninitialized ::String
-    __kw_op379_routing_profile_id = uninitialized ::String
-    __kw_op379_agent_availability_timer = uninitialized (AgentAvailabilityTimer | ::String)
-    __client.update_routing_profile_agent_availability_timer(instance_id: __kw_op379_instance_id, routing_profile_id: __kw_op379_routing_profile_id, agent_availability_timer: __kw_op379_agent_availability_timer)
+    __kw_op393_instance_id = uninitialized ::String
+    __kw_op393_routing_profile_id = uninitialized ::String
+    __kw_op393_agent_availability_timer = uninitialized (AgentAvailabilityTimer | ::String)
+    __client.update_routing_profile_agent_availability_timer(instance_id: __kw_op393_instance_id, routing_profile_id: __kw_op393_routing_profile_id, agent_availability_timer: __kw_op393_agent_availability_timer)
     __in_update_routing_profile_concurrency = uninitialized UpdateRoutingProfileConcurrencyRequest
     __ret_update_routing_profile_concurrency : Nil = __client.update_routing_profile_concurrency(__in_update_routing_profile_concurrency)
-    __kw_op380_instance_id = uninitialized ::String
-    __kw_op380_routing_profile_id = uninitialized ::String
-    __kw_op380_media_concurrencies = uninitialized ::Array(MediaConcurrency)
-    __client.update_routing_profile_concurrency(instance_id: __kw_op380_instance_id, routing_profile_id: __kw_op380_routing_profile_id, media_concurrencies: __kw_op380_media_concurrencies)
+    __kw_op394_instance_id = uninitialized ::String
+    __kw_op394_routing_profile_id = uninitialized ::String
+    __kw_op394_media_concurrencies = uninitialized ::Array(MediaConcurrency)
+    __client.update_routing_profile_concurrency(instance_id: __kw_op394_instance_id, routing_profile_id: __kw_op394_routing_profile_id, media_concurrencies: __kw_op394_media_concurrencies)
     __in_update_routing_profile_default_outbound_queue = uninitialized UpdateRoutingProfileDefaultOutboundQueueRequest
     __ret_update_routing_profile_default_outbound_queue : Nil = __client.update_routing_profile_default_outbound_queue(__in_update_routing_profile_default_outbound_queue)
-    __kw_op381_instance_id = uninitialized ::String
-    __kw_op381_routing_profile_id = uninitialized ::String
-    __kw_op381_default_outbound_queue_id = uninitialized ::String
-    __client.update_routing_profile_default_outbound_queue(instance_id: __kw_op381_instance_id, routing_profile_id: __kw_op381_routing_profile_id, default_outbound_queue_id: __kw_op381_default_outbound_queue_id)
+    __kw_op395_instance_id = uninitialized ::String
+    __kw_op395_routing_profile_id = uninitialized ::String
+    __kw_op395_default_outbound_queue_id = uninitialized ::String
+    __client.update_routing_profile_default_outbound_queue(instance_id: __kw_op395_instance_id, routing_profile_id: __kw_op395_routing_profile_id, default_outbound_queue_id: __kw_op395_default_outbound_queue_id)
     __in_update_routing_profile_name = uninitialized UpdateRoutingProfileNameRequest
     __ret_update_routing_profile_name : Nil = __client.update_routing_profile_name(__in_update_routing_profile_name)
-    __kw_op382_instance_id = uninitialized ::String
-    __kw_op382_routing_profile_id = uninitialized ::String
-    __client.update_routing_profile_name(instance_id: __kw_op382_instance_id, routing_profile_id: __kw_op382_routing_profile_id)
+    __kw_op396_instance_id = uninitialized ::String
+    __kw_op396_routing_profile_id = uninitialized ::String
+    __client.update_routing_profile_name(instance_id: __kw_op396_instance_id, routing_profile_id: __kw_op396_routing_profile_id)
     __in_update_routing_profile_queues = uninitialized UpdateRoutingProfileQueuesRequest
     __ret_update_routing_profile_queues : Nil = __client.update_routing_profile_queues(__in_update_routing_profile_queues)
-    __kw_op383_instance_id = uninitialized ::String
-    __kw_op383_routing_profile_id = uninitialized ::String
-    __kw_op383_queue_configs = uninitialized ::Array(RoutingProfileQueueConfig)
-    __client.update_routing_profile_queues(instance_id: __kw_op383_instance_id, routing_profile_id: __kw_op383_routing_profile_id, queue_configs: __kw_op383_queue_configs)
+    __kw_op397_instance_id = uninitialized ::String
+    __kw_op397_routing_profile_id = uninitialized ::String
+    __kw_op397_queue_configs = uninitialized ::Array(RoutingProfileQueueConfig)
+    __client.update_routing_profile_queues(instance_id: __kw_op397_instance_id, routing_profile_id: __kw_op397_routing_profile_id, queue_configs: __kw_op397_queue_configs)
     __in_update_rule = uninitialized UpdateRuleRequest
     __ret_update_rule : Nil = __client.update_rule(__in_update_rule)
-    __kw_op384_rule_id = uninitialized ::String
-    __kw_op384_instance_id = uninitialized ::String
-    __kw_op384_name = uninitialized ::String
-    __kw_op384_function = uninitialized ::String
-    __kw_op384_actions = uninitialized ::Array(RuleAction)
-    __kw_op384_publish_status = uninitialized (RulePublishStatus | ::String)
-    __client.update_rule(rule_id: __kw_op384_rule_id, instance_id: __kw_op384_instance_id, name: __kw_op384_name, function: __kw_op384_function, actions: __kw_op384_actions, publish_status: __kw_op384_publish_status)
+    __kw_op398_rule_id = uninitialized ::String
+    __kw_op398_instance_id = uninitialized ::String
+    __kw_op398_name = uninitialized ::String
+    __kw_op398_function = uninitialized ::String
+    __kw_op398_actions = uninitialized ::Array(RuleAction)
+    __kw_op398_publish_status = uninitialized (RulePublishStatus | ::String)
+    __client.update_rule(rule_id: __kw_op398_rule_id, instance_id: __kw_op398_instance_id, name: __kw_op398_name, function: __kw_op398_function, actions: __kw_op398_actions, publish_status: __kw_op398_publish_status)
     __in_update_security_profile = uninitialized UpdateSecurityProfileRequest
     __ret_update_security_profile : Nil = __client.update_security_profile(__in_update_security_profile)
-    __kw_op385_security_profile_id = uninitialized ::String
-    __kw_op385_instance_id = uninitialized ::String
-    __client.update_security_profile(security_profile_id: __kw_op385_security_profile_id, instance_id: __kw_op385_instance_id)
+    __kw_op399_security_profile_id = uninitialized ::String
+    __kw_op399_instance_id = uninitialized ::String
+    __client.update_security_profile(security_profile_id: __kw_op399_security_profile_id, instance_id: __kw_op399_instance_id)
     __in_update_task_template = uninitialized UpdateTaskTemplateRequest
     __ret_update_task_template : UpdateTaskTemplateResponse = __client.update_task_template(__in_update_task_template)
-    __kw_op386_task_template_id = uninitialized ::String
-    __kw_op386_instance_id = uninitialized ::String
-    __client.update_task_template(task_template_id: __kw_op386_task_template_id, instance_id: __kw_op386_instance_id)
+    __kw_op400_task_template_id = uninitialized ::String
+    __kw_op400_instance_id = uninitialized ::String
+    __client.update_task_template(task_template_id: __kw_op400_task_template_id, instance_id: __kw_op400_instance_id)
     __in_update_test_case = uninitialized UpdateTestCaseRequest
     __ret_update_test_case : UpdateTestCaseResponse = __client.update_test_case(__in_update_test_case)
-    __kw_op387_instance_id = uninitialized ::String
-    __kw_op387_test_case_id = uninitialized ::String
-    __client.update_test_case(instance_id: __kw_op387_instance_id, test_case_id: __kw_op387_test_case_id)
+    __kw_op401_instance_id = uninitialized ::String
+    __kw_op401_test_case_id = uninitialized ::String
+    __client.update_test_case(instance_id: __kw_op401_instance_id, test_case_id: __kw_op401_test_case_id)
     __in_update_traffic_distribution = uninitialized UpdateTrafficDistributionRequest
     __ret_update_traffic_distribution : UpdateTrafficDistributionResponse = __client.update_traffic_distribution(__in_update_traffic_distribution)
-    __kw_op388_id = uninitialized ::String
-    __client.update_traffic_distribution(id: __kw_op388_id)
+    __kw_op402_id = uninitialized ::String
+    __client.update_traffic_distribution(id: __kw_op402_id)
     __in_update_user_config = uninitialized UpdateUserConfigRequest
     __ret_update_user_config : Nil = __client.update_user_config(__in_update_user_config)
-    __kw_op389_user_id = uninitialized ::String
-    __kw_op389_instance_id = uninitialized ::String
-    __client.update_user_config(user_id: __kw_op389_user_id, instance_id: __kw_op389_instance_id)
+    __kw_op403_user_id = uninitialized ::String
+    __kw_op403_instance_id = uninitialized ::String
+    __client.update_user_config(user_id: __kw_op403_user_id, instance_id: __kw_op403_instance_id)
     __in_update_user_hierarchy = uninitialized UpdateUserHierarchyRequest
     __ret_update_user_hierarchy : Nil = __client.update_user_hierarchy(__in_update_user_hierarchy)
-    __kw_op390_user_id = uninitialized ::String
-    __kw_op390_instance_id = uninitialized ::String
-    __client.update_user_hierarchy(user_id: __kw_op390_user_id, instance_id: __kw_op390_instance_id)
+    __kw_op404_user_id = uninitialized ::String
+    __kw_op404_instance_id = uninitialized ::String
+    __client.update_user_hierarchy(user_id: __kw_op404_user_id, instance_id: __kw_op404_instance_id)
     __in_update_user_hierarchy_group_name = uninitialized UpdateUserHierarchyGroupNameRequest
     __ret_update_user_hierarchy_group_name : Nil = __client.update_user_hierarchy_group_name(__in_update_user_hierarchy_group_name)
-    __kw_op391_name = uninitialized ::String
-    __kw_op391_hierarchy_group_id = uninitialized ::String
-    __kw_op391_instance_id = uninitialized ::String
-    __client.update_user_hierarchy_group_name(name: __kw_op391_name, hierarchy_group_id: __kw_op391_hierarchy_group_id, instance_id: __kw_op391_instance_id)
+    __kw_op405_name = uninitialized ::String
+    __kw_op405_hierarchy_group_id = uninitialized ::String
+    __kw_op405_instance_id = uninitialized ::String
+    __client.update_user_hierarchy_group_name(name: __kw_op405_name, hierarchy_group_id: __kw_op405_hierarchy_group_id, instance_id: __kw_op405_instance_id)
     __in_update_user_hierarchy_structure = uninitialized UpdateUserHierarchyStructureRequest
     __ret_update_user_hierarchy_structure : Nil = __client.update_user_hierarchy_structure(__in_update_user_hierarchy_structure)
-    __kw_op392_hierarchy_structure = uninitialized HierarchyStructureUpdate
-    __kw_op392_instance_id = uninitialized ::String
-    __client.update_user_hierarchy_structure(hierarchy_structure: __kw_op392_hierarchy_structure, instance_id: __kw_op392_instance_id)
+    __kw_op406_hierarchy_structure = uninitialized HierarchyStructureUpdate
+    __kw_op406_instance_id = uninitialized ::String
+    __client.update_user_hierarchy_structure(hierarchy_structure: __kw_op406_hierarchy_structure, instance_id: __kw_op406_instance_id)
     __in_update_user_identity_info = uninitialized UpdateUserIdentityInfoRequest
     __ret_update_user_identity_info : Nil = __client.update_user_identity_info(__in_update_user_identity_info)
-    __kw_op393_identity_info = uninitialized UserIdentityInfo
-    __kw_op393_user_id = uninitialized ::String
-    __kw_op393_instance_id = uninitialized ::String
-    __client.update_user_identity_info(identity_info: __kw_op393_identity_info, user_id: __kw_op393_user_id, instance_id: __kw_op393_instance_id)
+    __kw_op407_identity_info = uninitialized UserIdentityInfo
+    __kw_op407_user_id = uninitialized ::String
+    __kw_op407_instance_id = uninitialized ::String
+    __client.update_user_identity_info(identity_info: __kw_op407_identity_info, user_id: __kw_op407_user_id, instance_id: __kw_op407_instance_id)
     __in_update_user_notification_status = uninitialized UpdateUserNotificationStatusRequest
     __ret_update_user_notification_status : UpdateUserNotificationStatusResponse = __client.update_user_notification_status(__in_update_user_notification_status)
-    __kw_op394_instance_id = uninitialized ::String
-    __kw_op394_notification_id = uninitialized ::String
-    __kw_op394_user_id = uninitialized ::String
-    __kw_op394_status = uninitialized (NotificationStatus | ::String)
-    __client.update_user_notification_status(instance_id: __kw_op394_instance_id, notification_id: __kw_op394_notification_id, user_id: __kw_op394_user_id, status: __kw_op394_status)
+    __kw_op408_instance_id = uninitialized ::String
+    __kw_op408_notification_id = uninitialized ::String
+    __kw_op408_user_id = uninitialized ::String
+    __kw_op408_status = uninitialized (NotificationStatus | ::String)
+    __client.update_user_notification_status(instance_id: __kw_op408_instance_id, notification_id: __kw_op408_notification_id, user_id: __kw_op408_user_id, status: __kw_op408_status)
     __in_update_user_phone_config = uninitialized UpdateUserPhoneConfigRequest
     __ret_update_user_phone_config : Nil = __client.update_user_phone_config(__in_update_user_phone_config)
-    __kw_op395_phone_config = uninitialized UserPhoneConfig
-    __kw_op395_user_id = uninitialized ::String
-    __kw_op395_instance_id = uninitialized ::String
-    __client.update_user_phone_config(phone_config: __kw_op395_phone_config, user_id: __kw_op395_user_id, instance_id: __kw_op395_instance_id)
+    __kw_op409_phone_config = uninitialized UserPhoneConfig
+    __kw_op409_user_id = uninitialized ::String
+    __kw_op409_instance_id = uninitialized ::String
+    __client.update_user_phone_config(phone_config: __kw_op409_phone_config, user_id: __kw_op409_user_id, instance_id: __kw_op409_instance_id)
     __in_update_user_proficiencies = uninitialized UpdateUserProficienciesRequest
     __ret_update_user_proficiencies : Nil = __client.update_user_proficiencies(__in_update_user_proficiencies)
-    __kw_op396_instance_id = uninitialized ::String
-    __kw_op396_user_id = uninitialized ::String
-    __kw_op396_user_proficiencies = uninitialized ::Array(UserProficiency)
-    __client.update_user_proficiencies(instance_id: __kw_op396_instance_id, user_id: __kw_op396_user_id, user_proficiencies: __kw_op396_user_proficiencies)
+    __kw_op410_instance_id = uninitialized ::String
+    __kw_op410_user_id = uninitialized ::String
+    __kw_op410_user_proficiencies = uninitialized ::Array(UserProficiency)
+    __client.update_user_proficiencies(instance_id: __kw_op410_instance_id, user_id: __kw_op410_user_id, user_proficiencies: __kw_op410_user_proficiencies)
     __in_update_user_routing_profile = uninitialized UpdateUserRoutingProfileRequest
     __ret_update_user_routing_profile : Nil = __client.update_user_routing_profile(__in_update_user_routing_profile)
-    __kw_op397_routing_profile_id = uninitialized ::String
-    __kw_op397_user_id = uninitialized ::String
-    __kw_op397_instance_id = uninitialized ::String
-    __client.update_user_routing_profile(routing_profile_id: __kw_op397_routing_profile_id, user_id: __kw_op397_user_id, instance_id: __kw_op397_instance_id)
+    __kw_op411_routing_profile_id = uninitialized ::String
+    __kw_op411_user_id = uninitialized ::String
+    __kw_op411_instance_id = uninitialized ::String
+    __client.update_user_routing_profile(routing_profile_id: __kw_op411_routing_profile_id, user_id: __kw_op411_user_id, instance_id: __kw_op411_instance_id)
     __in_update_user_security_profiles = uninitialized UpdateUserSecurityProfilesRequest
     __ret_update_user_security_profiles : Nil = __client.update_user_security_profiles(__in_update_user_security_profiles)
-    __kw_op398_security_profile_ids = uninitialized ::Array(::String)
-    __kw_op398_user_id = uninitialized ::String
-    __kw_op398_instance_id = uninitialized ::String
-    __client.update_user_security_profiles(security_profile_ids: __kw_op398_security_profile_ids, user_id: __kw_op398_user_id, instance_id: __kw_op398_instance_id)
+    __kw_op412_security_profile_ids = uninitialized ::Array(::String)
+    __kw_op412_user_id = uninitialized ::String
+    __kw_op412_instance_id = uninitialized ::String
+    __client.update_user_security_profiles(security_profile_ids: __kw_op412_security_profile_ids, user_id: __kw_op412_user_id, instance_id: __kw_op412_instance_id)
     __in_update_view_content = uninitialized UpdateViewContentRequest
     __ret_update_view_content : UpdateViewContentResponse = __client.update_view_content(__in_update_view_content)
-    __kw_op399_instance_id = uninitialized ::String
-    __kw_op399_view_id = uninitialized ::String
-    __kw_op399_status = uninitialized (ViewStatus | ::String)
-    __kw_op399_content = uninitialized ViewInputContent
-    __client.update_view_content(instance_id: __kw_op399_instance_id, view_id: __kw_op399_view_id, status: __kw_op399_status, content: __kw_op399_content)
+    __kw_op413_instance_id = uninitialized ::String
+    __kw_op413_view_id = uninitialized ::String
+    __kw_op413_status = uninitialized (ViewStatus | ::String)
+    __kw_op413_content = uninitialized ViewInputContent
+    __client.update_view_content(instance_id: __kw_op413_instance_id, view_id: __kw_op413_view_id, status: __kw_op413_status, content: __kw_op413_content)
     __in_update_view_metadata = uninitialized UpdateViewMetadataRequest
     __ret_update_view_metadata : UpdateViewMetadataResponse = __client.update_view_metadata(__in_update_view_metadata)
-    __kw_op400_instance_id = uninitialized ::String
-    __kw_op400_view_id = uninitialized ::String
-    __client.update_view_metadata(instance_id: __kw_op400_instance_id, view_id: __kw_op400_view_id)
+    __kw_op414_instance_id = uninitialized ::String
+    __kw_op414_view_id = uninitialized ::String
+    __client.update_view_metadata(instance_id: __kw_op414_instance_id, view_id: __kw_op414_view_id)
     __in_update_workspace_metadata = uninitialized UpdateWorkspaceMetadataRequest
     __ret_update_workspace_metadata : UpdateWorkspaceMetadataResponse = __client.update_workspace_metadata(__in_update_workspace_metadata)
-    __kw_op401_instance_id = uninitialized ::String
-    __kw_op401_workspace_id = uninitialized ::String
-    __client.update_workspace_metadata(instance_id: __kw_op401_instance_id, workspace_id: __kw_op401_workspace_id)
+    __kw_op415_instance_id = uninitialized ::String
+    __kw_op415_workspace_id = uninitialized ::String
+    __client.update_workspace_metadata(instance_id: __kw_op415_instance_id, workspace_id: __kw_op415_workspace_id)
     __in_update_workspace_page = uninitialized UpdateWorkspacePageRequest
     __ret_update_workspace_page : UpdateWorkspacePageResponse = __client.update_workspace_page(__in_update_workspace_page)
-    __kw_op402_instance_id = uninitialized ::String
-    __kw_op402_workspace_id = uninitialized ::String
-    __kw_op402_page = uninitialized ::String
-    __client.update_workspace_page(instance_id: __kw_op402_instance_id, workspace_id: __kw_op402_workspace_id, page: __kw_op402_page)
+    __kw_op416_instance_id = uninitialized ::String
+    __kw_op416_workspace_id = uninitialized ::String
+    __kw_op416_page = uninitialized ::String
+    __client.update_workspace_page(instance_id: __kw_op416_instance_id, workspace_id: __kw_op416_workspace_id, page: __kw_op416_page)
     __in_update_workspace_theme = uninitialized UpdateWorkspaceThemeRequest
     __ret_update_workspace_theme : UpdateWorkspaceThemeResponse = __client.update_workspace_theme(__in_update_workspace_theme)
-    __kw_op403_instance_id = uninitialized ::String
-    __kw_op403_workspace_id = uninitialized ::String
-    __client.update_workspace_theme(instance_id: __kw_op403_instance_id, workspace_id: __kw_op403_workspace_id)
+    __kw_op417_instance_id = uninitialized ::String
+    __kw_op417_workspace_id = uninitialized ::String
+    __client.update_workspace_theme(instance_id: __kw_op417_instance_id, workspace_id: __kw_op417_workspace_id)
     __in_update_workspace_visibility = uninitialized UpdateWorkspaceVisibilityRequest
     __ret_update_workspace_visibility : UpdateWorkspaceVisibilityResponse = __client.update_workspace_visibility(__in_update_workspace_visibility)
-    __kw_op404_instance_id = uninitialized ::String
-    __kw_op404_workspace_id = uninitialized ::String
-    __kw_op404_visibility = uninitialized (Visibility | ::String)
-    __client.update_workspace_visibility(instance_id: __kw_op404_instance_id, workspace_id: __kw_op404_workspace_id, visibility: __kw_op404_visibility)
+    __kw_op418_instance_id = uninitialized ::String
+    __kw_op418_workspace_id = uninitialized ::String
+    __kw_op418_visibility = uninitialized (Visibility | ::String)
+    __client.update_workspace_visibility(instance_id: __kw_op418_instance_id, workspace_id: __kw_op418_workspace_id, visibility: __kw_op418_visibility)
   end
 end

@@ -28,7 +28,7 @@ module AWS::Connect
     # This API is in preview release for Connect Customer and is subject to
     # change.
     #
-    # Associates an approved origin to an Connect Customer instance.
+    # Associates an approved origin to a Connect Customer instance.
     rest_operation associate_approved_origin, "AssociateApprovedOrigin", ::AWS::Connect::AssociateApprovedOriginRequest, nil, "PUT", "/instance/{InstanceId}/approved-origin", return_type: Nil, path_shape: "AssociateApprovedOriginRequest",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceConflictException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException],
@@ -88,7 +88,7 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Associates an email address alias with an existing email address in an
+    # Associates an email address alias with an existing email address in a
     # Connect Customer instance. This creates a forwarding relationship
     # where emails sent to the alias email address are automatically
     # forwarded to the primary email address.
@@ -133,7 +133,7 @@ module AWS::Connect
     # **Related operations**
     #
     # - [DisassociateEmailAddressAlias](https://docs.aws.amazon.com/connect/latest/APIReference/API_DisassociateEmailAddressAlias.html):
-    #   Removes the alias association between two email addresses in an
+    #   Removes the alias association between two email addresses in a
     #   Connect Customer instance.
     # - [DescribeEmailAddress](https://docs.aws.amazon.com/connect/latest/APIReference/API_DescribeEmailAddress.html):
     #   View current alias configurations for an email address.
@@ -427,6 +427,25 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [DuplicateResourceException, InternalServiceException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceNotFoundException, ThrottlingException]
 
+    # Creates an analytics dashboard for the specified Connect Customer
+    # instance. A dashboard contains data segments, optional filters and
+    # filter options, and a list of widgets. Each widget is either a link to
+    # a saved analytics widget or an inline widget that is defined in the
+    # dashboard itself.
+    rest_operation create_analytics_dashboard, "CreateAnalyticsDashboard", ::AWS::Connect::CreateAnalyticsDashboardRequest, ::AWS::Connect::CreateAnalyticsDashboardResponse, "PUT", "/analytics-dashboards/{InstanceId}", path_shape: "CreateAnalyticsDashboardRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceConflictException, ResourceNotFoundException, ThrottlingException],
+      idempotency_token: true
+
+    # Creates an analytics widget for the specified Connect Customer
+    # instance. A widget defines the metrics, groupings, data segments,
+    # filters, and presentation of a visualization. You can link a saved
+    # widget from one or more dashboards.
+    rest_operation create_analytics_widget, "CreateAnalyticsWidget", ::AWS::Connect::CreateAnalyticsWidgetRequest, ::AWS::Connect::CreateAnalyticsWidgetResponse, "PUT", "/analytics-widgets/{InstanceId}", path_shape: "CreateAnalyticsWidgetRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, LimitExceededException, ResourceConflictException, ResourceNotFoundException, ThrottlingException],
+      idempotency_token: true
+
     # Creates an attached file for a completed voice contact by copying a
     # recording from a source S3 URI into Connect Customer managed storage.
     # Use this API to attach voice recordings to contacts for downstream
@@ -573,7 +592,7 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [DuplicateResourceException, InternalServiceException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException]
 
-    # Creates an hours of operation override in an Connect Customer hours of
+    # Creates an hours of operation override in a Connect Customer hours of
     # operation resource.
     rest_operation create_hours_of_operation_override, "CreateHoursOfOperationOverride", ::AWS::Connect::CreateHoursOfOperationOverrideRequest, ::AWS::Connect::CreateHoursOfOperationOverrideResponse, "PUT", "/hours-of-operations/{InstanceId}/{HoursOfOperationId}/overrides", path_shape: "CreateHoursOfOperationOverrideRequest",
       body: input.to_json, content_type: "application/json",
@@ -582,12 +601,12 @@ module AWS::Connect
     # This API is in preview release for Connect Customer and is subject to
     # change.
     #
-    # Initiates an Connect Customer instance with all the supported channels
+    # Initiates a Connect Customer instance with all the supported channels
     # enabled. It does not attach any storage, such as Amazon Simple Storage
     # Service (Amazon S3) or Amazon Kinesis. It also does not allow for any
     # configurations on features, such as Contact Lens for Connect Customer.
     #
-    # For more information, see [Create an Connect Customer
+    # For more information, see [Create a Connect Customer
     # instance](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-instances.html)
     # in the *Connect Customer Administrator Guide*.
     #
@@ -602,7 +621,7 @@ module AWS::Connect
       errors: [InternalServiceException, InvalidRequestException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException],
       idempotency_token: true
 
-    # Creates an Amazon Web Services resource association with an Connect
+    # Creates an Amazon Web Services resource association with a Connect
     # Customer instance.
     rest_operation create_integration_association, "CreateIntegrationAssociation", ::AWS::Connect::CreateIntegrationAssociationRequest, ::AWS::Connect::CreateIntegrationAssociationResponse, "PUT", "/instance/{InstanceId}/integration-associations", path_shape: "CreateIntegrationAssociationRequest",
       body: input.to_json, content_type: "application/json",
@@ -765,8 +784,8 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, DuplicateResourceException, IdempotencyException, InternalServiceException, InvalidParameterException, InvalidRequestException, InvalidTestCaseException, LimitExceededException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException]
 
-    # Creates a traffic distribution group given an Connect Customer
-    # instance that has been replicated.
+    # Creates a traffic distribution group given a Connect Customer instance
+    # that has been replicated.
     #
     # **Note:**
     #
@@ -899,6 +918,17 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
+    # Deletes an analytics dashboard from the specified Connect Customer
+    # instance.
+    rest_operation delete_analytics_dashboard, "DeleteAnalyticsDashboard", ::AWS::Connect::DeleteAnalyticsDashboardRequest, ::AWS::Connect::DeleteAnalyticsDashboardResponse, "DELETE", "/analytics-dashboards/{InstanceId}/{DashboardId}", path_shape: "DeleteAnalyticsDashboardRequest",
+      errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceConflictException, ResourceNotFoundException, ThrottlingException]
+
+    # Deletes an analytics widget from the specified Connect Customer
+    # instance. This operation fails with `ResourceInUseException` if the
+    # widget is linked from a dashboard.
+    rest_operation delete_analytics_widget, "DeleteAnalyticsWidget", ::AWS::Connect::DeleteAnalyticsWidgetRequest, ::AWS::Connect::DeleteAnalyticsWidgetResponse, "DELETE", "/analytics-widgets/{InstanceId}/{WidgetId}", path_shape: "DeleteAnalyticsWidgetRequest",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceInUseException, ResourceNotFoundException, ThrottlingException]
+
     # Deletes an attached file along with the underlying S3 Object.
     #
     # **Important:**
@@ -993,7 +1023,7 @@ module AWS::Connect
     rest_operation delete_hours_of_operation, "DeleteHoursOfOperation", ::AWS::Connect::DeleteHoursOfOperationRequest, nil, "DELETE", "/hours-of-operations/{InstanceId}/{HoursOfOperationId}", return_type: Nil, path_shape: "DeleteHoursOfOperationRequest",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Deletes an hours of operation override in an Connect Customer hours of
+    # Deletes an hours of operation override in a Connect Customer hours of
     # operation resource.
     rest_operation delete_hours_of_operation_override, "DeleteHoursOfOperationOverride", ::AWS::Connect::DeleteHoursOfOperationOverrideRequest, nil, "DELETE", "/hours-of-operations/{InstanceId}/{HoursOfOperationId}/overrides/{HoursOfOperationOverrideId}", return_type: Nil, path_shape: "DeleteHoursOfOperationOverrideRequest",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
@@ -1016,7 +1046,7 @@ module AWS::Connect
       errors: [InternalServiceException, InvalidRequestException, ResourceNotFoundException],
       idempotency_token: true
 
-    # Deletes an Amazon Web Services resource association from an Connect
+    # Deletes an Amazon Web Services resource association from a Connect
     # Customer instance. The association must not have any use cases
     # associated with it.
     rest_operation delete_integration_association, "DeleteIntegrationAssociation", ::AWS::Connect::DeleteIntegrationAssociationRequest, nil, "DELETE", "/instance/{InstanceId}/integration-associations/{IntegrationAssociationId}", return_type: Nil, path_shape: "DeleteIntegrationAssociationRequest",
@@ -1168,6 +1198,16 @@ module AWS::Connect
     # Describes an agent status.
     rest_operation describe_agent_status, "DescribeAgentStatus", ::AWS::Connect::DescribeAgentStatusRequest, ::AWS::Connect::DescribeAgentStatusResponse, "GET", "/agent-status/{InstanceId}/{AgentStatusId}", path_shape: "DescribeAgentStatusRequest",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
+
+    # Retrieves the full definition of an analytics dashboard in the
+    # specified Connect Customer instance.
+    rest_operation describe_analytics_dashboard, "DescribeAnalyticsDashboard", ::AWS::Connect::DescribeAnalyticsDashboardRequest, ::AWS::Connect::DescribeAnalyticsDashboardResponse, "GET", "/analytics-dashboards/{InstanceId}/{DashboardId}", path_shape: "DescribeAnalyticsDashboardRequest",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
+
+    # Retrieves the full definition of an analytics widget in the specified
+    # Connect Customer instance.
+    rest_operation describe_analytics_widget, "DescribeAnalyticsWidget", ::AWS::Connect::DescribeAnalyticsWidgetRequest, ::AWS::Connect::DescribeAnalyticsWidgetResponse, "GET", "/analytics-widgets/{InstanceId}/{WidgetId}", path_shape: "DescribeAnalyticsWidgetRequest",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
     # Describes the attached files configuration for the specified Connect
     # Customer instance and attachment scope.
@@ -1463,7 +1503,7 @@ module AWS::Connect
     # `$SAVED` needs to be supplied if a view is unpublished.
     #
     # The view identifier can contain an optional qualifier, for example,
-    # `:$SAVED`, which is either an actual version number or an Connect
+    # `:$SAVED`, which is either an actual version number or a Connect
     # Customer managed qualifier `$SAVED | $LATEST`. If it is not supplied,
     # then `$LATEST` is assumed for customer managed views and an error is
     # returned if there is no published content available. Version 1 is
@@ -1505,11 +1545,11 @@ module AWS::Connect
       errors: [InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException],
       idempotency_token: true
 
-    # Removes the alias association between two email addresses in an
-    # Connect Customer instance. After disassociation, emails sent to the
-    # former alias email address are no longer forwarded to the primary
-    # email address. Both email addresses continue to exist independently
-    # and can receive emails directly.
+    # Removes the alias association between two email addresses in a Connect
+    # Customer instance. After disassociation, emails sent to the former
+    # alias email address are no longer forwarded to the primary email
+    # address. Both email addresses continue to exist independently and can
+    # receive emails directly.
     #
     # **Use cases**
     #
@@ -1550,7 +1590,7 @@ module AWS::Connect
     #
     # - [AssociateEmailAddressAlias](https://docs.aws.amazon.com/connect/latest/APIReference/API_AssociateEmailAddressAlias.html):
     #   Associates an email address alias with an existing email address in
-    #   an Connect Customer instance.
+    #   a Connect Customer instance.
     # - [DescribeEmailAddress](https://docs.aws.amazon.com/connect/latest/APIReference/API_DescribeEmailAddress.html):
     #   View current alias configurations for an email address.
     # - [SearchEmailAddresses](https://docs.aws.amazon.com/connect/latest/APIReference/API_SearchEmailAddresses.html):
@@ -1925,7 +1965,7 @@ module AWS::Connect
       errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
     # Imports a claimed phone number from an external service, such as
-    # Amazon Web Services End User Messaging, into an Connect Customer
+    # Amazon Web Services End User Messaging, into a Connect Customer
     # instance. You can call this API only in the same Amazon Web Services
     # Region where the Connect Customer instance was created.
     #
@@ -1967,6 +2007,12 @@ module AWS::Connect
     rest_operation list_agent_statuses, "ListAgentStatuses", ::AWS::Connect::ListAgentStatusRequest, ::AWS::Connect::ListAgentStatusResponse, "GET", "/agent-status/{InstanceId}", path_shape: "ListAgentStatusRequest",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
+    # Retrieves a paginated list of analytics dashboard summaries for the
+    # specified Connect Customer instance. Use pagination to ensure that the
+    # operation returns quickly and successfully.
+    rest_operation list_analytics_dashboards, "ListAnalyticsDashboards", ::AWS::Connect::ListAnalyticsDashboardsRequest, ::AWS::Connect::ListAnalyticsDashboardsResponse, "GET", "/analytics-dashboards/{InstanceId}", path_shape: "ListAnalyticsDashboardsRequest",
+      errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
+
     # Lists the association status of requested dataset ID for a given
     # Connect Customer instance.
     rest_operation list_analytics_data_associations, "ListAnalyticsDataAssociations", ::AWS::Connect::ListAnalyticsDataAssociationsRequest, ::AWS::Connect::ListAnalyticsDataAssociationsResponse, "GET", "/analytics-data/instance/{InstanceId}/association", path_shape: "ListAnalyticsDataAssociationsRequest",
@@ -1976,6 +2022,12 @@ module AWS::Connect
     # Connect Customer instance.
     rest_operation list_analytics_data_lake_data_sets, "ListAnalyticsDataLakeDataSets", ::AWS::Connect::ListAnalyticsDataLakeDataSetsRequest, ::AWS::Connect::ListAnalyticsDataLakeDataSetsResponse, "GET", "/analytics-data/instance/{InstanceId}/datasets", path_shape: "ListAnalyticsDataLakeDataSetsRequest",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
+
+    # Retrieves a paginated list of analytics widget summaries for the
+    # specified Connect Customer instance. Use pagination to ensure that the
+    # operation returns quickly and successfully.
+    rest_operation list_analytics_widgets, "ListAnalyticsWidgets", ::AWS::Connect::ListAnalyticsWidgetsRequest, ::AWS::Connect::ListAnalyticsWidgetsResponse, "GET", "/analytics-widgets/{InstanceId}", path_shape: "ListAnalyticsWidgetsRequest",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
     # This API is in preview release for Connect Customer and is subject to
     # change.
@@ -2564,7 +2616,7 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Releases a phone number previously claimed to an Connect Customer
+    # Releases a phone number previously claimed to a Connect Customer
     # instance or traffic distribution group. You can call this API only in
     # the Amazon Web Services Region where the number was claimed.
     #
@@ -2599,11 +2651,11 @@ module AWS::Connect
       errors: [AccessDeniedException, IdempotencyException, InternalServiceException, InvalidParameterException, ResourceInUseException, ResourceNotFoundException, ThrottlingException],
       idempotency_token: true
 
-    # Replicates an Connect Customer instance in the specified Amazon Web
+    # Replicates a Connect Customer instance in the specified Amazon Web
     # Services Region and copies configuration information for Connect
     # Customer resources across Amazon Web Services Regions.
     #
-    # For more information about replicating an Connect Customer instance,
+    # For more information about replicating a Connect Customer instance,
     # see [Create a replica of your existing Connect Customer
     # instance](https://docs.aws.amazon.com/connect/latest/adminguide/create-replica-connect-instance.html)
     # in the *Connect Customer Administrator Guide*.
@@ -2628,11 +2680,27 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidActiveRegionException, InvalidRequestException, ResourceNotFoundException]
 
-    # Searches AgentStatuses in an Connect Customer instance, with optional
+    # Searches AgentStatuses in a Connect Customer instance, with optional
     # filtering.
     rest_operation search_agent_statuses, "SearchAgentStatuses", ::AWS::Connect::SearchAgentStatusesRequest, ::AWS::Connect::SearchAgentStatusesResponse, "POST", "/search-agent-statuses",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
+
+    # Searches for analytics dashboards in the specified Connect Customer
+    # instance using search criteria and optional tag-based filters. Use
+    # pagination to ensure that the operation returns quickly and
+    # successfully.
+    rest_operation search_analytics_dashboards, "SearchAnalyticsDashboards", ::AWS::Connect::SearchAnalyticsDashboardsRequest, ::AWS::Connect::SearchAnalyticsDashboardsResponse, "POST", "/search-analytics-dashboards",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
+
+    # Searches for analytics widgets in the specified Connect Customer
+    # instance using search criteria and optional tag-based filters. Use
+    # pagination to ensure that the operation returns quickly and
+    # successfully.
+    rest_operation search_analytics_widgets, "SearchAnalyticsWidgets", ::AWS::Connect::SearchAnalyticsWidgetsRequest, ::AWS::Connect::SearchAnalyticsWidgetsResponse, "POST", "/search-analytics-widgets",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
     # Searches for available phone numbers that you can claim to your
     # Connect Customer instance or traffic distribution group. If the
@@ -2643,7 +2711,7 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, ThrottlingException]
 
-    # Searches contact evaluations in an Connect Customer instance, with
+    # Searches contact evaluations in a Connect Customer instance, with
     # optional filtering.
     #
     # **Use cases**
@@ -2667,19 +2735,19 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches the flow modules in an Connect Customer instance, with
+    # Searches the flow modules in a Connect Customer instance, with
     # optional filtering.
     rest_operation search_contact_flow_modules, "SearchContactFlowModules", ::AWS::Connect::SearchContactFlowModulesRequest, ::AWS::Connect::SearchContactFlowModulesResponse, "POST", "/search-contact-flow-modules",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches the flows in an Connect Customer instance, with optional
+    # Searches the flows in a Connect Customer instance, with optional
     # filtering.
     rest_operation search_contact_flows, "SearchContactFlows", ::AWS::Connect::SearchContactFlowsRequest, ::AWS::Connect::SearchContactFlowsResponse, "POST", "/search-contact-flows",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches contacts in an Connect Customer instance.
+    # Searches contacts in a Connect Customer instance.
     rest_operation search_contacts, "SearchContacts", ::AWS::Connect::SearchContactsRequest, ::AWS::Connect::SearchContactsResponse, "POST", "/search-contacts",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException],
@@ -2699,7 +2767,7 @@ module AWS::Connect
       errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException],
       traits: {response_contains_sensitive: true}
 
-    # Searches evaluation forms in an Connect Customer instance, with
+    # Searches evaluation forms in a Connect Customer instance, with
     # optional filtering.
     #
     # **Use cases**
@@ -2730,7 +2798,7 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches the hours of operation in an Connect Customer instance, with
+    # Searches the hours of operation in a Connect Customer instance, with
     # optional filtering.
     rest_operation search_hours_of_operations, "SearchHoursOfOperations", ::AWS::Connect::SearchHoursOfOperationsRequest, ::AWS::Connect::SearchHoursOfOperationsResponse, "POST", "/search-hours-of-operations",
       body: input.to_json, content_type: "application/json",
@@ -2775,31 +2843,31 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches prompts in an Connect Customer instance, with optional
+    # Searches prompts in a Connect Customer instance, with optional
     # filtering.
     rest_operation search_prompts, "SearchPrompts", ::AWS::Connect::SearchPromptsRequest, ::AWS::Connect::SearchPromptsResponse, "POST", "/search-prompts",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches queues in an Connect Customer instance, with optional
+    # Searches queues in a Connect Customer instance, with optional
     # filtering.
     rest_operation search_queues, "SearchQueues", ::AWS::Connect::SearchQueuesRequest, ::AWS::Connect::SearchQueuesResponse, "POST", "/search-queues",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches quick connects in an Connect Customer instance, with optional
+    # Searches quick connects in a Connect Customer instance, with optional
     # filtering.
     rest_operation search_quick_connects, "SearchQuickConnects", ::AWS::Connect::SearchQuickConnectsRequest, ::AWS::Connect::SearchQuickConnectsResponse, "POST", "/search-quick-connects",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches tags used in an Connect Customer instance using optional
+    # Searches tags used in a Connect Customer instance using optional
     # search criteria.
     rest_operation search_resource_tags, "SearchResourceTags", ::AWS::Connect::SearchResourceTagsRequest, ::AWS::Connect::SearchResourceTagsResponse, "POST", "/search-resource-tags",
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, MaximumResultReturnedException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches routing profiles in an Connect Customer instance, with
+    # Searches routing profiles in a Connect Customer instance, with
     # optional filtering.
     #
     # **Note:**
@@ -2813,13 +2881,13 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches rules in an Connect Customer instance, with optional
+    # Searches rules in a Connect Customer instance, with optional
     # filtering.
     rest_operation search_rules, "SearchRules", ::AWS::Connect::SearchRulesRequest, ::AWS::Connect::SearchRulesResponse, "POST", "/search-rules",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches security profiles in an Connect Customer instance, with
+    # Searches security profiles in a Connect Customer instance, with
     # optional filtering.
     #
     # For information about security profiles, see [Security
@@ -2839,7 +2907,7 @@ module AWS::Connect
       errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException],
       traits: {response_contains_sensitive: true}
 
-    # Searches UserHierarchyGroups in an Connect Customer instance, with
+    # Searches UserHierarchyGroups in a Connect Customer instance, with
     # optional filtering.
     #
     # **Important:**
@@ -2851,7 +2919,7 @@ module AWS::Connect
       body: input.to_json, content_type: "application/json",
       errors: [InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
-    # Searches users in an Connect Customer instance, with optional
+    # Searches users in a Connect Customer instance, with optional
     # filtering.
     #
     # **Note:**
@@ -3262,7 +3330,14 @@ module AWS::Connect
     # - EXTERNAL_OUTBOUND
     # - MONITOR
     #
-    # Chat and task contacts can be terminated in any state, regardless of
+    # For voice contacts that use these initiation methods, `StopContact`
+    # returns `InvalidRequestException`. If the contact has already
+    # disconnected, `StopContact` may result in receiving its contact record
+    # more than once. For more information, see *Important things to know*
+    # in [Data model for contact
+    # records](https://docs.aws.amazon.com/connect/latest/adminguide/ctr-data-model.html).
+    #
+    # You can end chat and task contacts in any state, regardless of
     # initiation method.
     rest_operation stop_contact, "StopContact", ::AWS::Connect::StopContactRequest, ::AWS::Connect::StopContactResponse, "POST", "/contact/stop",
       body: input.to_json, content_type: "application/json",
@@ -3389,6 +3464,36 @@ module AWS::Connect
     rest_operation update_agent_status, "UpdateAgentStatus", ::AWS::Connect::UpdateAgentStatusRequest, nil, "POST", "/agent-status/{InstanceId}/{AgentStatusId}", return_type: Nil, path_shape: "UpdateAgentStatusRequest",
       body: input.to_json, content_type: "application/json",
       errors: [DuplicateResourceException, InternalServiceException, InvalidParameterException, InvalidRequestException, LimitExceededException, ResourceNotFoundException, ThrottlingException]
+
+    # Updates the content of an analytics dashboard in the specified Connect
+    # Customer instance: its data segments, filters, filter options,
+    # template, and widgets. To update the name, description, status, or
+    # owner, use `UpdateAnalyticsDashboardMetadata`.
+    rest_operation update_analytics_dashboard_content, "UpdateAnalyticsDashboardContent", ::AWS::Connect::UpdateAnalyticsDashboardContentRequest, ::AWS::Connect::UpdateAnalyticsDashboardContentResponse, "POST", "/analytics-dashboards/{InstanceId}/{DashboardId}/content", path_shape: "UpdateAnalyticsDashboardContentRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceConflictException, ResourceNotFoundException, ThrottlingException]
+
+    # Updates the name, description, status, and owner of an analytics
+    # dashboard in the specified Connect Customer instance. To update the
+    # widgets, filters, or data segments, use
+    # `UpdateAnalyticsDashboardContent`.
+    rest_operation update_analytics_dashboard_metadata, "UpdateAnalyticsDashboardMetadata", ::AWS::Connect::UpdateAnalyticsDashboardMetadataRequest, ::AWS::Connect::UpdateAnalyticsDashboardMetadataResponse, "POST", "/analytics-dashboards/{InstanceId}/{DashboardId}/metadata", path_shape: "UpdateAnalyticsDashboardMetadataRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, DuplicateResourceException, InternalServiceException, InvalidParameterException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
+
+    # Updates the presentation and metric configuration of an analytics
+    # widget in the specified Connect Customer instance. To update the name,
+    # description, or status, use `UpdateAnalyticsWidgetMetadata`.
+    rest_operation update_analytics_widget_content, "UpdateAnalyticsWidgetContent", ::AWS::Connect::UpdateAnalyticsWidgetContentRequest, ::AWS::Connect::UpdateAnalyticsWidgetContentResponse, "POST", "/analytics-widgets/{InstanceId}/{WidgetId}/content", path_shape: "UpdateAnalyticsWidgetContentRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, InternalServiceException, InvalidRequestException, ResourceConflictException, ResourceNotFoundException, ThrottlingException]
+
+    # Updates the name, description, and status of an analytics widget in
+    # the specified Connect Customer instance. To update the presentation or
+    # the metrics, use `UpdateAnalyticsWidgetContent`.
+    rest_operation update_analytics_widget_metadata, "UpdateAnalyticsWidgetMetadata", ::AWS::Connect::UpdateAnalyticsWidgetMetadataRequest, ::AWS::Connect::UpdateAnalyticsWidgetMetadataResponse, "POST", "/analytics-widgets/{InstanceId}/{WidgetId}/metadata", path_shape: "UpdateAnalyticsWidgetMetadataRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, DuplicateResourceException, InternalServiceException, InvalidRequestException, ResourceNotFoundException, ThrottlingException]
 
     # Updates the attached files configuration for the specified Connect
     # Customer instance and attachment scope.
@@ -4186,6 +4291,34 @@ module AWS::Connect
     end
 
     define_kwargs_overload(:list_agent_statuses_each_item, ListAgentStatusRequest, ::Iterator(AgentStatusSummary))
+
+    def list_analytics_dashboards_pages(input : ListAnalyticsDashboardsRequest) : ::Iterator(ListAnalyticsDashboardsResponse)
+      Paginators::ListAnalyticsDashboards.new(self, input)
+    end
+
+    define_kwargs_overload(:list_analytics_dashboards_pages, ListAnalyticsDashboardsRequest, ::Iterator(ListAnalyticsDashboardsResponse))
+
+    def list_analytics_dashboards_each_item(input : ListAnalyticsDashboardsRequest) : ::Iterator(AnalyticsDashboardSummary)
+      list_analytics_dashboards_pages(input).flat_map do |page|
+        page.dashboard_summary_list || ::Array(AnalyticsDashboardSummary?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_analytics_dashboards_each_item, ListAnalyticsDashboardsRequest, ::Iterator(AnalyticsDashboardSummary))
+
+    def list_analytics_widgets_pages(input : ListAnalyticsWidgetsRequest) : ::Iterator(ListAnalyticsWidgetsResponse)
+      Paginators::ListAnalyticsWidgets.new(self, input)
+    end
+
+    define_kwargs_overload(:list_analytics_widgets_pages, ListAnalyticsWidgetsRequest, ::Iterator(ListAnalyticsWidgetsResponse))
+
+    def list_analytics_widgets_each_item(input : ListAnalyticsWidgetsRequest) : ::Iterator(AnalyticsWidgetSummary)
+      list_analytics_widgets_pages(input).flat_map do |page|
+        page.widget_summary_list || ::Array(AnalyticsWidgetSummary?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_analytics_widgets_each_item, ListAnalyticsWidgetsRequest, ::Iterator(AnalyticsWidgetSummary))
 
     def list_approved_origins_pages(input : ListApprovedOriginsRequest) : ::Iterator(ListApprovedOriginsResponse)
       Paginators::ListApprovedOrigins.new(self, input)
@@ -5097,6 +5230,34 @@ module AWS::Connect
 
     define_kwargs_overload(:search_agent_statuses_each_item, SearchAgentStatusesRequest, ::Iterator(AgentStatus))
 
+    def search_analytics_dashboards_pages(input : SearchAnalyticsDashboardsRequest) : ::Iterator(SearchAnalyticsDashboardsResponse)
+      Paginators::SearchAnalyticsDashboards.new(self, input)
+    end
+
+    define_kwargs_overload(:search_analytics_dashboards_pages, SearchAnalyticsDashboardsRequest, ::Iterator(SearchAnalyticsDashboardsResponse))
+
+    def search_analytics_dashboards_each_item(input : SearchAnalyticsDashboardsRequest) : ::Iterator(AnalyticsDashboardDefinition)
+      search_analytics_dashboards_pages(input).flat_map do |page|
+        page.dashboards || ::Array(AnalyticsDashboardDefinition?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:search_analytics_dashboards_each_item, SearchAnalyticsDashboardsRequest, ::Iterator(AnalyticsDashboardDefinition))
+
+    def search_analytics_widgets_pages(input : SearchAnalyticsWidgetsRequest) : ::Iterator(SearchAnalyticsWidgetsResponse)
+      Paginators::SearchAnalyticsWidgets.new(self, input)
+    end
+
+    define_kwargs_overload(:search_analytics_widgets_pages, SearchAnalyticsWidgetsRequest, ::Iterator(SearchAnalyticsWidgetsResponse))
+
+    def search_analytics_widgets_each_item(input : SearchAnalyticsWidgetsRequest) : ::Iterator(AnalyticsWidgetDefinition)
+      search_analytics_widgets_pages(input).flat_map do |page|
+        page.widgets || ::Array(AnalyticsWidgetDefinition?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:search_analytics_widgets_each_item, SearchAnalyticsWidgetsRequest, ::Iterator(AnalyticsWidgetDefinition))
+
     def search_available_phone_numbers_pages(input : SearchAvailablePhoneNumbersRequest) : ::Iterator(SearchAvailablePhoneNumbersResponse)
       Paginators::SearchAvailablePhoneNumbers.new(self, input)
     end
@@ -5452,6 +5613,8 @@ module AWS::Connect
       {name: :claim_phone_number, input: ClaimPhoneNumberRequest, output: ClaimPhoneNumberResponse, kind: :request},
       {name: :complete_attached_file_upload, input: CompleteAttachedFileUploadRequest, output: CompleteAttachedFileUploadResponse, kind: :request},
       {name: :create_agent_status, input: CreateAgentStatusRequest, output: CreateAgentStatusResponse, kind: :request},
+      {name: :create_analytics_dashboard, input: CreateAnalyticsDashboardRequest, output: CreateAnalyticsDashboardResponse, kind: :request},
+      {name: :create_analytics_widget, input: CreateAnalyticsWidgetRequest, output: CreateAnalyticsWidgetResponse, kind: :request},
       {name: :create_attached_file, input: CreateAttachedFileRequest, output: CreateAttachedFileResponse, kind: :request},
       {name: :create_auth_code, input: CreateAuthCodeRequest, output: CreateAuthCodeResponse, kind: :request},
       {name: :create_contact, input: CreateContactRequest, output: CreateContactResponse, kind: :request},
@@ -5495,6 +5658,8 @@ module AWS::Connect
       {name: :create_workspace_page, input: CreateWorkspacePageRequest, output: CreateWorkspacePageResponse, kind: :request},
       {name: :deactivate_evaluation_form, input: DeactivateEvaluationFormRequest, output: DeactivateEvaluationFormResponse, kind: :request},
       {name: :delete_all_entity_sessions, input: DeleteAllEntitySessionsRequest, output: DeleteAllEntitySessionsResponse, kind: :request},
+      {name: :delete_analytics_dashboard, input: DeleteAnalyticsDashboardRequest, output: DeleteAnalyticsDashboardResponse, kind: :request},
+      {name: :delete_analytics_widget, input: DeleteAnalyticsWidgetRequest, output: DeleteAnalyticsWidgetResponse, kind: :request},
       {name: :delete_attached_file, input: DeleteAttachedFileRequest, output: DeleteAttachedFileResponse, kind: :request},
       {name: :delete_contact_data, input: DeleteContactDataRequest, output: DeleteContactDataResponse, kind: :request},
       {name: :delete_contact_evaluation, input: DeleteContactEvaluationRequest, output: Nil, kind: :request},
@@ -5537,6 +5702,8 @@ module AWS::Connect
       {name: :delete_workspace_media, input: DeleteWorkspaceMediaRequest, output: DeleteWorkspaceMediaResponse, kind: :request},
       {name: :delete_workspace_page, input: DeleteWorkspacePageRequest, output: DeleteWorkspacePageResponse, kind: :request},
       {name: :describe_agent_status, input: DescribeAgentStatusRequest, output: DescribeAgentStatusResponse, kind: :request},
+      {name: :describe_analytics_dashboard, input: DescribeAnalyticsDashboardRequest, output: DescribeAnalyticsDashboardResponse, kind: :request},
+      {name: :describe_analytics_widget, input: DescribeAnalyticsWidgetRequest, output: DescribeAnalyticsWidgetResponse, kind: :request},
       {name: :describe_attached_files_configuration, input: DescribeAttachedFilesConfigurationRequest, output: DescribeAttachedFilesConfigurationResponse, kind: :request},
       {name: :describe_authentication_profile, input: DescribeAuthenticationProfileRequest, output: DescribeAuthenticationProfileResponse, kind: :request},
       {name: :describe_contact, input: DescribeContactRequest, output: DescribeContactResponse, kind: :request},
@@ -5612,8 +5779,10 @@ module AWS::Connect
       {name: :import_phone_number, input: ImportPhoneNumberRequest, output: ImportPhoneNumberResponse, kind: :request},
       {name: :import_workspace_media, input: ImportWorkspaceMediaRequest, output: ImportWorkspaceMediaResponse, kind: :request},
       {name: :list_agent_statuses, input: ListAgentStatusRequest, output: ListAgentStatusResponse, kind: :request},
+      {name: :list_analytics_dashboards, input: ListAnalyticsDashboardsRequest, output: ListAnalyticsDashboardsResponse, kind: :request},
       {name: :list_analytics_data_associations, input: ListAnalyticsDataAssociationsRequest, output: ListAnalyticsDataAssociationsResponse, kind: :request},
       {name: :list_analytics_data_lake_data_sets, input: ListAnalyticsDataLakeDataSetsRequest, output: ListAnalyticsDataLakeDataSetsResponse, kind: :request},
+      {name: :list_analytics_widgets, input: ListAnalyticsWidgetsRequest, output: ListAnalyticsWidgetsResponse, kind: :request},
       {name: :list_approved_origins, input: ListApprovedOriginsRequest, output: ListApprovedOriginsResponse, kind: :request},
       {name: :list_associated_contacts, input: ListAssociatedContactsRequest, output: ListAssociatedContactsResponse, kind: :request},
       {name: :list_attached_files_configurations, input: ListAttachedFilesConfigurationsRequest, output: ListAttachedFilesConfigurationsResponse, kind: :request},
@@ -5694,6 +5863,8 @@ module AWS::Connect
       {name: :resume_contact, input: ResumeContactRequest, output: ResumeContactResponse, kind: :request},
       {name: :resume_contact_recording, input: ResumeContactRecordingRequest, output: ResumeContactRecordingResponse, kind: :request},
       {name: :search_agent_statuses, input: SearchAgentStatusesRequest, output: SearchAgentStatusesResponse, kind: :request},
+      {name: :search_analytics_dashboards, input: SearchAnalyticsDashboardsRequest, output: SearchAnalyticsDashboardsResponse, kind: :request},
+      {name: :search_analytics_widgets, input: SearchAnalyticsWidgetsRequest, output: SearchAnalyticsWidgetsResponse, kind: :request},
       {name: :search_available_phone_numbers, input: SearchAvailablePhoneNumbersRequest, output: SearchAvailablePhoneNumbersResponse, kind: :request},
       {name: :search_contact_evaluations, input: SearchContactEvaluationsRequest, output: SearchContactEvaluationsResponse, kind: :request},
       {name: :search_contact_flow_modules, input: SearchContactFlowModulesRequest, output: SearchContactFlowModulesResponse, kind: :request},
@@ -5754,6 +5925,10 @@ module AWS::Connect
       {name: :untag_contact, input: UntagContactRequest, output: UntagContactResponse, kind: :request},
       {name: :untag_resource, input: UntagResourceRequest, output: Nil, kind: :request},
       {name: :update_agent_status, input: UpdateAgentStatusRequest, output: Nil, kind: :request},
+      {name: :update_analytics_dashboard_content, input: UpdateAnalyticsDashboardContentRequest, output: UpdateAnalyticsDashboardContentResponse, kind: :request},
+      {name: :update_analytics_dashboard_metadata, input: UpdateAnalyticsDashboardMetadataRequest, output: UpdateAnalyticsDashboardMetadataResponse, kind: :request},
+      {name: :update_analytics_widget_content, input: UpdateAnalyticsWidgetContentRequest, output: UpdateAnalyticsWidgetContentResponse, kind: :request},
+      {name: :update_analytics_widget_metadata, input: UpdateAnalyticsWidgetMetadataRequest, output: UpdateAnalyticsWidgetMetadataResponse, kind: :request},
       {name: :update_attached_files_configuration, input: UpdateAttachedFilesConfigurationRequest, output: UpdateAttachedFilesConfigurationResponse, kind: :request},
       {name: :update_authentication_profile, input: UpdateAuthenticationProfileRequest, output: Nil, kind: :request},
       {name: :update_contact, input: UpdateContactRequest, output: UpdateContactResponse, kind: :request},

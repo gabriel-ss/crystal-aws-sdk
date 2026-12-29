@@ -41,43 +41,51 @@ module AWS::Account
     __ret_put_contact_information : Nil = __client.put_contact_information(__in_put_contact_information)
     __kw_op7_contact_information = uninitialized ContactInformation
     __client.put_contact_information(contact_information: __kw_op7_contact_information)
+    __in_delete_mpa_configuration = uninitialized DeleteMpaConfigurationRequest
+    __ret_delete_mpa_configuration : DeleteMpaConfigurationResponse = __client.delete_mpa_configuration(__in_delete_mpa_configuration)
+    __client.delete_mpa_configuration
+    __in_get_mpa_configuration = uninitialized GetMpaConfigurationRequest
+    __ret_get_mpa_configuration : GetMpaConfigurationResponse = __client.get_mpa_configuration(__in_get_mpa_configuration)
+    __client.get_mpa_configuration
+    __in_put_mpa_configuration = uninitialized PutMpaConfigurationRequest
+    __ret_put_mpa_configuration : PutMpaConfigurationResponse = __client.put_mpa_configuration(__in_put_mpa_configuration)
+    __kw_op10_mpa_approval_team_arn = uninitialized ::String
+    __kw_op10_protected_actions_version = uninitialized (ProtectedActionsVersion | ::String)
+    __client.put_mpa_configuration(mpa_approval_team_arn: __kw_op10_mpa_approval_team_arn, protected_actions_version: __kw_op10_protected_actions_version)
     __in_send_phone_number_verification = uninitialized SendPhoneNumberVerificationRequest
     __ret_send_phone_number_verification : SendPhoneNumberVerificationResponse = __client.send_phone_number_verification(__in_send_phone_number_verification)
     __client.send_phone_number_verification
     __in_verify_phone_number = uninitialized VerifyPhoneNumberRequest
     __ret_verify_phone_number : VerifyPhoneNumberResponse = __client.verify_phone_number(__in_verify_phone_number)
-    __kw_op9_otp = uninitialized ::String
-    __client.verify_phone_number(otp: __kw_op9_otp)
+    __kw_op12_otp = uninitialized ::String
+    __client.verify_phone_number(otp: __kw_op12_otp)
     __in_accept_primary_email_update = uninitialized AcceptPrimaryEmailUpdateRequest
     __ret_accept_primary_email_update : AcceptPrimaryEmailUpdateResponse = __client.accept_primary_email_update(__in_accept_primary_email_update)
-    __kw_op10_account_id = uninitialized ::String
-    __kw_op10_primary_email = uninitialized ::String
-    __kw_op10_otp = uninitialized ::String
-    __client.accept_primary_email_update(account_id: __kw_op10_account_id, primary_email: __kw_op10_primary_email, otp: __kw_op10_otp)
+    __kw_op13_primary_email = uninitialized ::String
+    __kw_op13_otp = uninitialized ::String
+    __client.accept_primary_email_update(primary_email: __kw_op13_primary_email, otp: __kw_op13_otp)
     __in_get_primary_email = uninitialized GetPrimaryEmailRequest
     __ret_get_primary_email : GetPrimaryEmailResponse = __client.get_primary_email(__in_get_primary_email)
-    __kw_op11_account_id = uninitialized ::String
-    __client.get_primary_email(account_id: __kw_op11_account_id)
+    __client.get_primary_email
     __in_get_primary_email_update_status = uninitialized GetPrimaryEmailUpdateStatusRequest
     __ret_get_primary_email_update_status : GetPrimaryEmailUpdateStatusResponse = __client.get_primary_email_update_status(__in_get_primary_email_update_status)
     __client.get_primary_email_update_status
     __in_start_primary_email_update = uninitialized StartPrimaryEmailUpdateRequest
     __ret_start_primary_email_update : StartPrimaryEmailUpdateResponse = __client.start_primary_email_update(__in_start_primary_email_update)
-    __kw_op13_account_id = uninitialized ::String
-    __kw_op13_primary_email = uninitialized ::String
-    __client.start_primary_email_update(account_id: __kw_op13_account_id, primary_email: __kw_op13_primary_email)
+    __kw_op16_primary_email = uninitialized ::String
+    __client.start_primary_email_update(primary_email: __kw_op16_primary_email)
     __in_disable_region = uninitialized DisableRegionRequest
     __ret_disable_region : Nil = __client.disable_region(__in_disable_region)
-    __kw_op14_region_name = uninitialized ::String
-    __client.disable_region(region_name: __kw_op14_region_name)
+    __kw_op17_region_name = uninitialized ::String
+    __client.disable_region(region_name: __kw_op17_region_name)
     __in_enable_region = uninitialized EnableRegionRequest
     __ret_enable_region : Nil = __client.enable_region(__in_enable_region)
-    __kw_op15_region_name = uninitialized ::String
-    __client.enable_region(region_name: __kw_op15_region_name)
+    __kw_op18_region_name = uninitialized ::String
+    __client.enable_region(region_name: __kw_op18_region_name)
     __in_get_region_opt_status = uninitialized GetRegionOptStatusRequest
     __ret_get_region_opt_status : GetRegionOptStatusResponse = __client.get_region_opt_status(__in_get_region_opt_status)
-    __kw_op16_region_name = uninitialized ::String
-    __client.get_region_opt_status(region_name: __kw_op16_region_name)
+    __kw_op19_region_name = uninitialized ::String
+    __client.get_region_opt_status(region_name: __kw_op19_region_name)
     __in_list_regions = uninitialized ListRegionsRequest
     __ret_list_regions : ListRegionsResponse = __client.list_regions(__in_list_regions)
     __client.list_regions

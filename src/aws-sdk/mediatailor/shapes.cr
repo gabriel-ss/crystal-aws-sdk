@@ -1596,6 +1596,53 @@ module AWS::MediaTailor
     define_shape_methods
   end
 
+  ::AWS::Core.define_aws_enum(::AWS::MediaTailor::DashNodeFilter, DashNodeFilter,
+    {EventScte35Binary, "EVENT_SCTE_35_BINARY", ""},
+    {EventScte35SpliceInfo, "EVENT_SCTE_35_SPLICE_INFO", ""},
+  )
+
+  # Contains the settings that control how a `DASH_NODE_PROCESSOR` function
+  # evaluates nodes, including the runtime, node filter, optional run
+  # condition, and output expressions.
+  class DashNodeProcessorConfiguration
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The expression language used to evaluate expressions in the function
+    # configuration. The only supported value is `JSONATA`.
+    member runtime : (AWS::MediaTailor::RuntimeType | ::String), "Runtime", converter: AWS::MediaTailor::Converters::RuntimeType, required: true
+
+    # **Required.**
+    # A list of DASH node types used as the node filter for function
+    # evaluation. Currently supported values:
+    #
+    # - `EVENT_SCTE_35_BINARY` matches Event nodes in an EventStream whose
+    #   `schemeIdUri` is `urn:scte:scte35:2014:xml+bin`.
+    # - `EVENT_SCTE_35_SPLICE_INFO` matches Event nodes in an EventStream
+    #   whose `schemeIdUri` is `urn:scte:scte35:2013:xml`.
+    member node_filter : ::Array((AWS::MediaTailor::DashNodeFilter | ::String)), "NodeFilter", converter: ::JSON::ArrayConverter(AWS::MediaTailor::Converters::DashNodeFilter), required: true
+
+    # A map of output bindings that MediaTailor evaluates for each DASH node
+    # that matches `NodeFilter` and, when specified, passes `RunCondition`.
+    # The required `node` binding must return exactly one node action:
+    # `$updateNode`, `$removeNode`, or `$passthroughNode`. Optional
+    # `player_params.` bindings write strings, numbers, or booleans that
+    # persist for the player session. Optional `temp.` bindings hold any
+    # JSON value for the current invocation and are not persisted. For more
+    # information about expression syntax, see [JSONata expression
+    # reference](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-jsonata.html)
+    # in the *MediaTailor User Guide*.
+    member output : ::Hash(::String, ::String), "Output"
+
+    # JSONata expression that must evaluate to true for the processor to
+    # run.
+    member run_condition : ::String, "RunCondition"
+
+    define_shape_methods
+  end
+
   # Dash manifest configuration parameters.
   class DashPlaylistSettings
     include ::JSON::Serializable
@@ -2174,6 +2221,10 @@ module AWS::MediaTailor
     # The configuration for an `HLS_TAG_PROCESSOR` function.
     member hls_tag_processor_configuration : AWS::MediaTailor::HlsTagProcessorConfiguration, "HlsTagProcessorConfiguration"
 
+    # Provides the saved DASH node processor settings for this item in the
+    # `ListFunctions` response.
+    member dash_node_processor_configuration : AWS::MediaTailor::DashNodeProcessorConfiguration, "DashNodeProcessorConfiguration"
+
     # The tags assigned to the function. Tags are key-value pairs that you
     # can associate with Amazon resources to help with organization, access
     # control, and cost tracking. For more information, see [Tagging AWS
@@ -2222,6 +2273,7 @@ module AWS::MediaTailor
     {SequentialExecutor, "SEQUENTIAL_EXECUTOR", ""},
     {VastRequest, "VAST_REQUEST", ""},
     {HlsTagProcessor, "HLS_TAG_PROCESSOR", ""},
+    {DashNodeProcessor, "DASH_NODE_PROCESSOR", ""},
   )
 
   class GetChannelPolicyRequest
@@ -2349,6 +2401,10 @@ module AWS::MediaTailor
 
     # The configuration for an `HLS_TAG_PROCESSOR` function.
     member hls_tag_processor_configuration : AWS::MediaTailor::HlsTagProcessorConfiguration, "HlsTagProcessorConfiguration"
+
+    # Returns the saved DASH node processor settings for the requested
+    # function.
+    member dash_node_processor_configuration : AWS::MediaTailor::DashNodeProcessorConfiguration, "DashNodeProcessorConfiguration"
 
     # The tags assigned to the function. Tags are key-value pairs that you
     # can associate with Amazon resources to help with organization, access
@@ -3988,21 +4044,23 @@ module AWS::MediaTailor
     # The type of the function, which determines what the function can do at
     # runtime. Valid values:
     #
-    # - `CUSTOM_OUTPUT` – Evaluates expressions and produces output
-    #   bindings with no external calls.
-    # - `HTTP_REQUEST` – Makes an HTTP call to an external service and
+    # - `CUSTOM_OUTPUT` evaluates expressions and produces output bindings
+    #   with no external calls.
+    # - `HTTP_REQUEST` makes an HTTP call to an external service and
     #   evaluates output expressions that can reference the response.
-    # - `AWS_SERVICE_REQUEST` – Makes an authenticated request to a
-    #   supported AWS service API and evaluates output expressions that can
-    #   reference the response.
-    # - `HLS_TAG_PROCESSOR` – Reads and changes HLS tags in the origin
+    # - `AWS_SERVICE_REQUEST` makes an authenticated request to a supported
+    #   AWS service API and evaluates output expressions that can reference
+    #   the response.
+    # - `HLS_TAG_PROCESSOR` reads and changes HLS tags in the origin
     #   manifest at the `POST_ORIGIN_RESPONSE` lifecycle hook.
-    # - `VAST_REQUEST` – Calls a VAST endpoint, parses the response as
-    #   VAST, and makes the parsed ads available to output expressions.
-    # - `SEQUENTIAL_EXECUTOR` – Runs a sequence of child functions in
-    #   order, passing data between steps through temporary data.
-    # - `CONCURRENT_EXECUTOR` – Runs a set of child functions in parallel,
-    #   up to a maximum concurrency, and combines their output when all
+    # - `DASH_NODE_PROCESSOR` reads and changes nodes in a DASH origin
+    #   manifest at the `POST_ORIGIN_RESPONSE` lifecycle hook.
+    # - `VAST_REQUEST` calls a VAST endpoint, parses the response as VAST,
+    #   and makes the parsed ads available to output expressions.
+    # - `SEQUENTIAL_EXECUTOR` runs a sequence of child functions in order,
+    #   passing data between steps through temporary data.
+    # - `CONCURRENT_EXECUTOR` runs a set of child functions in parallel, up
+    #   to a maximum concurrency, and combines their output when all
     #   functions complete.
     #
     # For more information, see [Function types and
@@ -4047,6 +4105,12 @@ module AWS::MediaTailor
     # runtime, tag filter, optional run condition, and output expressions.
     # Required when `FunctionType` is `HLS_TAG_PROCESSOR`.
     member hls_tag_processor_configuration : AWS::MediaTailor::HlsTagProcessorConfiguration, "HlsTagProcessorConfiguration"
+
+    # The runtime, node filter, optional run condition, and output
+    # expressions that define how this `DASH_NODE_PROCESSOR` function
+    # evaluates nodes. You need to configure this when `FunctionType` is
+    # `DASH_NODE_PROCESSOR`.
+    member dash_node_processor_configuration : AWS::MediaTailor::DashNodeProcessorConfiguration, "DashNodeProcessorConfiguration"
 
     # The tags to assign to the function. Tags are key-value pairs that you
     # can associate with Amazon resources to help with organization, access
@@ -4095,6 +4159,10 @@ module AWS::MediaTailor
 
     # The configuration for an `HLS_TAG_PROCESSOR` function.
     member hls_tag_processor_configuration : AWS::MediaTailor::HlsTagProcessorConfiguration, "HlsTagProcessorConfiguration"
+
+    # Returns the saved DASH node processor settings after MediaTailor
+    # creates or updates the function.
+    member dash_node_processor_configuration : AWS::MediaTailor::DashNodeProcessorConfiguration, "DashNodeProcessorConfiguration"
 
     # The tags assigned to the function. Tags are key-value pairs that you
     # can associate with Amazon resources to help with organization, access

@@ -275,6 +275,46 @@ module AWS::Resiliencehubv2
     define_shape_methods
   end
 
+  # A resource that a dependency's DNS queries are attributed to.
+  class AttributedResource
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The identifier of the resource, such as its ARN. For a VPC, this is
+    # the VPC ID.
+    member identifier : ::String, "identifier", required: true
+
+    # **Required.**
+    # The CloudFormation resource type of the resource, such as
+    # `AWS::Lambda::Function`.
+    member resource_type : ::String, "resourceType", required: true
+
+    # **Required.**
+    # The AWS Region of the resource.
+    member aws_region : ::String, "awsRegion", required: true
+
+    # **Required.**
+    # The number of DNS queries for the dependency that are attributed to
+    # the resource over the query range.
+    member query_count : ::Int64, "queryCount", required: true
+
+    # The name of the resource. The response includes this member only for
+    # the following resource types:
+    #
+    # - For an `AWS::AutoScaling::AutoScalingGroup` resource, this member
+    #   contains the name of the Auto Scaling group.
+    # - For an `AWS::EC2::Instance` resource, this member contains the ID of
+    #   the Amazon EC2 instance.
+    # - For an `AWS::EC2::VPC` resource, this member contains the ID of the
+    #   VPC.
+    # - For an `AWS::Lambda::Function` resource, this member contains the
+    #   name of the AWS Lambda function.
+    member name : ::String, "name"
+
+    define_shape_methods
+  end
+
   # Defines the availability service level objective (SLO) for a resilience
   # policy.
   class AvailabilitySlo
@@ -282,8 +322,13 @@ module AWS::Resiliencehubv2
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
 
-    # The target availability percentage, expressed as a value between 0 and
-    # 100.
+    # The target availability percentage. Choose the value that matches how
+    # much downtime your service can tolerate. There's no default value.
+    # Valid values:
+    #
+    # - 99.9 - Allows about 8.8 hours of downtime per year.
+    # - 99.95 - Allows about 4.4 hours of downtime per year.
+    # - 99.99 - Allows about 53 minutes of downtime per year.
     member target : ::Float64, "target", converter: AWS::JSON::Float64Converter
 
     define_shape_methods
@@ -979,7 +1024,9 @@ module AWS::Resiliencehubv2
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
 
-    # The target time between backups, in minutes.
+    # Specifies the target time between backups, in minutes. This is the
+    # longest interval between backups that your workload can tolerate.
+    # Valid values are 0–129,600 (90 days).
     member time_between_backups_in_minutes : ::Int32, "timeBetweenBackupsInMinutes"
 
     define_shape_methods
@@ -1391,6 +1438,15 @@ module AWS::Resiliencehubv2
 
     # A user-provided comment about the dependency.
     member comment : ::String, "comment"
+
+    # The resources with the most DNS queries for the dependency over the
+    # query range, up to three, in descending order of query count.
+    member top_attributed_resources : ::Array(AWS::Resiliencehubv2::AttributedResource), "topAttributedResources"
+
+    # The number of distinct resources that the dependency's DNS queries are
+    # attributed to over the query range. If more than 25 resources queried
+    # the dependency in any hour of the range, this is a lower bound.
+    member attributed_resource_count : ::Int32, "attributedResourceCount"
 
     define_shape_methods
   end
@@ -3539,10 +3595,16 @@ module AWS::Resiliencehubv2
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
 
-    # The recovery time objective (RTO) target for multi-AZ, in minutes.
+    # Specifies the recovery time objective (RTO) target for multiple
+    # Availability Zones (multi-AZ), in minutes. This is the longest time
+    # that your workload can take to recover if an Availability Zone fails.
+    # Valid values are 0–129,600 (90 days).
     member rto_in_minutes : ::Int32, "rtoInMinutes"
 
-    # The recovery point objective (RPO) target for multi-AZ, in minutes.
+    # Specifies the recovery point objective (RPO) target for multiple
+    # Availability Zones (multi-AZ), in minutes. This is the most data loss,
+    # measured in time, that your workload can tolerate if an Availability
+    # Zone fails. Valid values are 0–129,600 (90 days).
     member rpo_in_minutes : ::Int32, "rpoInMinutes"
 
     # The disaster recovery approach for multi-AZ.
@@ -3566,11 +3628,15 @@ module AWS::Resiliencehubv2
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
 
-    # The recovery time objective (RTO) target for multi-Region, in minutes.
+    # Specifies the recovery time objective (RTO) target for multi-Region,
+    # in minutes. This is the longest time that your workload can take to
+    # recover if a Region fails. Valid values are 0–129,600 (90 days).
     member rto_in_minutes : ::Int32, "rtoInMinutes"
 
-    # The recovery point objective (RPO) target for multi-Region, in
-    # minutes.
+    # Specifies the recovery point objective (RPO) target for multi-Region,
+    # in minutes. This is the most data loss, measured in time, that your
+    # workload can tolerate if a Region fails. Valid values are 0–129,600
+    # (90 days).
     member rpo_in_minutes : ::Int32, "rpoInMinutes"
 
     # The disaster recovery approach for multi-Region.
@@ -4196,6 +4262,12 @@ module AWS::Resiliencehubv2
     # **Required.**
     # The number of queries at this data point.
     member query_count : ::Int64, "queryCount", required: true
+
+    # The number of distinct resources that the dependency's DNS queries are
+    # attributed to in the data point's period. For an hourly data point,
+    # the count is exact. For a daily data point, a count above 25 can be a
+    # lower bound.
+    member attributed_resource_count : ::Int32, "attributedResourceCount"
 
     define_shape_methods
   end

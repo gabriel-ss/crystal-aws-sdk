@@ -5508,7 +5508,7 @@ module AWS::SageMaker
     # cluster containing the nodes to replace.
     member cluster_name : ::String, "ClusterName", required: true
 
-    # A list of EC2 instance IDs to replace with new hardware. You can
+    # A list of EC2 instance IDs to replace with new instances. You can
     # specify between 1 and 25 instance IDs.
     #
     # **Important:**
@@ -5527,7 +5527,7 @@ module AWS::SageMaker
     #   nodes.
     member node_ids : ::Array(::String), "NodeIds"
 
-    # A list of logical node IDs to replace with new hardware. You can
+    # A list of logical node IDs to replace with new instances. You can
     # specify between 1 and 25 logical node IDs.
     #
     # The `NodeLogicalId` is a unique identifier that persists throughout
@@ -45069,6 +45069,10 @@ module AWS::SageMaker
     {MlT2Large, "ml.t2.large", ""},
     {MlT2Xlarge, "ml.t2.xlarge", ""},
     {MlT22Xlarge, "ml.t2.2xlarge", ""},
+    {MlT3Medium, "ml.t3.medium", ""},
+    {MlT3Large, "ml.t3.large", ""},
+    {MlT3Xlarge, "ml.t3.xlarge", ""},
+    {MlT32Xlarge, "ml.t3.2xlarge", ""},
     {MlM4Xlarge, "ml.m4.xlarge", ""},
     {MlM42Xlarge, "ml.m4.2xlarge", ""},
     {MlM44Xlarge, "ml.m4.4xlarge", ""},
@@ -52892,6 +52896,12 @@ module AWS::SageMaker
     {MlG6E16Xlarge, "ml.g6e.16xlarge", ""},
     {MlG6E24Xlarge, "ml.g6e.24xlarge", ""},
     {MlG6E48Xlarge, "ml.g6e.48xlarge", ""},
+    {MlG72Xlarge, "ml.g7.2xlarge", ""},
+    {MlG74Xlarge, "ml.g7.4xlarge", ""},
+    {MlG78Xlarge, "ml.g7.8xlarge", ""},
+    {MlG712Xlarge, "ml.g7.12xlarge", ""},
+    {MlG724Xlarge, "ml.g7.24xlarge", ""},
+    {MlG748Xlarge, "ml.g7.48xlarge", ""},
   )
 
   # A batch transform job. For information about SageMaker batch transform,
@@ -53230,6 +53240,11 @@ module AWS::SageMaker
     #
     # - Accelerator: GPU
     # - NVIDIA driver version: 535
+    #
+    # al2-ami-sagemaker-batch-gpu-580
+    #
+    # - Accelerator: GPU
+    # - NVIDIA driver version: 580
     member transform_ami_version : ::String, "TransformAmiVersion"
 
     define_shape_methods

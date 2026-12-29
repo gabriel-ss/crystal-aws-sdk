@@ -911,7 +911,7 @@ module AWS::Omics
     # in the *Amazon Web Services HealthOmics User Guide*.
     rest_operation get_run, "GetRun", ::AWS::Omics::GetRunRequest, ::AWS::Omics::GetRunResponse, "GET", "/run/{id}", path_shape: "GetRunRequest",
       errors: [AccessDeniedException, ConflictException, InternalServerException, RequestTimeoutException, ResourceNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException],
-      traits: {retryable_error_codes: RETRYABLE_ERRORS_GETRUN, throttling_error_codes: THROTTLING_ERRORS_GETRUN},
+      traits: {response_contains_sensitive: true, retryable_error_codes: RETRYABLE_ERRORS_GETRUN, throttling_error_codes: THROTTLING_ERRORS_GETRUN},
       host_prefix: "workflows-"
 
     # Deletes a run and returns a response with no body if the operation is

@@ -579,6 +579,18 @@ module AWS::SecurityHub
     {Applied, "APPLIED", ""},
   )
 
+  # Specifies whether a provider deployment starts automatically. Valid
+  # values are as follows:
+  #
+  # - `ENABLED` – Security Hub starts the deployment after the provider
+  #   completes the provisioning.
+  # - `DISABLED` – You start the deployment with
+  #   `StartProviderDeployment`.
+  ::AWS::Core.define_aws_enum(::AWS::SecurityHub::AutoDeploymentMode, AutoDeploymentMode,
+    {Enabled, "ENABLED", ""},
+    {Disabled, "DISABLED", ""},
+  )
+
   ::AWS::Core.define_aws_enum(::AWS::SecurityHub::AutoEnableStandards, AutoEnableStandards,
     {None, "NONE", ""},
     {Default, "DEFAULT", ""},
@@ -18004,6 +18016,351 @@ module AWS::SecurityHub
     define_shape_methods
   end
 
+  class CreateProviderDeploymentRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider tenant to create the deployment for.
+    # The tenant must be in your account.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The identifier of the capability to include in the provider
+    # deployment. The capability must belong to the product of the tenant
+    # that you specify in `TenantId`. For the capabilities of each product,
+    # see [Supported
+    # products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html#securityhub-v2-extended-plan-deployment-supported-products)
+    # in the *Security Hub User Guide*.
+    member capability_id : ::String, "CapabilityId", required: true
+
+    # **Required.**
+    # The organizational units (OUs) or the organization root to deploy to.
+    member deployment_targets : AWS::SecurityHub::DeploymentTargets, "DeploymentTargets", required: true
+
+    # **Required.**
+    # The Amazon Web Services Regions to deploy to. If the capability
+    # supports multiple Regions, specify 1–50 unique Regions. Otherwise,
+    # specify only the Region of the endpoint that you call.
+    member target_regions : ::Array(::String), "TargetRegions", required: true
+
+    # Values for the parameters of the capability template, as key-value
+    # pairs. You can specify up to 100 parameters. Security Hub validates
+    # the parameters against the capability template. For the parameters of
+    # each capability, see [Tenant data and deployment
+    # parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys)
+    # in the *Security Hub User Guide*.
+    member deployment_parameters : ::Array(AWS::SecurityHub::DeploymentParameter), "DeploymentParameters"
+
+    # Specifies whether Security Hub starts the deployment automatically. If
+    # the value is `ENABLED`, Security Hub starts the deployment after the
+    # provider completes the provisioning. If the value is `DISABLED`, you
+    # start the deployment with `StartProviderDeployment`.
+    member auto_deployment_mode : (AWS::SecurityHub::AutoDeploymentMode | ::String), "AutoDeploymentMode", converter: AWS::SecurityHub::Converters::AutoDeploymentMode
+
+    # **Required.**
+    # The ARN of the deployment invoker role. The principal that calls this
+    # operation must have `iam:PassRole` permission on this role. For more
+    # information, see [Prerequisites for auto deployment of Extended plan
+    # products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-prereqs.html)
+    # in the *Security Hub User Guide*.
+    member invoker_role_arn : ::String, "InvokerRoleArn", required: true
+
+    # The ARN of a role in the management account of your organization.
+    # Security Hub assumes this role by chaining from the deployment invoker
+    # role. If the capability deploys from the management account, you must
+    # specify this parameter. Otherwise, don't specify it. For the account
+    # that each capability deploys from, see [Supported
+    # products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html#securityhub-v2-extended-plan-deployment-supported-products)
+    # in the *Security Hub User Guide*.
+    member cross_account_role_arns : ::Array(::String), "CrossAccountRoleArns"
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken"
+
+    # The tags to add to the provider deployment.
+    member tags : ::Hash(::String, ::String), "Tags"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class CreateProviderDeploymentResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider deployment.
+    member deployment_id : ::String, "DeploymentId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider deployment.
+    member deployment_arn : ::String, "DeploymentArn", required: true
+
+    # **Required.**
+    # The identifier of the provider tenant that the deployment is for.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the deployment is
+    # for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The identifier of the capability that the deployment deploys.
+    member capability_id : ::String, "CapabilityId", required: true
+
+    # **Required.**
+    # The version of the capability template that the deployment uses.
+    member capability_version : ::String, "CapabilityVersion", required: true
+
+    # **Required.**
+    # The organizational units (OUs) or the organization root that the
+    # deployment targets.
+    member deployment_targets : AWS::SecurityHub::DeploymentTargets, "DeploymentTargets", required: true
+
+    # **Required.**
+    # The Amazon Web Services Regions that the deployment targets.
+    member target_regions : ::Array(::String), "TargetRegions", required: true
+
+    # **Required.**
+    # The values that you specified for the parameters of the capability
+    # template.
+    member deployment_parameters : ::Array(AWS::SecurityHub::DeploymentParameter), "DeploymentParameters", required: true
+
+    # **Required.**
+    # Shows whether Security Hub starts the deployment automatically after
+    # the provider completes the provisioning.
+    member auto_deployment_mode : (AWS::SecurityHub::AutoDeploymentMode | ::String), "AutoDeploymentMode", converter: AWS::SecurityHub::Converters::AutoDeploymentMode, required: true
+
+    # **Required.**
+    # The ARN of the deployment invoker role.
+    member invoker_role_arn : ::String, "InvokerRoleArn", required: true
+
+    # The ARN of the management account role. This parameter is present only
+    # if the deployment uses a management account role.
+    member cross_account_role_arns : ::Array(::String), "CrossAccountRoleArns"
+
+    # **Required.**
+    # The status of the deployment. For the meaning of each status, see
+    # [Deployment
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status)
+    # in the *Security Hub User Guide*.
+    member deployment_status : (AWS::SecurityHub::DeploymentStatus | ::String), "DeploymentStatus", converter: AWS::SecurityHub::Converters::DeploymentStatus, required: true
+
+    # Describes why the deployment is in a failed status. This parameter is
+    # present when `DeploymentStatus` is `CAPABILITY_PROVISIONING_FAILED`,
+    # `DEPLOY_FAILED`, or `DELETE_FAILED`.
+    member deployment_status_reason : ::String, "DeploymentStatusReason"
+
+    # The ARN of the CloudFormation stack that the deployment creates. This
+    # parameter is present only after the deployment starts for the first
+    # time.
+    member deployment_resource_arn : ::String, "DeploymentResourceArn"
+
+    # The `ClientRequestToken` that Security Hub passed to CloudFormation
+    # when it last started the deployment. Use this token to find the
+    # matching CloudFormation stack operation.
+    member deployment_request_token : ::String, "DeploymentRequestToken"
+
+    # The date and time when the most recent deployment started.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member started_at : ::Time, "StartedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # **Required.**
+    # The date and time when the deployment was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the deployment was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+  end
+
+  class CreateProviderTenantRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the Extended plan product. Your account must be
+    # subscribed to the product.
+    member product_id : ::String, "ProductId", required: true
+
+    # The provider sign-up information, as a list of key-value pairs. The
+    # product sets the keys that it requires and the format of each value.
+    # You can specify up to 20 items. You can't change the tenant data after
+    # you create the tenant. For the keys that each product requires, see
+    # [Tenant data and deployment
+    # parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys)
+    # in the *Security Hub User Guide*.
+    member tenant_data : ::Array(AWS::SecurityHub::TenantDataItem), "TenantData"
+
+    # The customer managed key in Key Management Service (KMS) that Security
+    # Hub uses to encrypt the tenant data. Specify one of the following:
+    #
+    # - The key ID, for example `1234abcd-12ab-34cd-56ef-1234567890ab`
+    # - The key ARN, for example
+    #   `arn:aws:kms:aa-example-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab`
+    # - The alias name, for example `alias/ExampleAlias`
+    # - The alias ARN, for example
+    #   `arn:aws:kms:aa-example-1:111122223333:alias/ExampleAlias`
+    #
+    # The key must be in the same Amazon Web Services Region where you call
+    # the operation. It must be an enabled symmetric encryption key
+    # (`SYMMETRIC_DEFAULT`) with the key usage `ENCRYPT_DECRYPT`. If you
+    # specify this parameter, you must also specify `TenantData`. For more
+    # information, see [Key
+    # requirements](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html#securityhub-v2-extended-plan-deployment-key-policy-requirements)
+    # in the *Security Hub User Guide*.
+    member kms_encryption_key_id : ::String, "KmsEncryptionKeyId"
+
+    # The type of key that Security Hub uses to encrypt the tenant data. If
+    # you specify `CUSTOMER_MANAGED_KEY`, you must also specify
+    # `KmsEncryptionKeyId`. If you specify `AWS_OWNED_KEY`, don't specify
+    # `KmsEncryptionKeyId`.
+    #
+    # If you don't specify this parameter and you specify
+    # `KmsEncryptionKeyId`, Security Hub uses `CUSTOMER_MANAGED_KEY`. If you
+    # specify neither parameter, Security Hub uses `AWS_OWNED_KEY`.
+    member encryption_key_type : (AWS::SecurityHub::EncryptionKeyType | ::String), "EncryptionKeyType", converter: AWS::SecurityHub::Converters::EncryptionKeyType
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken"
+
+    # The tags to add to the provider tenant.
+    member tags : ::Hash(::String, ::String), "Tags"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " product_id="
+      @product_id.inspect(io)
+      io << ", tenant_data="
+      io << "[REDACTED]"
+      io << ", kms_encryption_key_id="
+      @kms_encryption_key_id.inspect(io)
+      io << ", encryption_key_type="
+      @encryption_key_type.inspect(io)
+      io << ", client_token="
+      @client_token.inspect(io)
+      io << ", tags="
+      @tags.inspect(io)
+      io << ">"
+    end
+  end
+
+  class CreateProviderTenantResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider tenant.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider tenant.
+    member tenant_arn : ::String, "TenantArn", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the tenant is for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The tenant data, as a list of key-value pairs. The provider uses this
+    # information to provision your tenant.
+    member tenant_data : ::Array(AWS::SecurityHub::TenantDataItem), "TenantData", required: true
+
+    # **Required.**
+    # The type of key that Security Hub uses to encrypt the tenant data.
+    member encryption_key_type : (AWS::SecurityHub::EncryptionKeyType | ::String), "EncryptionKeyType", converter: AWS::SecurityHub::Converters::EncryptionKeyType, required: true
+
+    # The ARN of the customer managed key that encrypts your tenant data.
+    # The response includes this parameter only if `EncryptionKeyType` is
+    # `CUSTOMER_MANAGED_KEY`.
+    member kms_encryption_key_arn : ::String, "KmsEncryptionKeyArn"
+
+    # **Required.**
+    # The status of the tenant. For the meaning of each status, see [Tenant
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status)
+    # in the *Security Hub User Guide*.
+    member tenant_status : (AWS::SecurityHub::TenantStatus | ::String), "TenantStatus", converter: AWS::SecurityHub::Converters::TenantStatus, required: true
+
+    # Describes why the tenant is in a failed status. This parameter is
+    # present when `TenantStatus` is `PROVIDER_PROVISIONING_FAILED`.
+    member tenant_status_reason : ::String, "TenantStatusReason"
+
+    # **Required.**
+    # The date and time when the tenant was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the tenant was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " tenant_id="
+      @tenant_id.inspect(io)
+      io << ", tenant_arn="
+      @tenant_arn.inspect(io)
+      io << ", product_id="
+      @product_id.inspect(io)
+      io << ", tenant_data="
+      io << "[REDACTED]"
+      io << ", encryption_key_type="
+      @encryption_key_type.inspect(io)
+      io << ", kms_encryption_key_arn="
+      @kms_encryption_key_arn.inspect(io)
+      io << ", tenant_status="
+      @tenant_status.inspect(io)
+      io << ", tenant_status_reason="
+      @tenant_status_reason.inspect(io)
+      io << ", created_at="
+      @created_at.inspect(io)
+      io << ", updated_at="
+      @updated_at.inspect(io)
+      io << ">"
+    end
+  end
+
   class CreateTicketV2Request
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -19140,6 +19497,196 @@ module AWS::SecurityHub
     define_shape_methods
   end
 
+  class DeleteProviderDeploymentRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider deployment to delete.
+    member deployment_id : ::String, "DeploymentId", ignore_serialize: true, required: true, http: {location: :label, wire: "DeploymentId"}
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken", ignore_serialize: true, http: {location: :query, wire: "ClientToken"}
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class DeleteProviderDeploymentResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider deployment.
+    member deployment_id : ::String, "DeploymentId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider deployment.
+    member deployment_arn : ::String, "DeploymentArn", required: true
+
+    # **Required.**
+    # The status of the deployment after the delete request. For a new
+    # request, the value is `DELETING` if you started the deployment before,
+    # or `DELETED` if you didn't. For a repeated request with the same
+    # `ClientToken`, the value is the current status.
+    member deployment_status : (AWS::SecurityHub::DeploymentStatus | ::String), "DeploymentStatus", converter: AWS::SecurityHub::Converters::DeploymentStatus, required: true
+
+    # Describes why the deletion failed. This parameter is present when
+    # `DeploymentStatus` is `DELETE_FAILED`.
+    member deployment_status_reason : ::String, "DeploymentStatusReason"
+
+    define_shape_methods
+  end
+
+  class DeleteProviderTenantRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider tenant to delete.
+    member tenant_id : ::String, "TenantId", ignore_serialize: true, required: true, http: {location: :label, wire: "TenantId"}
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken", ignore_serialize: true, http: {location: :query, wire: "ClientToken"}
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class DeleteProviderTenantResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider tenant.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider tenant.
+    member tenant_arn : ::String, "TenantArn", required: true
+
+    # **Required.**
+    # The status of the tenant after the delete request. The value is
+    # `DELETED`.
+    member tenant_status : (AWS::SecurityHub::TenantStatus | ::String), "TenantStatus", converter: AWS::SecurityHub::Converters::TenantStatus, required: true
+
+    # The cause of the current status, if one is available.
+    member tenant_status_reason : ::String, "TenantStatusReason"
+
+    define_shape_methods
+  end
+
+  # A key-value pair for a parameter of a capability template.
+  class DeploymentParameter
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the parameter. The capability template declares the
+    # parameter names. For the parameters of each capability, see [Tenant
+    # data and deployment
+    # parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys)
+    # in the *Security Hub User Guide*.
+    member key : ::String, "Key", required: true
+
+    # **Required.**
+    # The value of the parameter.
+    member value : ::String, "Value", required: true
+
+    define_shape_methods
+  end
+
+  # The status of a provider deployment. Valid values are as follows:
+  #
+  # - `CAPABILITY_PROVISIONING_IN_PROGRESS` – The provider is provisioning
+  #   the capability.
+  # - `CAPABILITY_PROVISIONING_COMPLETED` – The provider completed the
+  #   provisioning of the capability. Security Hub waits until the tenant is
+  #   ready and the provider sends the required provider parameters. You
+  #   can't start the deployment in this status.
+  # - `CAPABILITY_PROVISIONING_FAILED` – The provisioning of the
+  #   capability failed. `DeploymentStatusReason` describes the cause.
+  # - `PENDING_DEPLOYMENT` – The tenant is ready and the provider sent the
+  #   required provider parameters. You can start the deployment. If
+  #   `AutoDeploymentMode` is `ENABLED`, Security Hub starts it for you.
+  # - `DEPLOYING` – CloudFormation creates or updates the stack and the
+  #   stack set.
+  # - `DEPLOYED` – CloudFormation completed the stack, and no stack
+  #   instance failed or was cancelled in the stack operations of the latest
+  #   deployment attempt. A stack instance that a later operation repaired
+  #   doesn't count as failed.
+  # - `DEPLOY_FAILED` – The stack operation failed, or at least one stack
+  #   instance failed or was cancelled. `DeploymentStatusReason` describes
+  #   the cause, for example, `UPDATE_STACK SUCCEEDED, but 2 FAILED of 10
+  #   stack instances in StackSet` followed by the stack set name.
+  # - `DELETING` – CloudFormation deletes the stack and the stack set.
+  # - `DELETE_FAILED` – The deletion failed. You can delete the deployment
+  #   again.
+  # - `DELETED` – Security Hub deleted the deployment.
+  ::AWS::Core.define_aws_enum(::AWS::SecurityHub::DeploymentStatus, DeploymentStatus,
+    {CapabilityProvisioningInProgress, "CAPABILITY_PROVISIONING_IN_PROGRESS", ""},
+    {CapabilityProvisioningCompleted, "CAPABILITY_PROVISIONING_COMPLETED", ""},
+    {CapabilityProvisioningFailed, "CAPABILITY_PROVISIONING_FAILED", ""},
+    {PendingDeployment, "PENDING_DEPLOYMENT", ""},
+    {Deploying, "DEPLOYING", ""},
+    {DeployFailed, "DEPLOY_FAILED", ""},
+    {Deployed, "DEPLOYED", ""},
+    {Deleting, "DELETING", ""},
+    {DeleteFailed, "DELETE_FAILED", ""},
+    {Deleted, "DELETED", ""},
+  )
+
+  # The type of target of a provider deployment. Valid values are as
+  # follows:
+  #
+  # - `ALL_ACCOUNTS` – The deployment targets all accounts in the
+  #   organization.
+  # - `ORGANIZATIONAL_UNITS` – The deployment targets the accounts in the
+  #   specified organizational units (OUs).
+  ::AWS::Core.define_aws_enum(::AWS::SecurityHub::DeploymentTargetType, DeploymentTargetType,
+    {AllAccounts, "ALL_ACCOUNTS", ""},
+    {OrganizationalUnits, "ORGANIZATIONAL_UNITS", ""},
+  )
+
+  # The organizational units (OUs) or the organization root that a provider
+  # deployment targets.
+  class DeploymentTargets
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The type of target. If the value is `ALL_ACCOUNTS`, the deployment
+    # targets all accounts in the organization. If the value is
+    # `ORGANIZATIONAL_UNITS`, the deployment targets the accounts in the OUs
+    # that you specify.
+    member target_type : (AWS::SecurityHub::DeploymentTargetType | ::String), "TargetType", converter: AWS::SecurityHub::Converters::DeploymentTargetType, required: true
+
+    # **Required.**
+    # The IDs of the target OUs, or the ID of the organization root. If
+    # `TargetType` is `ALL_ACCOUNTS`, specify only the ID of the
+    # organization root (`r-*`). If `TargetType` is `ORGANIZATIONAL_UNITS`,
+    # specify 1–50 OU IDs.
+    member organizational_unit_ids : ::Array(::String), "OrganizationalUnitIds", required: true
+
+    define_shape_methods
+  end
+
   class DescribeActionTargetsRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -19846,6 +20393,19 @@ module AWS::SecurityHub
     {FailedToUpdate, "FAILED_TO_UPDATE", ""},
     {PendingDeletion, "PENDING_DELETION", ""},
     {FailedToDelete, "FAILED_TO_DELETE", ""},
+  )
+
+  # The type of key that Security Hub uses to encrypt the tenant data. Valid
+  # values are as follows:
+  #
+  # - `AWS_OWNED_KEY` – Security Hub uses an Amazon Web Services owned
+  #   key. This is the default value.
+  # - `CUSTOMER_MANAGED_KEY` – Security Hub uses the customer managed key
+  #   in Key Management Service (KMS) that you specify in
+  #   `KmsEncryptionKeyId`.
+  ::AWS::Core.define_aws_enum(::AWS::SecurityHub::EncryptionKeyType, EncryptionKeyType,
+    {CustomerManagedKey, "CUSTOMER_MANAGED_KEY", ""},
+    {AwsOwnedKey, "AWS_OWNED_KEY", ""},
   )
 
   # The options for customizing a security control parameter that is an
@@ -22185,6 +22745,220 @@ module AWS::SecurityHub
     define_shape_methods
   end
 
+  class GetProviderDeploymentRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider deployment to retrieve.
+    member deployment_id : ::String, "DeploymentId", ignore_serialize: true, required: true, http: {location: :label, wire: "DeploymentId"}
+
+    define_shape_methods
+  end
+
+  class GetProviderDeploymentResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider deployment.
+    member deployment_id : ::String, "DeploymentId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider deployment.
+    member deployment_arn : ::String, "DeploymentArn", required: true
+
+    # **Required.**
+    # The identifier of the provider tenant that the deployment is for.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the deployment is
+    # for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The identifier of the capability that the deployment deploys.
+    member capability_id : ::String, "CapabilityId", required: true
+
+    # **Required.**
+    # The version of the capability template that the deployment uses.
+    member capability_version : ::String, "CapabilityVersion", required: true
+
+    # **Required.**
+    # The organizational units (OUs) or the organization root that the
+    # deployment targets.
+    member deployment_targets : AWS::SecurityHub::DeploymentTargets, "DeploymentTargets", required: true
+
+    # **Required.**
+    # The Amazon Web Services Regions that the deployment targets.
+    member target_regions : ::Array(::String), "TargetRegions", required: true
+
+    # **Required.**
+    # The values that you specified for the parameters of the capability
+    # template.
+    member deployment_parameters : ::Array(AWS::SecurityHub::DeploymentParameter), "DeploymentParameters", required: true
+
+    # **Required.**
+    # Shows whether Security Hub starts the deployment automatically after
+    # the provider completes the provisioning.
+    member auto_deployment_mode : (AWS::SecurityHub::AutoDeploymentMode | ::String), "AutoDeploymentMode", converter: AWS::SecurityHub::Converters::AutoDeploymentMode, required: true
+
+    # **Required.**
+    # The ARN of the deployment invoker role.
+    member invoker_role_arn : ::String, "InvokerRoleArn", required: true
+
+    # The ARN of the management account role. This parameter is present only
+    # if the deployment uses a management account role.
+    member cross_account_role_arns : ::Array(::String), "CrossAccountRoleArns"
+
+    # **Required.**
+    # The status of the deployment. For the meaning of each status, see
+    # [Deployment
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status)
+    # in the *Security Hub User Guide*.
+    member deployment_status : (AWS::SecurityHub::DeploymentStatus | ::String), "DeploymentStatus", converter: AWS::SecurityHub::Converters::DeploymentStatus, required: true
+
+    # Describes why the deployment is in a failed status. This parameter is
+    # present when `DeploymentStatus` is `CAPABILITY_PROVISIONING_FAILED`,
+    # `DEPLOY_FAILED`, or `DELETE_FAILED`.
+    member deployment_status_reason : ::String, "DeploymentStatusReason"
+
+    # The ARN of the CloudFormation stack that the deployment creates. This
+    # parameter is present only after the deployment starts for the first
+    # time.
+    member deployment_resource_arn : ::String, "DeploymentResourceArn"
+
+    # The `ClientRequestToken` that Security Hub passed to CloudFormation
+    # when it last started the deployment. Use this token to find the
+    # matching CloudFormation stack operation.
+    member deployment_request_token : ::String, "DeploymentRequestToken"
+
+    # The date and time when the most recent deployment started.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member started_at : ::Time, "StartedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # **Required.**
+    # The date and time when the deployment was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the deployment was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+  end
+
+  class GetProviderTenantRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider tenant to retrieve.
+    member tenant_id : ::String, "TenantId", ignore_serialize: true, required: true, http: {location: :label, wire: "TenantId"}
+
+    define_shape_methods
+  end
+
+  class GetProviderTenantResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider tenant.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider tenant.
+    member tenant_arn : ::String, "TenantArn", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the tenant is for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The tenant data, as a list of key-value pairs. The provider uses this
+    # information to provision your tenant.
+    member tenant_data : ::Array(AWS::SecurityHub::TenantDataItem), "TenantData", required: true
+
+    # **Required.**
+    # The type of key that Security Hub uses to encrypt the tenant data.
+    member encryption_key_type : (AWS::SecurityHub::EncryptionKeyType | ::String), "EncryptionKeyType", converter: AWS::SecurityHub::Converters::EncryptionKeyType, required: true
+
+    # The ARN of the customer managed key that encrypts your tenant data.
+    # The response includes this parameter only if `EncryptionKeyType` is
+    # `CUSTOMER_MANAGED_KEY` and you call the operation from the delegated
+    # administrator account. The response to the provider doesn't include
+    # this parameter.
+    member kms_encryption_key_arn : ::String, "KmsEncryptionKeyArn"
+
+    # **Required.**
+    # The status of the tenant. For the meaning of each status, see [Tenant
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status)
+    # in the *Security Hub User Guide*.
+    member tenant_status : (AWS::SecurityHub::TenantStatus | ::String), "TenantStatus", converter: AWS::SecurityHub::Converters::TenantStatus, required: true
+
+    # Describes why the tenant is in a failed status. This parameter is
+    # present when `TenantStatus` is `PROVIDER_PROVISIONING_FAILED`.
+    member tenant_status_reason : ::String, "TenantStatusReason"
+
+    # **Required.**
+    # The date and time when the tenant was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the tenant was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " tenant_id="
+      @tenant_id.inspect(io)
+      io << ", tenant_arn="
+      @tenant_arn.inspect(io)
+      io << ", product_id="
+      @product_id.inspect(io)
+      io << ", tenant_data="
+      io << "[REDACTED]"
+      io << ", encryption_key_type="
+      @encryption_key_type.inspect(io)
+      io << ", kms_encryption_key_arn="
+      @kms_encryption_key_arn.inspect(io)
+      io << ", tenant_status="
+      @tenant_status.inspect(io)
+      io << ", tenant_status_reason="
+      @tenant_status_reason.inspect(io)
+      io << ", created_at="
+      @created_at.inspect(io)
+      io << ", updated_at="
+      @updated_at.inspect(io)
+      io << ">"
+    end
+  end
+
   class GetRecommendedPolicyV2Request
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -23847,6 +24621,82 @@ module AWS::SecurityHub
     # The feature where the delegated administrator account is listed.
     # Defaults to Security Hub CSPM CSPM if not specified.
     member feature : (AWS::SecurityHub::SecurityHubFeature | ::String), "Feature", converter: AWS::SecurityHub::Converters::SecurityHubFeature
+
+    define_shape_methods
+  end
+
+  class ListProviderDeploymentsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # Filters the results to deployments for the specified provider tenant.
+    member tenant_id : ::String, "TenantId", ignore_serialize: true, http: {location: :query, wire: "TenantId"}
+
+    # The maximum number of results to return in a single call. Valid range
+    # is 1–100. The default value is 25.
+    member max_results : ::Int32, "MaxResults", ignore_serialize: true, http: {location: :query, wire: "MaxResults"}
+
+    # The token required for pagination. On your first call, set the value
+    # of this parameter to `NULL`. For subsequent calls, to continue listing
+    # data, set the value of this parameter to the value returned in the
+    # previous response. If you don't specify this parameter, the operation
+    # returns the first page of results.
+    member next_token : ::String, "NextToken", ignore_serialize: true, http: {location: :query, wire: "NextToken"}
+
+    define_shape_methods
+  end
+
+  class ListProviderDeploymentsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The provider deployments in your account, as
+    # `ProviderDeploymentSummary` objects.
+    member provider_deployments : ::Array(AWS::SecurityHub::ProviderDeploymentSummary), "ProviderDeployments", required: true
+
+    # The pagination token to use to request the next page of results.
+    # Otherwise, this parameter is null.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+  end
+
+  class ListProviderTenantsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # Filters the results to tenants for the specified product.
+    member product_id : ::String, "ProductId", ignore_serialize: true, http: {location: :query, wire: "ProductId"}
+
+    # The maximum number of results to return in a single call. Valid range
+    # is 1–100. The default value is 25.
+    member max_results : ::Int32, "MaxResults", ignore_serialize: true, http: {location: :query, wire: "MaxResults"}
+
+    # The token required for pagination. On your first call, set the value
+    # of this parameter to `NULL`. For subsequent calls, to continue listing
+    # data, set the value of this parameter to the value returned in the
+    # previous response. If you don't specify this parameter, the operation
+    # returns the first page of results.
+    member next_token : ::String, "NextToken", ignore_serialize: true, http: {location: :query, wire: "NextToken"}
+
+    define_shape_methods
+  end
+
+  class ListProviderTenantsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The provider tenants in your account, as `ProviderTenantSummary`
+    # objects.
+    member provider_tenants : ::Array(AWS::SecurityHub::ProviderTenantSummary), "ProviderTenants", required: true
+
+    # The pagination token to use to request the next page of results.
+    # Otherwise, this parameter is null.
+    member next_token : ::String, "NextToken"
 
     define_shape_methods
   end
@@ -25885,6 +26735,75 @@ module AWS::SecurityHub
     end
   end
 
+  # A summary of a provider deployment, as returned by
+  # `ListProviderDeployments`.
+  class ProviderDeploymentSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider deployment.
+    member deployment_id : ::String, "DeploymentId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider deployment.
+    member deployment_arn : ::String, "DeploymentArn", required: true
+
+    # **Required.**
+    # The identifier of the provider tenant that the deployment is for.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the deployment is
+    # for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The identifier of the capability that the deployment deploys.
+    member capability_id : ::String, "CapabilityId", required: true
+
+    # **Required.**
+    # The version of the capability template that the deployment uses.
+    member capability_version : ::String, "CapabilityVersion", required: true
+
+    # **Required.**
+    # The status of the deployment. For the meaning of each status, see
+    # [Deployment
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status)
+    # in the *Security Hub User Guide*.
+    member deployment_status : (AWS::SecurityHub::DeploymentStatus | ::String), "DeploymentStatus", converter: AWS::SecurityHub::Converters::DeploymentStatus, required: true
+
+    # **Required.**
+    # Shows whether Security Hub starts the deployment automatically after
+    # the provider completes the provisioning.
+    member auto_deployment_mode : (AWS::SecurityHub::AutoDeploymentMode | ::String), "AutoDeploymentMode", converter: AWS::SecurityHub::Converters::AutoDeploymentMode, required: true
+
+    # **Required.**
+    # The date and time when the deployment was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the deployment was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # The date and time when the most recent deployment started.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member started_at : ::Time, "StartedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
   # The third-party provider detail for a service configuration.
   module ProviderDetail
     module Readers
@@ -26080,6 +26999,34 @@ module AWS::SecurityHub
     end
   end
 
+  # A key-value pair for a provider parameter that the provider sends with
+  # `PutProviderParameters`.
+  class ProviderParameter
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The name of the provider parameter. The capability template declares
+    # the parameter names.
+    member key : ::String, "Key", required: true
+
+    # **Required.**
+    # The value of the provider parameter.
+    member value : ::String, "Value", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " key="
+      @key.inspect(io)
+      io << ", value="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
   # The connectorV2 third-party provider configuration summary.
   class ProviderSummary
     include ::JSON::Serializable
@@ -26092,6 +27039,53 @@ module AWS::SecurityHub
     member connector_status : (AWS::SecurityHub::ConnectorStatus | ::String), "ConnectorStatus", converter: AWS::SecurityHub::Converters::ConnectorStatus
 
     member provider_configuration : AWS::SecurityHub::ProviderDetail::Type, "ProviderConfiguration", converter: AWS::SecurityHub::ProviderDetail
+
+    define_shape_methods
+  end
+
+  # A summary of a provider tenant, as returned by `ListProviderTenants`.
+  # The summary doesn't include the tenant data or the encryption settings.
+  class ProviderTenantSummary
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider tenant.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider tenant.
+    member tenant_arn : ::String, "TenantArn", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the tenant is for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The status of the tenant. For the meaning of each status, see [Tenant
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status)
+    # in the *Security Hub User Guide*.
+    member tenant_status : (AWS::SecurityHub::TenantStatus | ::String), "TenantStatus", converter: AWS::SecurityHub::Converters::TenantStatus, required: true
+
+    # Describes why the tenant is in a failed status. This parameter is
+    # present when `TenantStatus` is `PROVIDER_PROVISIONING_FAILED`.
+    member tenant_status_reason : ::String, "TenantStatusReason"
+
+    # **Required.**
+    # The date and time when the tenant was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the tenant was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
 
     define_shape_methods
   end
@@ -26294,6 +27288,112 @@ module AWS::SecurityHub
         end
       end
     end
+  end
+
+  # The provisioning status that a provider sends. Valid values are as
+  # follows:
+  #
+  # - `ACKNOWLEDGED` – The provider received the provisioning request.
+  # - `IN_PROGRESS` – The provider provisions the tenant or the
+  #   capability. The provider can send this status more than one time to
+  #   update the provider parameters.
+  # - `COMPLETED` – The provider completed the provisioning.
+  # - `FAILED` – The provisioning failed. `FailedReason` describes the
+  #   cause.
+  ::AWS::Core.define_aws_enum(::AWS::SecurityHub::ProvisioningStatus, ProvisioningStatus,
+    {Acknowledged, "ACKNOWLEDGED", ""},
+    {InProgress, "IN_PROGRESS", ""},
+    {Completed, "COMPLETED", ""},
+    {Failed, "FAILED", ""},
+  )
+
+  class PutProviderParametersRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provisioning request that Security Hub sent to
+    # the provider. Use the value from the provisioning request.
+    member message_id : ::String, "MessageId", ignore_serialize: true, required: true, http: {location: :label, wire: "MessageId"}
+
+    # **Required.**
+    # The Amazon Web Services account ID of the customer that the
+    # provisioning request is for. The value must match the account in the
+    # provisioning request.
+    member customer_account_id : ::String, "CustomerAccountId", required: true
+
+    # **Required.**
+    # The status of the provisioning.
+    #
+    # Send `ACKNOWLEDGED` first, then `IN_PROGRESS` zero or more times, and
+    # then `COMPLETED` or `FAILED`. `COMPLETED` and `FAILED` are final, and
+    # you can't change one to the other. If you send any other status that
+    # doesn't follow the current status, Security Hub ignores the request
+    # and returns a successful response.
+    member provisioning_status : (AWS::SecurityHub::ProvisioningStatus | ::String), "ProvisioningStatus", converter: AWS::SecurityHub::Converters::ProvisioningStatus, required: true
+
+    # The reason that the provisioning failed. Specify this parameter only
+    # if `ProvisioningStatus` is `FAILED`. Your customer can see this value.
+    # The value can be up to 1,024 characters. It can't contain control
+    # characters, for example, tabs or line breaks.
+    member failed_reason : ::String, "FailedReason"
+
+    # The values of the provider parameters that the capability template
+    # declares, as key-value pairs. You can specify up to 100 parameters.
+    # Security Hub doesn't store a key that the template doesn't declare. If
+    # you specify such a key, the response includes `Error`, which names the
+    # key.
+    member provider_parameters : ::Array(AWS::SecurityHub::ProviderParameter), "ProviderParameters"
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " message_id="
+      @message_id.inspect(io)
+      io << ", customer_account_id="
+      @customer_account_id.inspect(io)
+      io << ", provisioning_status="
+      @provisioning_status.inspect(io)
+      io << ", failed_reason="
+      @failed_reason.inspect(io)
+      io << ", provider_parameters="
+      io << "[REDACTED]"
+      io << ", client_token="
+      @client_token.inspect(io)
+      io << ">"
+    end
+  end
+
+  class PutProviderParametersResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The identifier of the provisioning request.
+    member message_id : ::String, "MessageId", required: true
+
+    # A message that names the keys in `ProviderParameters` that the
+    # capability template doesn't declare. Security Hub doesn't store these
+    # keys, and stores the other provider parameters. The response includes
+    # this parameter only if the request contains a key that the template
+    # doesn't declare. If Security Hub ignores the request, or if the
+    # request repeats the `ClientToken` of a previous request, the response
+    # doesn't include this parameter.
+    member error : ::String, "Error"
+
+    define_shape_methods
   end
 
   # Identifies where the sensitive data begins and ends.
@@ -30088,6 +31188,132 @@ module AWS::SecurityHub
     define_shape_methods
   end
 
+  class StartProviderDeploymentRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider deployment to start.
+    member deployment_id : ::String, "DeploymentId", ignore_serialize: true, required: true, http: {location: :label, wire: "DeploymentId"}
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class StartProviderDeploymentResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider deployment.
+    member deployment_id : ::String, "DeploymentId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider deployment.
+    member deployment_arn : ::String, "DeploymentArn", required: true
+
+    # **Required.**
+    # The identifier of the provider tenant that the deployment is for.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the deployment is
+    # for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The identifier of the capability that the deployment deploys.
+    member capability_id : ::String, "CapabilityId", required: true
+
+    # **Required.**
+    # The version of the capability template that the deployment uses.
+    member capability_version : ::String, "CapabilityVersion", required: true
+
+    # **Required.**
+    # The organizational units (OUs) or the organization root that the
+    # deployment targets.
+    member deployment_targets : AWS::SecurityHub::DeploymentTargets, "DeploymentTargets", required: true
+
+    # **Required.**
+    # The Amazon Web Services Regions that the deployment targets.
+    member target_regions : ::Array(::String), "TargetRegions", required: true
+
+    # **Required.**
+    # The values that you specified for the parameters of the capability
+    # template.
+    member deployment_parameters : ::Array(AWS::SecurityHub::DeploymentParameter), "DeploymentParameters", required: true
+
+    # **Required.**
+    # Shows whether Security Hub starts the deployment automatically after
+    # the provider completes the provisioning.
+    member auto_deployment_mode : (AWS::SecurityHub::AutoDeploymentMode | ::String), "AutoDeploymentMode", converter: AWS::SecurityHub::Converters::AutoDeploymentMode, required: true
+
+    # **Required.**
+    # The ARN of the deployment invoker role.
+    member invoker_role_arn : ::String, "InvokerRoleArn", required: true
+
+    # The ARN of the management account role. This parameter is present only
+    # if the deployment uses a management account role.
+    member cross_account_role_arns : ::Array(::String), "CrossAccountRoleArns"
+
+    # **Required.**
+    # The status of the deployment. For the meaning of each status, see
+    # [Deployment
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status)
+    # in the *Security Hub User Guide*.
+    member deployment_status : (AWS::SecurityHub::DeploymentStatus | ::String), "DeploymentStatus", converter: AWS::SecurityHub::Converters::DeploymentStatus, required: true
+
+    # Describes why the deployment is in a failed status. This parameter is
+    # present when `DeploymentStatus` is `CAPABILITY_PROVISIONING_FAILED`,
+    # `DEPLOY_FAILED`, or `DELETE_FAILED`.
+    member deployment_status_reason : ::String, "DeploymentStatusReason"
+
+    # The ARN of the CloudFormation stack that the deployment creates. This
+    # parameter is present only after the deployment starts for the first
+    # time.
+    member deployment_resource_arn : ::String, "DeploymentResourceArn"
+
+    # The `ClientRequestToken` that Security Hub passed to CloudFormation
+    # when it last started the deployment. Use this token to find the
+    # matching CloudFormation stack operation.
+    member deployment_request_token : ::String, "DeploymentRequestToken"
+
+    # The date and time when the most recent deployment started.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member started_at : ::Time, "StartedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # **Required.**
+    # The date and time when the deployment was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the deployment was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+  end
+
   # The definition of a custom action that can be used for stateless packet
   # handling.
   class StatelessCustomActionDefinition
@@ -30507,6 +31733,57 @@ module AWS::SecurityHub
     {Account, "ACCOUNT", ""},
     {OrganizationalUnit, "ORGANIZATIONAL_UNIT", ""},
     {Root, "ROOT", ""},
+  )
+
+  # A key-value pair of tenant data.
+  class TenantDataItem
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The key of the tenant data item. The product sets the keys that it
+    # requires. For the keys that each product requires, see [Tenant data
+    # and deployment
+    # parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys)
+    # in the *Security Hub User Guide*.
+    member key : ::String, "Key", required: true
+
+    # **Required.**
+    # The value of the tenant data item. The product can set a format for
+    # the value.
+    member value : ::String, "Value", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " key="
+      @key.inspect(io)
+      io << ", value="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  # The status of a provider tenant. Valid values are as follows:
+  #
+  # - `PROVIDER_PROVISIONING_IN_PROGRESS` – The provider is provisioning
+  #   your tenant.
+  # - `PROVIDER_PROVISIONING_COMPLETED` – The provider completed the
+  #   provisioning of your tenant.
+  # - `PROVIDER_PROVISIONING_FAILED` – The provisioning of your tenant
+  #   failed. `TenantStatusReason` describes the cause.
+  # - `DELETED` – You deleted the tenant.
+  #
+  # For the meaning of each status, see [Tenant
+  # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status)
+  # in the *Security Hub User Guide*.
+  ::AWS::Core.define_aws_enum(::AWS::SecurityHub::TenantStatus, TenantStatus,
+    {ProviderProvisioningInProgress, "PROVIDER_PROVISIONING_IN_PROGRESS", ""},
+    {ProviderProvisioningCompleted, "PROVIDER_PROVISIONING_COMPLETED", ""},
+    {ProviderProvisioningFailed, "PROVIDER_PROVISIONING_FAILED", ""},
+    {Deleted, "DELETED", ""},
   )
 
   # Provides information about the threat detected in a security finding and
@@ -31308,6 +32585,314 @@ module AWS::SecurityHub
     include ::AWS::Core::ShapeDSL::Lazy
 
     define_shape_methods
+  end
+
+  class UpdateProviderDeploymentRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider deployment to update.
+    member deployment_id : ::String, "DeploymentId", ignore_serialize: true, required: true, http: {location: :label, wire: "DeploymentId"}
+
+    # The organizational units (OUs) or the organization root to deploy to.
+    # This value replaces the current targets. If you don't specify this
+    # parameter, the current targets don't change.
+    member deployment_targets : AWS::SecurityHub::DeploymentTargets, "DeploymentTargets"
+
+    # The Amazon Web Services Regions to deploy to. If the capability
+    # supports multiple Regions, specify 1–50 unique Regions. Otherwise,
+    # specify only the Region of the endpoint that you call. This list
+    # replaces the current Regions. If you don't specify this parameter, the
+    # current Regions don't change.
+    member target_regions : ::Array(::String), "TargetRegions"
+
+    # Values for the parameters of the capability template, as key-value
+    # pairs. You can specify up to 100 parameters. Security Hub validates
+    # the parameters against the capability template version of the
+    # deployment. This list replaces all current deployment parameters.
+    # Include each parameter that you want to keep. If you don't specify
+    # this parameter, the current deployment parameters don't change. For
+    # the parameters of each capability, see [Tenant data and deployment
+    # parameters](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-setup.html#securityhub-v2-extended-plan-deployment-prereqs-provider-keys)
+    # in the *Security Hub User Guide*.
+    member deployment_parameters : ::Array(AWS::SecurityHub::DeploymentParameter), "DeploymentParameters"
+
+    # Specifies whether Security Hub starts the deployment automatically
+    # after the provider completes the provisioning. If you don't specify
+    # this parameter, the current mode doesn't change.
+    member auto_deployment_mode : (AWS::SecurityHub::AutoDeploymentMode | ::String), "AutoDeploymentMode", converter: AWS::SecurityHub::Converters::AutoDeploymentMode
+
+    # The ARN of the deployment invoker role. The principal that calls this
+    # operation must have `iam:PassRole` permission on this role. If you
+    # don't specify this parameter, the current role doesn't change. For
+    # more information, see [Prerequisites for auto deployment of Extended
+    # plan
+    # products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-prereqs.html)
+    # in the *Security Hub User Guide*.
+    member invoker_role_arn : ::String, "InvokerRoleArn"
+
+    # The ARN of a role in the management account of your organization.
+    # Security Hub assumes this role by chaining from the deployment invoker
+    # role. If you don't specify this parameter, the current role doesn't
+    # change. If you specify it and the capability deploys from the
+    # management account, the list must contain one ARN in the management
+    # account of your organization. If the capability doesn't deploy from
+    # the management account, don't specify an ARN. For the account that
+    # each capability deploys from, see [Supported
+    # products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html#securityhub-v2-extended-plan-deployment-supported-products)
+    # in the *Security Hub User Guide*.
+    member cross_account_role_arns : ::Array(::String), "CrossAccountRoleArns"
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class UpdateProviderDeploymentResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider deployment.
+    member deployment_id : ::String, "DeploymentId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider deployment.
+    member deployment_arn : ::String, "DeploymentArn", required: true
+
+    # **Required.**
+    # The identifier of the provider tenant that the deployment is for.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the deployment is
+    # for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The identifier of the capability that the deployment deploys.
+    member capability_id : ::String, "CapabilityId", required: true
+
+    # **Required.**
+    # The version of the capability template that the deployment uses.
+    member capability_version : ::String, "CapabilityVersion", required: true
+
+    # **Required.**
+    # The organizational units (OUs) or the organization root that the
+    # deployment targets.
+    member deployment_targets : AWS::SecurityHub::DeploymentTargets, "DeploymentTargets", required: true
+
+    # **Required.**
+    # The Amazon Web Services Regions that the deployment targets.
+    member target_regions : ::Array(::String), "TargetRegions", required: true
+
+    # **Required.**
+    # The values that you specified for the parameters of the capability
+    # template.
+    member deployment_parameters : ::Array(AWS::SecurityHub::DeploymentParameter), "DeploymentParameters", required: true
+
+    # **Required.**
+    # Shows whether Security Hub starts the deployment automatically after
+    # the provider completes the provisioning.
+    member auto_deployment_mode : (AWS::SecurityHub::AutoDeploymentMode | ::String), "AutoDeploymentMode", converter: AWS::SecurityHub::Converters::AutoDeploymentMode, required: true
+
+    # **Required.**
+    # The ARN of the deployment invoker role.
+    member invoker_role_arn : ::String, "InvokerRoleArn", required: true
+
+    # The ARN of the management account role. This parameter is present only
+    # if the deployment uses a management account role.
+    member cross_account_role_arns : ::Array(::String), "CrossAccountRoleArns"
+
+    # **Required.**
+    # The status of the deployment. For the meaning of each status, see
+    # [Deployment
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status)
+    # in the *Security Hub User Guide*.
+    member deployment_status : (AWS::SecurityHub::DeploymentStatus | ::String), "DeploymentStatus", converter: AWS::SecurityHub::Converters::DeploymentStatus, required: true
+
+    # Describes why the deployment is in a failed status. This parameter is
+    # present when `DeploymentStatus` is `CAPABILITY_PROVISIONING_FAILED`,
+    # `DEPLOY_FAILED`, or `DELETE_FAILED`.
+    member deployment_status_reason : ::String, "DeploymentStatusReason"
+
+    # The ARN of the CloudFormation stack that the deployment creates. This
+    # parameter is present only after the deployment starts for the first
+    # time.
+    member deployment_resource_arn : ::String, "DeploymentResourceArn"
+
+    # The `ClientRequestToken` that Security Hub passed to CloudFormation
+    # when it last started the deployment. Use this token to find the
+    # matching CloudFormation stack operation.
+    member deployment_request_token : ::String, "DeploymentRequestToken"
+
+    # The date and time when the most recent deployment started.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member started_at : ::Time, "StartedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # **Required.**
+    # The date and time when the deployment was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the deployment was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+  end
+
+  class UpdateProviderTenantRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The identifier of the provider tenant to update.
+    member tenant_id : ::String, "TenantId", ignore_serialize: true, required: true, http: {location: :label, wire: "TenantId"}
+
+    # The customer managed key in Key Management Service (KMS) that Security
+    # Hub uses to encrypt the tenant data. Specify one of the following:
+    #
+    # - The key ID, for example `1234abcd-12ab-34cd-56ef-1234567890ab`
+    # - The key ARN, for example
+    #   `arn:aws:kms:aa-example-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab`
+    # - The alias name, for example `alias/ExampleAlias`
+    # - The alias ARN, for example
+    #   `arn:aws:kms:aa-example-1:111122223333:alias/ExampleAlias`
+    #
+    # The key must be in the same Amazon Web Services Region where you call
+    # the operation. It must be an enabled symmetric encryption key
+    # (`SYMMETRIC_DEFAULT`) with the key usage `ENCRYPT_DECRYPT`. To change
+    # from an Amazon Web Services owned key to a customer managed key, you
+    # must also set `EncryptionKeyType` to `CUSTOMER_MANAGED_KEY`. If you
+    # specify neither this parameter nor `EncryptionKeyType`, the encryption
+    # settings don't change.
+    member kms_encryption_key_id : ::String, "KmsEncryptionKeyId"
+
+    # The type of key that Security Hub uses to encrypt the tenant data. To
+    # change to an Amazon Web Services owned key, specify `AWS_OWNED_KEY`
+    # and don't specify `KmsEncryptionKeyId`. To change to a customer
+    # managed key, specify `CUSTOMER_MANAGED_KEY` and `KmsEncryptionKeyId`.
+    # If you specify neither this parameter nor `KmsEncryptionKeyId`, the
+    # encryption settings don't change.
+    member encryption_key_type : (AWS::SecurityHub::EncryptionKeyType | ::String), "EncryptionKeyType", converter: AWS::SecurityHub::Converters::EncryptionKeyType
+
+    # A unique, case-sensitive identifier that you provide to make sure that
+    # the operation completes no more than one time. If this token matches a
+    # previous request, Security Hub returns the result of the first request
+    # and doesn't perform the operation again.
+    member client_token : ::String, "ClientToken"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+  end
+
+  class UpdateProviderTenantResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The unique identifier of the provider tenant.
+    member tenant_id : ::String, "TenantId", required: true
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the provider tenant.
+    member tenant_arn : ::String, "TenantArn", required: true
+
+    # **Required.**
+    # The identifier of the Extended plan product that the tenant is for.
+    member product_id : ::String, "ProductId", required: true
+
+    # **Required.**
+    # The tenant data, as a list of key-value pairs. The provider uses this
+    # information to provision your tenant.
+    member tenant_data : ::Array(AWS::SecurityHub::TenantDataItem), "TenantData", required: true
+
+    # **Required.**
+    # The type of key that Security Hub uses to encrypt the tenant data.
+    member encryption_key_type : (AWS::SecurityHub::EncryptionKeyType | ::String), "EncryptionKeyType", converter: AWS::SecurityHub::Converters::EncryptionKeyType, required: true
+
+    # The ARN of the customer managed key that encrypts your tenant data.
+    # The response includes this parameter only if `EncryptionKeyType` is
+    # `CUSTOMER_MANAGED_KEY`.
+    member kms_encryption_key_arn : ::String, "KmsEncryptionKeyArn"
+
+    # **Required.**
+    # The status of the tenant. For the meaning of each status, see [Tenant
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-tenant-status)
+    # in the *Security Hub User Guide*.
+    member tenant_status : (AWS::SecurityHub::TenantStatus | ::String), "TenantStatus", converter: AWS::SecurityHub::Converters::TenantStatus, required: true
+
+    # Describes why the tenant is in a failed status. This parameter is
+    # present when `TenantStatus` is `PROVIDER_PROVISIONING_FAILED`.
+    member tenant_status_reason : ::String, "TenantStatusReason"
+
+    # **Required.**
+    # The date and time when the tenant was created.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member created_at : ::Time, "CreatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    # **Required.**
+    # The date and time when the tenant was last updated.
+    #
+    # For more information about the validation and formatting of timestamp
+    # fields in Security Hub, see
+    # [Timestamps](https://docs.aws.amazon.com/securityhub/1.0/APIReference/Welcome.html#timestamps).
+    member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::DateTimeStringConverter, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " tenant_id="
+      @tenant_id.inspect(io)
+      io << ", tenant_arn="
+      @tenant_arn.inspect(io)
+      io << ", product_id="
+      @product_id.inspect(io)
+      io << ", tenant_data="
+      io << "[REDACTED]"
+      io << ", encryption_key_type="
+      @encryption_key_type.inspect(io)
+      io << ", kms_encryption_key_arn="
+      @kms_encryption_key_arn.inspect(io)
+      io << ", tenant_status="
+      @tenant_status.inspect(io)
+      io << ", tenant_status_reason="
+      @tenant_status_reason.inspect(io)
+      io << ", created_at="
+      @created_at.inspect(io)
+      io << ", updated_at="
+      @updated_at.inspect(io)
+      io << ">"
+    end
   end
 
   class UpdateSecurityControlRequest

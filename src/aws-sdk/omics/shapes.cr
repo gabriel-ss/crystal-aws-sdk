@@ -1765,7 +1765,8 @@ module AWS::Omics
   # a per-run `InlineSetting` entry override the corresponding fields in
   # this object for that run. The `parameters` and `runTags` fields are
   # merged rather than replaced — run-specific values take precedence when
-  # keys overlap.
+  # keys overlap. An entry that specifies `parametersUri` doesn't use the
+  # `parameters` of this object.
   class DefaultRunSetting
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -3572,6 +3573,20 @@ module AWS::Omics
     member log_level : (AWS::Omics::RunLogLevel | ::String), "logLevel", converter: AWS::Omics::Converters::RunLogLevel
 
     # The run's resource digests.
+    #
+    # For a run that you started with `parametersUri`, `GetRun` returns
+    # either `resourceDigests` or `resourceDigestsUri`, never both. If the
+    # digest file of the run is 1,000,000 bytes or smaller and Amazon Web
+    # Services HealthOmics can read it, `GetRun` returns all of its digests
+    # in `resourceDigests`. If the file is larger, or Amazon Web Services
+    # HealthOmics can't read it, `GetRun` returns `resourceDigestsUri` and
+    # omits `resourceDigests`.
+    #
+    # While Amazon Web Services HealthOmics validates the parameters, or if
+    # Amazon Web Services HealthOmics has no digest file for the run,
+    # `resourceDigests` contains only the digests of container images and of
+    # the `engineConfig` file. For more information, see
+    # `resourceDigestsUri`.
     member resource_digests : ::Hash(::String, ::String), "resourceDigests"
 
     # Who started the run.
@@ -3670,7 +3685,134 @@ module AWS::Omics
     # `failureReason` and `statusMessage`.
     member parameters_uri : ::String, "parametersUri"
 
+    # For a run that you started with `parametersUri`, a presigned HTTPS URL
+    # for a JSON file that contains the digest of every input URI of the
+    # run. The file is one JSON object that maps each input URI to its
+    # digest, in the same form as `resourceDigests`. The digest of an S3
+    # object starts with `etag:`, the digest of a container image starts
+    # with `sha256:`, and the value for an `omics://` URI is `ACTIVE`.
+    #
+    # When `GetRun` returns this field, it omits `resourceDigests`. `GetRun`
+    # omits this field when any of the following is true:
+    #
+    # - You did not start the run with `parametersUri`.
+    # - The digest file is 1,000,000 bytes or smaller and Amazon Web
+    #   Services HealthOmics can read it. In this case, `GetRun` returns all
+    #   of its digests in `resourceDigests`.
+    # - Amazon Web Services HealthOmics is still validating the parameters,
+    #   or validation failed.
+    # - The run started before this field was available.
+    # - Amazon Web Services HealthOmics could not record the file or create
+    #   the URL.
+    #
+    # In the last three cases, `resourceDigests` contains only the digests
+    # of container images and of the `engineConfig` file.
+    #
+    # The presigned URL expires after a limited time. Call `GetRun` again to
+    # get a new URL. Treat the URL as a credential. You must not share or
+    # log it, because anyone who has it can read the file.
+    member resource_digests_uri : ::String, "resourceDigestsUri"
+
     define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " arn="
+      @arn.inspect(io)
+      io << ", id="
+      @id.inspect(io)
+      io << ", cache_id="
+      @cache_id.inspect(io)
+      io << ", cache_behavior="
+      @cache_behavior.inspect(io)
+      io << ", engine_version="
+      @engine_version.inspect(io)
+      io << ", status="
+      @status.inspect(io)
+      io << ", workflow_id="
+      @workflow_id.inspect(io)
+      io << ", workflow_type="
+      @workflow_type.inspect(io)
+      io << ", run_id="
+      @run_id.inspect(io)
+      io << ", role_arn="
+      @role_arn.inspect(io)
+      io << ", name="
+      @name.inspect(io)
+      io << ", run_group_id="
+      @run_group_id.inspect(io)
+      io << ", batch_id="
+      @batch_id.inspect(io)
+      io << ", priority="
+      @priority.inspect(io)
+      io << ", definition="
+      @definition.inspect(io)
+      io << ", digest="
+      @digest.inspect(io)
+      io << ", parameters="
+      @parameters.inspect(io)
+      io << ", storage_capacity="
+      @storage_capacity.inspect(io)
+      io << ", output_uri="
+      @output_uri.inspect(io)
+      io << ", log_level="
+      @log_level.inspect(io)
+      io << ", resource_digests="
+      @resource_digests.inspect(io)
+      io << ", started_by="
+      @started_by.inspect(io)
+      io << ", creation_time="
+      @creation_time.inspect(io)
+      io << ", start_time="
+      @start_time.inspect(io)
+      io << ", stop_time="
+      @stop_time.inspect(io)
+      io << ", status_message="
+      @status_message.inspect(io)
+      io << ", tags="
+      @tags.inspect(io)
+      io << ", accelerators="
+      @accelerators.inspect(io)
+      io << ", retention_mode="
+      @retention_mode.inspect(io)
+      io << ", failure_reason="
+      @failure_reason.inspect(io)
+      io << ", log_location="
+      @log_location.inspect(io)
+      io << ", uuid="
+      @uuid.inspect(io)
+      io << ", run_output_uri="
+      @run_output_uri.inspect(io)
+      io << ", storage_type="
+      @storage_type.inspect(io)
+      io << ", workflow_owner_id="
+      @workflow_owner_id.inspect(io)
+      io << ", workflow_version_name="
+      @workflow_version_name.inspect(io)
+      io << ", workflow_uuid="
+      @workflow_uuid.inspect(io)
+      io << ", networking_mode="
+      @networking_mode.inspect(io)
+      io << ", scratch_storage_mode="
+      @scratch_storage_mode.inspect(io)
+      io << ", configuration="
+      @configuration.inspect(io)
+      io << ", vpc_config="
+      @vpc_config.inspect(io)
+      io << ", engine_settings="
+      @engine_settings.inspect(io)
+      io << ", session_policy="
+      @session_policy.inspect(io)
+      io << ", output_uri_prefix_mode="
+      @output_uri_prefix_mode.inspect(io)
+      io << ", requester_pays_enabled="
+      @requester_pays_enabled.inspect(io)
+      io << ", parameters_uri="
+      @parameters_uri.inspect(io)
+      io << ", resource_digests_uri="
+      io << "[REDACTED]"
+      io << ">"
+    end
   end
 
   class GetRunTaskRequest
@@ -4484,7 +4626,8 @@ module AWS::Omics
 
     # Per-run workflow parameters. Merged with
     # `defaultRunSetting.parameters`; values in this object take precedence
-    # when keys overlap.
+    # when keys overlap. If this entry specifies `parametersUri`, the run
+    # doesn't use `defaultRunSetting.parameters`.
     member parameters : ::AWS::Document, "parameters"
 
     # The expected Amazon Web Services account ID of the owner of the output
@@ -4501,6 +4644,26 @@ module AWS::Omics
     # example, Nextflow profiles, Nextflow runtime configuration). Overrides
     # `defaultRunSetting.engineSettings` for this run.
     member engine_settings : ::AWS::Document, "engineSettings"
+
+    # The S3 URI of a JSON file in your bucket that contains the parameters
+    # for this run. Specify either `parameters` or `parametersUri` for this
+    # run, not both. If you specify both, only this run fails. When you
+    # specify `parametersUri`, the run uses only this file and doesn't use
+    # `defaultRunSetting.parameters`.
+    #
+    # Amazon Web Services HealthOmics validates this file in the same way
+    # that it validates the `parametersUri` field of `StartRun`. If the file
+    # isn't valid, Amazon Web Services HealthOmics fails only this run with
+    # the failure reason `INVALID_RUN_PARAMETERS`. To fix the file, check
+    # `failureReason` and `statusMessage` in the `GetRun` response, correct
+    # the file, and start the run again. For more information about
+    # permissions, limits, and other requirements, see [Amazon Web Services
+    # HealthOmics run
+    # inputs](https://docs.aws.amazon.com/omics/latest/dev/workflows-run-inputs.html)
+    # and [Amazon Web Services HealthOmics service
+    # quotas](https://docs.aws.amazon.com/omics/latest/dev/fixed-quotas.html)
+    # in the Amazon Web Services HealthOmics User Guide.
+    member parameters_uri : ::String, "parametersUri"
 
     define_shape_methods
   end

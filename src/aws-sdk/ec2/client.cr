@@ -8572,6 +8572,13 @@ module AWS::EC2
     #   groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-network-security.html).
     # - If any of the AMIs have a product code attached for which the user
     #   has not subscribed, the request fails.
+    # - You can no longer launch an instance from an Amazon S3-backed AMI.
+    #   The request fails with the `UnsupportedOperation` error and the
+    #   following message: `Amazon S3-backed AMI ami-id can no longer be
+    #   used to launch instances. Use an Amazon EBS-backed AMI instead.`
+    #   Amazon EC2 returns the same error when you specify `DryRun`. This
+    #   restriction applies whether you specify the AMI directly on the
+    #   request or through a launch template.
     #
     # You can create a [launch
     # template](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html),

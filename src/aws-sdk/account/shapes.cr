@@ -8,7 +8,6 @@ module AWS::Account
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
 
-    # **Required.**
     # Specifies the 12-digit account ID number of the Amazon Web Services
     # account that you want to access or modify with this operation. To use
     # this parameter, the caller must be an identity in the [organization's
@@ -29,10 +28,15 @@ module AWS::Account
     # delegated administrator account of an organization for a member
     # account.
     #
+    # The `AccountId` is optional. If you omit it, the operation applies to
+    # the calling account. Omitting `AccountId` is supported when the caller
+    # is the management account of an organization that has multi-party
+    # approval enabled.
+    #
     # **Note:**
     #
     # The management account can't specify its own `AccountId`.
-    member account_id : ::String, "AccountId", required: true
+    member account_id : ::String, "AccountId"
 
     # **Required.**
     # The new primary email address for use with the specified account. This
@@ -45,6 +49,12 @@ module AWS::Account
     # `StartPrimaryEmailUpdate` API call.
     member otp : ::String, "Otp", required: true
 
+    # An optional comment, up to 200 characters. When multi-party approval
+    # protects the account, accepting the update starts an approval session
+    # for the associated team, and the approvers see this comment with the
+    # approval request.
+    member requester_comment : ::String, "RequesterComment"
+
     define_shape_methods
 
     def inspect(io : ::IO) : ::Nil
@@ -55,6 +65,8 @@ module AWS::Account
       io << "[REDACTED]"
       io << ", otp="
       io << "[REDACTED]"
+      io << ", requester_comment="
+      io << "[REDACTED]"
       io << ">"
     end
   end
@@ -64,7 +76,19 @@ module AWS::Account
     include ::AWS::Core::ShapeDSL::Lazy
 
     # Retrieves the status of the accepted primary email update request.
+    # When the account is protected by multi-party approval, accepting the
+    # update starts an approval session and the status is
+    # `PENDING_APPROVAL`, which means the update is waiting for approval
+    # from the account's multi-party approval team. The primary email
+    # address changes only after the approval session is approved.
     member status : (AWS::Account::PrimaryEmailUpdateStatus | ::String), "Status", converter: AWS::Account::Converters::PrimaryEmailUpdateStatus
+
+    # The Amazon Resource Name (ARN) of the approval session started for the
+    # associated team. This member is present only when the update requires
+    # approval. When the update requires approval, the `Status` is
+    # `PENDING_APPROVAL` and the primary email address changes only after
+    # the session is approved.
+    member mpa_session_arn : ::String, "MpaSessionArn"
 
     define_shape_methods
   end
@@ -149,6 +173,53 @@ module AWS::Account
     {Closed, "CLOSED", ""},
   )
 
+  # Describes a request to change the multi-party approval configuration of
+  # an account.
+  class ConfigurationRequestDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the approval session for the team
+    # that was associated with the account when the request started. This
+    # member is omitted when the request enables multi-party approval.
+    member current_team_session_arn : ::String, "CurrentTeamSessionArn"
+
+    # The Amazon Resource Name (ARN) of the approval session for the
+    # requested team. This member is omitted for `DeleteMpaConfiguration`.
+    member new_team_session_arn : ::String, "NewTeamSessionArn"
+
+    # The operation that created the request, either `PutMpaConfiguration`
+    # or `DeleteMpaConfiguration`.
+    member operation : (AWS::Account::Operation | ::String), "Operation", converter: AWS::Account::Converters::Operation
+
+    # The status of the configuration request. Valid values:
+    #
+    # - `PENDING`: The request is waiting for one or more approvals.
+    # - `APPROVED`: The request received every required approval, and the
+    #   change took effect.
+    # - `FAILED` or `CANCELLED`: The request ended without the change taking
+    #   effect.
+    member status : (AWS::Account::RequestStatus | ::String), "Status", converter: AWS::Account::Converters::RequestStatus
+
+    # For `PutMpaConfiguration`, the Amazon Resource Name (ARN) of the team
+    # that the request associates with the account. This member is omitted
+    # for `DeleteMpaConfiguration`.
+    member requested_team_arn : ::String, "RequestedTeamArn"
+
+    # For `PutMpaConfiguration`, the version of protected actions that the
+    # request applies.
+    member requested_protected_actions_version : (AWS::Account::ProtectedActionsVersion | ::String), "RequestedProtectedActionsVersion", converter: AWS::Account::Converters::ProtectedActionsVersion
+
+    # The date and time when the request started, in ISO 8601 format.
+    member started_at : ::Time, "StartedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    # The date and time when the request ended, in ISO 8601 format. This
+    # member is omitted while the request is pending.
+    member completed_at : ::Time, "CompletedAt", converter: AWS::JSON::DateTimeStringConverter
+
+    define_shape_methods
+  end
+
   struct ConflictExceptionPayload
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -165,10 +236,16 @@ module AWS::Account
   end
 
   # The request could not be processed because of a conflict in the current
-  # status of the resource. For example, this happens if you try to enable a
-  # Region that is currently being disabled (in a status of DISABLING) or if
-  # you try to change an account’s root user email to an email address
-  # which is already in use.
+  # status of the resource. This happens in cases such as the following:
+  #
+  # - You try to enable a Region that is currently being disabled (in a
+  #   status of DISABLING).
+  # - You try to change an account’s root user email to an email address
+  #   that is already in use.
+  # - The primary contact phone number changes after you call
+  #   `SendPhoneNumberVerification` and before you call `VerifyPhoneNumber`.
+  # - You call `PutMpaConfiguration` or `DeleteMpaConfiguration` while the
+  #   account has a pending multi-party approval configuration request.
   class ConflictException < ServiceError
     json_error ConflictExceptionPayload, message: message, message_key: "message", http: true
   end
@@ -301,6 +378,53 @@ module AWS::Account
     # operation using an identity belonging to the account whose contacts
     # you wish to retrieve or modify.
     member account_id : ::String, "AccountId"
+
+    define_shape_methods
+  end
+
+  class DeleteMpaConfigurationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A unique, case-sensitive identifier that you provide to ensure the
+    # idempotency of the request. If you retry a request with the same
+    # client token and the same parameters, the operation returns the result
+    # of the original request without an error and doesn't start a new
+    # approval session. If you use the same client token with different
+    # parameters, the operation returns a `ConflictException`. Amazon Web
+    # Services SDKs generate a client token for you if you don't specify
+    # one.
+    member client_token : ::String, "ClientToken"
+
+    # An optional comment, up to 200 characters, that the approvers see with
+    # the approval request. Use it to explain why you're removing
+    # multi-party approval.
+    member requester_comment : ::String, "RequesterComment"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " client_token="
+      @client_token.inspect(io)
+      io << ", requester_comment="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class DeleteMpaConfigurationResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the approval session for the
+    # currently associated team.
+    member mpa_session_arn : ::String, "MpaSessionArn"
 
     define_shape_methods
   end
@@ -479,8 +603,6 @@ module AWS::Account
     # phase in the account lifecycle. Use this information to manage account
     # access, automate workflows, or trigger actions based on account state
     # changes.
-    #
-    # Valid values: `PENDING_ACTIVATION | ACTIVE | SUSPENDED | CLOSED`
     member account_state : (AWS::Account::AccountState | ::String), "AccountState", converter: AWS::Account::Converters::AccountState
 
     define_shape_methods
@@ -607,16 +729,19 @@ module AWS::Account
     # with an Amazon Web Services account.
     member contact_information : AWS::Account::ContactInformation, "ContactInformation"
 
-    # The verification status of the phone number in the primary contact
-    # information associated with an Amazon Web Services account. Valid
-    # values:
+    # The verification status of the primary contact phone number that is
+    # currently associated with the account. Valid values:
     #
-    # - `PENDING` – A one-time passcode has been sent and is waiting to be
-    #   submitted.
-    # - `VERIFIED` – The phone number has been verified.
-    # - `UNVERIFIED` – The phone number has not been verified.
-    # - `NOT_SUPPORTED` – Phone number verification isn't available for
-    #   this account.
+    # - `VERIFIED`: The phone number currently on file is verified.
+    # - `UNVERIFIED`: The phone number currently on file isn't verified. If
+    #   you change the phone number, the status describes the new number.
+    # - `NOT_SUPPORTED`: Phone number verification isn't available for this
+    #   account.
+    #
+    # This operation doesn't return `PENDING`. After you call
+    # SendPhoneNumberVerification, the status remains `UNVERIFIED` until
+    # VerifyPhoneNumber succeeds. In partitions where phone number
+    # verification isn't offered, the response doesn't include this field.
     member verification_status : (AWS::Account::PhoneNumberVerificationStatus | ::String), "VerificationStatus", converter: AWS::Account::Converters::PhoneNumberVerificationStatus
 
     define_shape_methods
@@ -686,12 +811,40 @@ module AWS::Account
     define_shape_methods
   end
 
+  class GetMpaConfigurationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    define_shape_methods
+  end
+
+  class GetMpaConfigurationResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the multi-party approval team
+    # associated with the account. This member is omitted when multi-party
+    # approval isn't enabled.
+    member mpa_approval_team_arn : ::String, "MpaApprovalTeamArn"
+
+    # The version of protected actions in effect for the account. This
+    # member is omitted when multi-party approval isn't enabled.
+    member protected_actions_version : (AWS::Account::ProtectedActionsVersion | ::String), "ProtectedActionsVersion", converter: AWS::Account::Converters::ProtectedActionsVersion
+
+    # The pending configuration request, if one exists. Otherwise, the most
+    # recent completed configuration request. This member is omitted if the
+    # account has never made a configuration request.
+    member configuration_request : AWS::Account::ConfigurationRequestDetails, "ConfigurationRequest"
+
+    define_shape_methods
+  end
+
   class GetPrimaryEmailRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
 
-    # **Required.**
     # Specifies the 12-digit account ID number of the Amazon Web Services
     # account that you want to access or modify with this operation. To use
     # this parameter, the caller must be an identity in the [organization's
@@ -712,10 +865,15 @@ module AWS::Account
     # delegated administrator account of an organization for a member
     # account.
     #
+    # The `AccountId` is optional. If you omit it, the operation returns the
+    # primary email address of the calling account. Omitting `AccountId` is
+    # supported when the caller is the management account of an organization
+    # that has multi-party approval enabled.
+    #
     # **Note:**
     #
     # The management account can't specify its own `AccountId`.
-    member account_id : ::String, "AccountId", required: true
+    member account_id : ::String, "AccountId"
 
     define_shape_methods
   end
@@ -763,6 +921,10 @@ module AWS::Account
     # delegated administrator account of an organization for a member
     # account.
     #
+    # The `AccountId` is optional. If you omit it, the operation returns the
+    # status of the most recent primary email update request for the calling
+    # account.
+    #
     # **Note:**
     #
     # The management account can't specify its own `AccountId`.
@@ -776,12 +938,19 @@ module AWS::Account
     include ::AWS::Core::ShapeDSL::Lazy
 
     # **Required.**
-    # The status of the most recent primary email update request.
+    # The status of the most recent primary email update request. A status
+    # of `PENDING_APPROVAL` means the update is waiting for approval from
+    # the account's multi-party approval team.
     member status : (AWS::Account::PrimaryEmailUpdateStatus | ::String), "Status", converter: AWS::Account::Converters::PrimaryEmailUpdateStatus, required: true
 
     # The date and time that the most recent primary email update status was
     # last changed.
     member updated_at : ::Time, "UpdatedAt", converter: AWS::JSON::EpochSecondsConverter
+
+    # The approval session for the primary email update, with its Amazon
+    # Resource Name (ARN) and status. This member is present only when the
+    # update required multi-party approval.
+    member mpa_status : AWS::Account::PrimaryEmailMpaStatus, "MpaStatus"
 
     define_shape_methods
   end
@@ -944,6 +1113,20 @@ module AWS::Account
     define_shape_methods
   end
 
+  ::AWS::Core.define_aws_enum(::AWS::Account::Operation, Operation,
+    {PutMpaConfiguration, "PutMpaConfiguration", ""},
+    {DeleteMpaConfiguration, "DeleteMpaConfiguration", ""},
+  )
+
+  # The status of phone number verification for an Amazon Web Services
+  # account's primary contact phone number. Valid values:
+  #
+  # - `PENDING`: A verification code has been sent and is awaiting entry.
+  #   Returned by SendPhoneNumberVerification.
+  # - `VERIFIED`: The phone number currently on file is verified.
+  # - `UNVERIFIED`: The phone number currently on file isn't verified.
+  # - `NOT_SUPPORTED`: Phone number verification isn't available for this
+  #   account.
   ::AWS::Core.define_aws_enum(::AWS::Account::PhoneNumberVerificationStatus, PhoneNumberVerificationStatus,
     {Pending, "PENDING", ""},
     {Verified, "VERIFIED", ""},
@@ -951,11 +1134,45 @@ module AWS::Account
     {NotSupported, "NOT_SUPPORTED", ""},
   )
 
+  ::AWS::Core.define_aws_enum(::AWS::Account::PrimaryEmailMpaSessionStatus, PrimaryEmailMpaSessionStatus,
+    {PendingApproval, "PENDING_APPROVAL", ""},
+    {Approved, "APPROVED", ""},
+    {Cancelled, "CANCELLED", ""},
+    {Failed, "FAILED", ""},
+  )
+
+  # Describes the multi-party approval status of a primary email update.
+  # This structure is present only when the update required multi-party
+  # approval.
+  class PrimaryEmailMpaStatus
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the approval session.
+    member session_arn : ::String, "SessionArn"
+
+    # The status of the approval session. Valid values:
+    #
+    # - `PENDING_APPROVAL`: The approval session is waiting for a decision
+    #   from the account's multi-party approval team.
+    # - `APPROVED`: The approval session ended with the team's approval.
+    # - `CANCELLED`: The approval session was canceled.
+    # - `FAILED`: The approval session failed.
+    member status : (AWS::Account::PrimaryEmailMpaSessionStatus | ::String), "Status", converter: AWS::Account::Converters::PrimaryEmailMpaSessionStatus
+
+    define_shape_methods
+  end
+
   ::AWS::Core.define_aws_enum(::AWS::Account::PrimaryEmailUpdateStatus, PrimaryEmailUpdateStatus,
     {Pending, "PENDING", ""},
     {Accepted, "ACCEPTED", ""},
     {Completed, "COMPLETED", ""},
     {Failed, "FAILED", ""},
+    {PendingApproval, "PENDING_APPROVAL", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::Account::ProtectedActionsVersion, ProtectedActionsVersion,
+    {V1, "V1", ""},
   )
 
   class PutAccountNameRequest
@@ -1140,6 +1357,77 @@ module AWS::Account
     end
   end
 
+  class PutMpaConfigurationRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The Amazon Resource Name (ARN) of the multi-party approval team to
+    # associate with the account. The team must be an
+    # `AWS::MPA::ApprovalTeam` in the calling account, must be active, and
+    # must not be pending deletion. It must be different from the team that
+    # is currently associated with the account.
+    member mpa_approval_team_arn : ::String, "MpaApprovalTeamArn", required: true
+
+    # **Required.**
+    # The version of protected actions to apply to the account. When you
+    # enable multi-party approval, including when you re-enable it after
+    # removing it, you must specify the newest version (`V1`). When you
+    # change an existing configuration, you can keep the current version or
+    # move to a newer version. You can't move to an older version.
+    member protected_actions_version : (AWS::Account::ProtectedActionsVersion | ::String), "ProtectedActionsVersion", converter: AWS::Account::Converters::ProtectedActionsVersion, required: true
+
+    # A unique, case-sensitive identifier that you provide to ensure the
+    # idempotency of the request. If you retry a request with the same
+    # client token and the same parameters, the operation returns the result
+    # of the original request without an error and doesn't start new
+    # approval sessions. If you use the same client token with different
+    # parameters, the operation returns a `ConflictException`. Amazon Web
+    # Services SDKs generate a client token for you if you don't specify
+    # one.
+    member client_token : ::String, "ClientToken"
+
+    # An optional comment, up to 200 characters, that the approvers see with
+    # the approval request. Use it to explain why you're making the change.
+    member requester_comment : ::String, "RequesterComment"
+
+    define_shape_methods
+
+    def refresh_idempotency_tokens! : Nil
+      @client_token ||= ::AWS::Core.idempotency_token_generator.call
+    end
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " mpa_approval_team_arn="
+      @mpa_approval_team_arn.inspect(io)
+      io << ", protected_actions_version="
+      @protected_actions_version.inspect(io)
+      io << ", client_token="
+      @client_token.inspect(io)
+      io << ", requester_comment="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class PutMpaConfigurationResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The Amazon Resource Name (ARN) of the approval session for the
+    # currently associated team. This member is present only when you change
+    # an existing team.
+    member current_team_session_arn : ::String, "CurrentTeamSessionArn"
+
+    # The Amazon Resource Name (ARN) of the approval session for the new
+    # team.
+    member new_team_session_arn : ::String, "NewTeamSessionArn"
+
+    define_shape_methods
+  end
+
   # This is a structure that expresses the Region for a given account,
   # consisting of a name and opt-in status.
   class Region
@@ -1162,6 +1450,13 @@ module AWS::Account
     {Disabling, "DISABLING", ""},
     {Disabled, "DISABLED", ""},
     {EnabledByDefault, "ENABLED_BY_DEFAULT", ""},
+  )
+
+  ::AWS::Core.define_aws_enum(::AWS::Account::RequestStatus, RequestStatus,
+    {Pending, "PENDING", ""},
+    {Approved, "APPROVED", ""},
+    {Failed, "FAILED", ""},
+    {Cancelled, "CANCELLED", ""},
   )
 
   struct ResourceNotFoundExceptionPayload
@@ -1250,15 +1545,10 @@ module AWS::Account
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
 
-    # The verification status of the phone number in the primary contact
-    # information after the one-time passcode is sent. Valid values:
-    #
-    # - `PENDING` – A one-time passcode has been sent and is waiting to be
-    #   submitted.
-    # - `VERIFIED` – The phone number has been verified.
-    # - `UNVERIFIED` – The phone number has not been verified.
-    # - `NOT_SUPPORTED` – Phone number verification isn't available for
-    #   this account.
+    # The verification status of the phone number. On a successful call, the
+    # value is `PENDING`: a verification code has been sent to the account's
+    # primary contact phone number and is awaiting entry through
+    # VerifyPhoneNumber.
     member status : (AWS::Account::PhoneNumberVerificationStatus | ::String), "Status", converter: AWS::Account::Converters::PhoneNumberVerificationStatus
 
     define_shape_methods
@@ -1269,7 +1559,6 @@ module AWS::Account
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::Http
 
-    # **Required.**
     # Specifies the 12-digit account ID number of the Amazon Web Services
     # account that you want to access or modify with this operation. To use
     # this parameter, the caller must be an identity in the [organization's
@@ -1290,10 +1579,15 @@ module AWS::Account
     # delegated administrator account of an organization for a member
     # account.
     #
+    # The `AccountId` is optional. If you omit it, the operation applies to
+    # the calling account. Omitting `AccountId` is supported when the caller
+    # is the management account of an organization that has multi-party
+    # approval enabled.
+    #
     # **Note:**
     #
     # The management account can't specify its own `AccountId`.
-    member account_id : ::String, "AccountId", required: true
+    member account_id : ::String, "AccountId"
 
     # **Required.**
     # The new primary email address (also known as the root user email
@@ -1445,8 +1739,11 @@ module AWS::Account
     member account_id : ::String, "AccountId"
 
     # **Required.**
-    # The one-time passcode sent to the phone number in the primary contact
-    # information by the `SendPhoneNumberVerification` operation.
+    # The one-time passcode (OTP) that was sent by SMS to the account's
+    # primary contact phone number by a call to SendPhoneNumberVerification.
+    # The code expires 5 minutes after it is sent. If you call
+    # SendPhoneNumberVerification again, codes that were sent earlier no
+    # longer work.
     member otp : ::String, "Otp", required: true
 
     define_shape_methods
@@ -1465,16 +1762,9 @@ module AWS::Account
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
 
-    # The verification status of the phone number in the primary contact
-    # information after the submitted one-time passcode is evaluated. Valid
-    # values:
-    #
-    # - `PENDING` – A one-time passcode has been sent and is waiting to be
-    #   submitted.
-    # - `VERIFIED` – The phone number has been verified.
-    # - `UNVERIFIED` – The phone number has not been verified.
-    # - `NOT_SUPPORTED` – Phone number verification isn't available for
-    #   this account.
+    # The verification status of the phone number. On a successful call, the
+    # value is `VERIFIED`: the passcode matched and the account's primary
+    # contact phone number is now verified.
     member status : (AWS::Account::PhoneNumberVerificationStatus | ::String), "Status", converter: AWS::Account::Converters::PhoneNumberVerificationStatus
 
     define_shape_methods

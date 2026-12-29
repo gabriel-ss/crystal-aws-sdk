@@ -1815,6 +1815,13 @@ module AWS::Lightsail
     #
     # Container images sourced from a public registry like Docker Hub don't
     # start with a colon. For example, `nginx:latest` or `nginx`.
+    #
+    # **Important:**
+    #
+    # The container image must be built for the `linux/amd64` platform,
+    # because Amazon Lightsail container services run on the `x86_64`
+    # architecture. An image built for another platform fails to start, and
+    # the deployment fails.
     member image : ::String, "image"
 
     # The launch command for the container.
@@ -5095,6 +5102,19 @@ module AWS::Lightsail
     # A Boolean value indicating whether the snapshot was created from an
     # automatic snapshot.
     member is_from_auto_snapshot : ::Bool, "isFromAutoSnapshot"
+
+    # The full size of the disk snapshot, in bytes. This is the total amount
+    # of data stored for the snapshot, including the data that it references
+    # from earlier snapshots of the same disk.
+    #
+    # **Important:**
+    #
+    # This is **not** the incremental size of the snapshot. This is the full
+    # snapshot size and represents the size of all the blocks that were
+    # written to the source volume at the time the snapshot was created.
+    #
+    # This value is not returned while the snapshot is being created.
+    member full_snapshot_size_in_bytes : ::Int64, "fullSnapshotSizeInBytes"
 
     define_shape_methods
   end
@@ -9482,6 +9502,21 @@ module AWS::Lightsail
 
     # The size in GB of the SSD.
     member size_in_gb : ::Int32, "sizeInGb"
+
+    # The full size of the instance snapshot, in bytes. This is the sum of
+    # the full snapshot sizes of the instance's system disk and any attached
+    # disks included in the snapshot. Each full snapshot size includes the
+    # data that the snapshot references from earlier snapshots of the same
+    # disk.
+    #
+    # **Important:**
+    #
+    # This is **not** the incremental size of the snapshot. This is the full
+    # snapshot size and represents the size of all the blocks that were
+    # written to the source volume at the time the snapshot was created.
+    #
+    # This value is not returned while the snapshot is being created.
+    member full_snapshot_size_in_bytes : ::Int64, "fullSnapshotSizeInBytes"
 
     define_shape_methods
   end

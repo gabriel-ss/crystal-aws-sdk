@@ -434,7 +434,7 @@ module AWS::DSQL
 
     # Specifies the multi-Region cluster configuration for the new cluster,
     # such as the `multiRegionEnabled` setting, a witness Region, or a set
-    # of linked clusters. The members you provide depend on the cluster's
+    # of peer clusters. The members you provide depend on the cluster's
     # topology.
     member multi_region_properties : AWS::DSQL::MultiRegionProperties, "multiRegionProperties"
 
@@ -449,7 +449,13 @@ module AWS::DSQL
     # If you don't specify `recoveryPeriodInDays` and you create a new
     # cluster, it defaults to 0. If you create a cluster from a source and
     # don't specify it, the new cluster copies the source cluster's recovery
-    # period.
+    # period, unless the new cluster is ephemeral.
+    #
+    # You can't recover an ephemeral cluster to an earlier point in time. If
+    # you specify `ephemeral`, the recovery period is 0, even if you create
+    # the cluster from a source cluster that has a recovery period. If you
+    # specify `ephemeral` and a `recoveryPeriodInDays` greater than 0, the
+    # request fails.
     member recovery_period_in_days : ::Int32, "recoveryPeriodInDays"
 
     # The data to create the cluster from. To create a cluster from a source
@@ -459,6 +465,9 @@ module AWS::DSQL
     # Creating a cluster from a source doesn't change the source cluster.
     # The new cluster is `CREATING` until its data is restored. While it is,
     # *GetCluster* returns its progress in `creationProgressPercent`.
+    #
+    # To create an ephemeral copy of the source cluster, also specify
+    # `ephemeral` and `earlyAccess`.
     #
     # To create a multi-Region cluster from a multi-Region source, call
     # *CreateCluster* in each Region with that Region's source cluster and
@@ -477,6 +486,60 @@ module AWS::DSQL
     # prevention check. When set to true, this parameter allows you to apply
     # a policy that might lock you out of the cluster. Use with caution.
     member bypass_policy_lockout_safety_check : ::Bool, "bypassPolicyLockoutSafetyCheck"
+
+    # The amount of time that the cluster exists before Aurora DSQL deletes
+    # it automatically, as an ISO 8601 duration such as `PT12H` or `P3D`.
+    # The maximum is 7 days (`P7D`). If you omit this parameter, the cluster
+    # isn't ephemeral.
+    #
+    # If you specify `ephemeral`, you must also specify at least one feature
+    # in `earlyAccess`. You can't create an ephemeral multi-Region cluster,
+    # and you can't change how long an ephemeral cluster exists after you
+    # create it.
+    #
+    # You can't recover an ephemeral cluster to an earlier point in time.
+    # Its recovery period is 0, even if you create it from a source cluster
+    # that has a recovery period. If you specify `ephemeral` and a
+    # `recoveryPeriodInDays` greater than 0, the request fails.
+    member ephemeral : ::String, "ephemeral"
+
+    # The early-access features to enable for the cluster. Each feature can
+    # appear only once. For example:
+    #
+    # version-upgrades
+    #
+    # Makes the cluster eligible for a major version upgrade. To upgrade the
+    # cluster, use the Aurora DSQL console.
+    #
+    # preview-versions
+    #
+    # You can create the cluster on a preview major version. You must
+    # specify the preview version in `versions`.
+    #
+    # Both `version-upgrades` and `preview-versions` require an ephemeral
+    # cluster, so you must also specify `ephemeral`:
+    #
+    # - To create an ephemeral cluster on a preview version, specify
+    #   `ephemeral`, `preview-versions` in `earlyAccess`, and one preview
+    #   version in `versions`.
+    # - To create an ephemeral cluster from a source, specify `ephemeral`
+    #   and `version-upgrades` in `earlyAccess`, and omit `versions`. You
+    #   can't specify `preview-versions` together with `source`.
+    #
+    # You can't add or remove early-access features after you create the
+    # cluster.
+    member early_access : ::Array(::String), "earlyAccess"
+
+    # The major version to create the cluster on. Specify one version. If
+    # you omit this parameter, Aurora DSQL chooses the version.
+    #
+    # To create a cluster on a preview version, such as `MVR.2026.1`, also
+    # specify `preview-versions` in `earlyAccess` and a duration in
+    # `ephemeral`.
+    #
+    # You can't specify `versions` together with `source`. A cluster that
+    # you create from a source uses the source cluster's version.
+    member versions : ::Array(AWS::DSQL::CreateClusterVersionEntry), "versions"
 
     define_shape_methods
 
@@ -532,6 +595,30 @@ module AWS::DSQL
     # The metric groups that you enabled for advanced monitoring on the
     # created cluster.
     member metric_groups : ::Array(AWS::DSQL::MetricGroupResponse), "metricGroups"
+
+    # The major versions of the created cluster, with the action and status
+    # of each.
+    member versions : ::Array(AWS::DSQL::VersionEntryResponse), "versions"
+
+    # When Aurora DSQL deletes the created cluster automatically. Absent if
+    # the cluster isn't ephemeral.
+    member ephemeral : AWS::DSQL::EphemeralDetails, "ephemeral"
+
+    # The early-access features that you requested for the created cluster.
+    member early_access : ::Array(::String), "earlyAccess"
+
+    define_shape_methods
+  end
+
+  # A major version to create a cluster on.
+  class CreateClusterVersionEntry
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    # The major version, such as `MVR.2026.1`.
+    member version : ::String, "version", required: true
 
     define_shape_methods
   end
@@ -791,6 +878,19 @@ module AWS::DSQL
     {CustomerManagedKmsKey, "CUSTOMER_MANAGED_KMS_KEY", ""},
   )
 
+  # Contains the details of an ephemeral cluster. An ephemeral cluster is a
+  # cluster that Aurora DSQL deletes automatically after a set time.
+  class EphemeralDetails
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The time when Aurora DSQL deletes the cluster automatically.
+    member cluster_will_be_deleted_at : ::Time, "clusterWillBeDeletedAt", converter: AWS::JSON::EpochSecondsConverter, required: true
+
+    define_shape_methods
+  end
+
   class GetClusterRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -840,7 +940,7 @@ module AWS::DSQL
     member deletion_time : ::Time, "deletionTime", converter: AWS::JSON::EpochSecondsConverter
 
     # The current multi-Region cluster configuration, which includes the
-    # linked clusters and, for a cluster that has a witness Region, the
+    # peer clusters and, for a cluster that has a witness Region, the
     # witness Region.
     member multi_region_properties : AWS::DSQL::MultiRegionProperties, "multiRegionProperties"
 
@@ -872,6 +972,17 @@ module AWS::DSQL
     # The metric groups that you enabled for advanced monitoring on the
     # cluster. If you haven't enabled any metric groups, the list is empty.
     member metric_groups : ::Array(AWS::DSQL::MetricGroupResponse), "metricGroups"
+
+    # The major versions of the cluster. Each entry shows the version, the
+    # most recent action for it, and the status of that action.
+    member versions : ::Array(AWS::DSQL::VersionEntryResponse), "versions"
+
+    # When Aurora DSQL deletes the cluster automatically. Present only on
+    # ephemeral clusters.
+    member ephemeral : AWS::DSQL::EphemeralDetails, "ephemeral"
+
+    # The early-access features that are in effect on the cluster.
+    member early_access : ::Array(::String), "earlyAccess"
 
     define_shape_methods
   end
@@ -1173,8 +1284,8 @@ module AWS::DSQL
   end
 
   # Defines the structure for multi-Region cluster configurations, including
-  # the set of linked clusters and, for a cluster that has a witness Region,
-  # the witness Region.
+  # the peer clusters and, for a cluster that has a witness Region, the
+  # witness Region.
   class MultiRegionProperties
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -1927,6 +2038,8 @@ module AWS::DSQL
     # point in time. To opt the cluster out of point-in-time recovery,
     # specify 0. If you omit this parameter, the recovery period doesn't
     # change.
+    #
+    # You can't specify a value greater than 0 for an ephemeral cluster.
     member recovery_period_in_days : ::Int32, "recoveryPeriodInDays"
 
     # The complete set of metric groups to enable for advanced monitoring on
@@ -2016,5 +2129,127 @@ module AWS::DSQL
     {FieldValidationFailed, "fieldValidationFailed", ""},
     {DeletionProtectionEnabled, "deletionProtectionEnabled", ""},
     {Other, "other", ""},
+  )
+
+  # The action for a major version of a cluster. The following actions are
+  # available:
+  #
+  # DEFAULT
+  #
+  # The version accepts connections and is the default for new connections.
+  #
+  # ALLOW
+  #
+  # The version accepts connections that request it, but isn't the default.
+  #
+  # DRAIN
+  #
+  # The version stops accepting new connections and ends existing
+  # connections.
+  #
+  # CANCEL
+  #
+  # Aurora DSQL removes the version because the upgrade to it was canceled.
+  #
+  # DECOMMISSION
+  #
+  # Aurora DSQL retires the version permanently.
+  ::AWS::Core.define_aws_enum(::AWS::DSQL::VersionAction, VersionAction,
+    {Default, "DEFAULT", "The version accepts connections and is the default for new connections."},
+    {Allow, "ALLOW", "The version accepts connections that request it, but isn't the default."},
+    {Drain, "DRAIN", "The version stops accepting new connections and ends existing connections."},
+    {Cancel, "CANCEL", "Aurora DSQL removes the version because the upgrade to it was canceled."},
+    {Decommission, "DECOMMISSION", "Aurora DSQL retires the version permanently."},
+  )
+
+  # A major version of a cluster, with the most recent action for that
+  # version and the status of the action.
+  class VersionEntryResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The major version, such as `MVR.2026.1`.
+    member version : ::String, "version", required: true
+
+    # **Required.**
+    # The most recent action for the version. The following actions are
+    # available:
+    #
+    # DEFAULT
+    #
+    # The version accepts connections and is the default for new
+    # connections.
+    #
+    # ALLOW
+    #
+    # The version accepts connections that request it, but isn't the
+    # default.
+    #
+    # DRAIN
+    #
+    # The version stops accepting new connections and ends existing
+    # connections.
+    #
+    # CANCEL
+    #
+    # Aurora DSQL removes the version because the upgrade to it was
+    # canceled.
+    #
+    # DECOMMISSION
+    #
+    # Aurora DSQL retires the version permanently.
+    member action : (AWS::DSQL::VersionAction | ::String), "action", converter: AWS::DSQL::Converters::VersionAction, required: true
+
+    # **Required.**
+    # The status of the action. The following statuses are available:
+    #
+    # IN_PROGRESS
+    #
+    # The action is in progress.
+    #
+    # PENDING_MULTI_REGION_SYNC
+    #
+    # In a multi-Region cluster, the action is waiting for the peer
+    # clusters.
+    #
+    # COMPLETE
+    #
+    # The action is complete.
+    #
+    # FAILED
+    #
+    # The action failed.
+    member status : (AWS::DSQL::VersionStatus | ::String), "status", converter: AWS::DSQL::Converters::VersionStatus, required: true
+
+    # More information about the status, such as why the action failed.
+    member status_reason : ::String, "statusReason"
+
+    define_shape_methods
+  end
+
+  # The status of the most recent action for a major version of a cluster.
+  # The following statuses are available:
+  #
+  # IN_PROGRESS
+  #
+  # The action is in progress.
+  #
+  # PENDING_MULTI_REGION_SYNC
+  #
+  # In a multi-Region cluster, the action is waiting for the peer clusters.
+  #
+  # COMPLETE
+  #
+  # The action is complete.
+  #
+  # FAILED
+  #
+  # The action failed.
+  ::AWS::Core.define_aws_enum(::AWS::DSQL::VersionStatus, VersionStatus,
+    {InProgress, "IN_PROGRESS", "The action is in progress."},
+    {PendingMultiRegionSync, "PENDING_MULTI_REGION_SYNC", "In a multi-Region cluster, the action is waiting for the peer clusters."},
+    {Complete, "COMPLETE", "The action is complete."},
+    {Failed, "FAILED", "The action failed."},
   )
 end

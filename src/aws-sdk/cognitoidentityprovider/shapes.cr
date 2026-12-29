@@ -1799,6 +1799,11 @@ module AWS::CognitoIdentityProvider
     end
   end
 
+  ::AWS::Core.define_aws_enum(::AWS::CognitoIdentityProvider::AdminResetUserPasswordMessageActionType, AdminResetUserPasswordMessageActionType,
+    {Send, "SEND", ""},
+    {Suppress, "SUPPRESS", ""},
+  )
+
   # Represents the request to reset a user's password as an administrator.
   class AdminResetUserPasswordRequest
     include ::JSON::Serializable
@@ -1846,6 +1851,11 @@ module AWS::CognitoIdentityProvider
     #   in this parameter.
     member client_metadata : ::Hash(::String, ::String), "ClientMetadata"
 
+    # Set to `SUPPRESS` to suppress sending the password-reset message. Set
+    # to `SEND`, or omit this parameter, to send the user a message with a
+    # password-reset code. You can specify only one value.
+    member message_action : (AWS::CognitoIdentityProvider::AdminResetUserPasswordMessageActionType | ::String), "MessageAction", converter: AWS::CognitoIdentityProvider::Converters::AdminResetUserPasswordMessageActionType
+
     define_shape_methods
 
     def inspect(io : ::IO) : ::Nil
@@ -1856,6 +1866,8 @@ module AWS::CognitoIdentityProvider
       io << "[REDACTED]"
       io << ", client_metadata="
       @client_metadata.inspect(io)
+      io << ", message_action="
+      @message_action.inspect(io)
       io << ">"
     end
   end
@@ -2940,6 +2952,57 @@ module AWS::CognitoIdentityProvider
     define_shape_methods
   end
 
+  class AssociateManagedLoginBrandingRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the branding style and the app
+    # client.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the branding style that you want the app client to display.
+    member managed_login_branding_id : ::String, "ManagedLoginBrandingId", required: true
+
+    # **Required.**
+    # The ID of the app client that you want to display the requested
+    # branding style. Must be an app client in the requested user pool.
+    member client_id : ::String, "ClientId", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " user_pool_id="
+      @user_pool_id.inspect(io)
+      io << ", managed_login_branding_id="
+      @managed_login_branding_id.inspect(io)
+      io << ", client_id="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class AssociateManagedLoginBrandingResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The details of the assignment between the branding style and the app
+    # client.
+    member managed_login_branding_association : AWS::CognitoIdentityProvider::ManagedLoginBrandingAssociationType, "ManagedLoginBrandingAssociation", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " managed_login_branding_association="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
   class AssociateSoftwareTokenRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -2988,6 +3051,57 @@ module AWS::CognitoIdentityProvider
       io << " secret_code="
       io << "[REDACTED]"
       io << ", session="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class AssociateTermsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the terms documents and the app
+    # client.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the terms documents that you want the app client to display.
+    member terms_id : ::String, "TermsId", required: true
+
+    # **Required.**
+    # The ID of the app client that you want to display the requested terms
+    # documents. Must be an app client in the requested user pool.
+    member client_id : ::String, "ClientId", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " user_pool_id="
+      @user_pool_id.inspect(io)
+      io << ", terms_id="
+      @terms_id.inspect(io)
+      io << ", client_id="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class AssociateTermsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The details of the assignment between the terms documents and the app
+    # client.
+    member terms_association : AWS::CognitoIdentityProvider::TermsAssociationType, "TermsAssociation", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " terms_association="
       io << "[REDACTED]"
       io << ">"
     end
@@ -3169,14 +3283,21 @@ module AWS::CognitoIdentityProvider
     member client_id : ::String, "ClientId"
 
     # The length of time, in seconds, that Amazon Cognito caches a client
-    # metadata document that it retrieved from a URL that matches the
-    # policy.
+    # metadata document when the document's `Cache-Control` header doesn't
+    # set a `max-age` between one day and one year. When the header sets a
+    # `max-age` in that range, Amazon Cognito uses the header value instead.
     member cache_duration : ::Int32, "CacheDuration"
 
-    # The date and time when the CIMD policy was created.
+    # The date and time when the item was created. Amazon Cognito returns
+    # this timestamp in UNIX epoch time format. Your SDK might render the
+    # output in a human-readable format like ISO 8601 or a Java `Date`
+    # object.
     member creation_date : ::Time, "CreationDate", converter: AWS::JSON::EpochSecondsConverter
 
-    # The date and time when the CIMD policy was last modified.
+    # The date and time when the item was modified. Amazon Cognito returns
+    # this timestamp in UNIX epoch time format. Your SDK might render the
+    # output in a human-readable format like ISO 8601 or a Java `Date`
+    # object.
     member last_modified_date : ::Time, "LastModifiedDate", converter: AWS::JSON::EpochSecondsConverter
 
     define_shape_methods
@@ -3199,7 +3320,8 @@ module AWS::CognitoIdentityProvider
     end
   end
 
-  # The configuration of a Client ID Metadata Document (CIMD) policy.
+  # The configuration of a Client ID Metadata Document (CIMD) policy,
+  # including its app client, name, cache duration, and URL patterns.
   class CIMDPolicyType
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -3221,18 +3343,25 @@ module AWS::CognitoIdentityProvider
     member client_id : ::String, "ClientId"
 
     # The length of time, in seconds, that Amazon Cognito caches a client
-    # metadata document that it retrieved from a URL that matches the
-    # policy.
+    # metadata document when the document's `Cache-Control` header doesn't
+    # set a `max-age` between one day and one year. When the header sets a
+    # `max-age` in that range, Amazon Cognito uses the header value instead.
     member cache_duration : ::Int32, "CacheDuration"
 
     # The HTTPS URL patterns that a client ID metadata document URL must
-    # match.
+    # match. Each pattern contains at most one `*` wildcard.
     member url_patterns : ::Array(::String), "URLPatterns"
 
-    # The date and time when the CIMD policy was created.
+    # The date and time when the item was created. Amazon Cognito returns
+    # this timestamp in UNIX epoch time format. Your SDK might render the
+    # output in a human-readable format like ISO 8601 or a Java `Date`
+    # object.
     member creation_date : ::Time, "CreationDate", converter: AWS::JSON::EpochSecondsConverter
 
-    # The date and time when the CIMD policy was last modified.
+    # The date and time when the item was modified. Amazon Cognito returns
+    # this timestamp in UNIX epoch time format. Your SDK might render the
+    # output in a human-readable format like ISO 8601 or a Java `Date`
+    # object.
     member last_modified_date : ::Time, "LastModifiedDate", converter: AWS::JSON::EpochSecondsConverter
 
     define_shape_methods
@@ -3574,10 +3703,15 @@ module AWS::CognitoIdentityProvider
     member url : ::String, "URL", required: true
 
     # The date and time when Amazon Cognito cached the client metadata
-    # document from this URL.
+    # document from this URL. Amazon Cognito returns this timestamp in UNIX
+    # epoch time format. Your SDK might render the output in a
+    # human-readable format like ISO 8601 or a Java `Date` object.
     member cached_date : ::Time, "CachedDate", converter: AWS::JSON::EpochSecondsConverter
 
     # The date and time when the cached client metadata document expires.
+    # Amazon Cognito returns this timestamp in UNIX epoch time format. Your
+    # SDK might render the output in a human-readable format like ISO 8601
+    # or a Java `Date` object.
     member expiration_date : ::Time, "ExpirationDate", converter: AWS::JSON::EpochSecondsConverter
 
     define_shape_methods
@@ -4174,15 +4308,21 @@ module AWS::CognitoIdentityProvider
     member policy_name : ::String, "PolicyName", required: true
 
     # The length of time, in seconds, that Amazon Cognito caches a client
-    # metadata document that it retrieved from a URL that matches the
-    # policy. The value must be between 86,400 seconds (one day) and
-    # 31,556,952 seconds (one year).
+    # metadata document when the document's `Cache-Control` header doesn't
+    # set a `max-age` between one day and one year. When the header sets a
+    # `max-age` in that range, Amazon Cognito uses the header value instead.
+    # The value must be between 86,400 seconds (one day) and 31,556,952
+    # seconds (one year). If you don't set a value, the default is 86,400
+    # seconds.
     member cache_duration : ::Int32, "CacheDuration"
 
     # **Required.**
     # One to five HTTPS URL patterns. Amazon Cognito accepts a client ID
-    # metadata document URL only when it matches one of these patterns.
-    # Patterns can contain the `*` wildcard character.
+    # metadata document URL only when it matches one of these patterns. Each
+    # pattern can contain at most one `*` wildcard, which must replace a
+    # whole domain label or path segment. For example,
+    # `https://*.example.com/client.json` or
+    # `https://client.example.com/cimd/*`.
     member url_patterns : ::Array(::String), "URLPatterns", required: true
 
     define_shape_methods
@@ -4469,10 +4609,17 @@ module AWS::CognitoIdentityProvider
     # The ID of the user pool where you want to create a new branding style.
     member user_pool_id : ::String, "UserPoolId", required: true
 
-    # **Required.**
-    # The app client that you want to create the branding style for. Each
-    # style is linked to an app client until you delete it.
-    member client_id : ::String, "ClientId", required: true
+    # The app client that you want to display the new branding style. Must
+    # be an app client in the requested user pool.
+    #
+    # When you omit this parameter, Amazon Cognito creates the style without
+    # an app client. Assign it to app clients later with .
+    member client_id : ::String, "ClientId"
+
+    # A friendly name that identifies the new branding style in responses
+    # and in the branding editor. When you reuse a style across app clients,
+    # a name tells you what the style is for.
+    member managed_login_branding_name : ::String, "ManagedLoginBrandingName"
 
     # When true, applies the default branding style options. These default
     # options are managed by Amazon Cognito. You can modify them later in
@@ -4501,21 +4648,6 @@ module AWS::CognitoIdentityProvider
     member assets : ::Array(AWS::CognitoIdentityProvider::AssetType), "Assets"
 
     define_shape_methods
-
-    def inspect(io : ::IO) : ::Nil
-      io << "#<" << self.class.name
-      io << " user_pool_id="
-      @user_pool_id.inspect(io)
-      io << ", client_id="
-      io << "[REDACTED]"
-      io << ", use_cognito_provided_values="
-      @use_cognito_provided_values.inspect(io)
-      io << ", settings="
-      @settings.inspect(io)
-      io << ", assets="
-      @assets.inspect(io)
-      io << ">"
-    end
   end
 
   class CreateManagedLoginBrandingResponse
@@ -4579,10 +4711,13 @@ module AWS::CognitoIdentityProvider
     # The ID of the user pool where you want to create terms documents.
     member user_pool_id : ::String, "UserPoolId", required: true
 
-    # **Required.**
-    # The ID of the app client where you want to create terms documents.
-    # Must be an app client in the requested user pool.
-    member client_id : ::String, "ClientId", required: true
+    # The ID of the app client that you want to display the new terms
+    # documents. Must be an app client in the requested user pool.
+    #
+    # When you omit this parameter, Amazon Cognito creates the terms
+    # documents without an app client. Assign them to app clients later with
+    # .
+    member client_id : ::String, "ClientId"
 
     # **Required.**
     # A friendly name for the document that you want to create in the
@@ -4611,23 +4746,6 @@ module AWS::CognitoIdentityProvider
     member links : ::Hash(::String, ::String), "Links"
 
     define_shape_methods
-
-    def inspect(io : ::IO) : ::Nil
-      io << "#<" << self.class.name
-      io << " user_pool_id="
-      @user_pool_id.inspect(io)
-      io << ", client_id="
-      io << "[REDACTED]"
-      io << ", terms_name="
-      @terms_name.inspect(io)
-      io << ", terms_source="
-      @terms_source.inspect(io)
-      io << ", enforcement="
-      @enforcement.inspect(io)
-      io << ", links="
-      @links.inspect(io)
-      io << ">"
-    end
   end
 
   class CreateTermsResponse
@@ -4639,13 +4757,6 @@ module AWS::CognitoIdentityProvider
     member terms : AWS::CognitoIdentityProvider::TermsType, "Terms"
 
     define_shape_methods
-
-    def inspect(io : ::IO) : ::Nil
-      io << "#<" << self.class.name
-      io << " terms="
-      io << "[REDACTED]"
-      io << ">"
-    end
   end
 
   # Represents the request to create the user import job.
@@ -4789,11 +4900,20 @@ module AWS::CognitoIdentityProvider
     # value for any attribute in this list.
     #
     # When you don't specify the `WriteAttributes` for your app client, your
-    # app can write the values of the Standard attributes of your user pool.
-    # When your user pool has write access to these default attributes,
-    # `WriteAttributes` doesn't return any information. Amazon Cognito only
-    # populates `WriteAttributes` in the API response if you have specified
-    # your own custom set of write attributes.
+    # app can write the values of all standard and custom attributes of your
+    # user pool. When your user pool has write access to these default
+    # attributes, `WriteAttributes` doesn't return any information. Amazon
+    # Cognito only populates `WriteAttributes` in the API response if you
+    # have specified your own custom set of write attributes.
+    #
+    # User attributes are shared by all app clients in a user pool. A value
+    # that a user writes through one app client appears in the tokens that
+    # every app client issues for that user. If you use an attribute for
+    # authorization decisions, for example as a principal tag in an identity
+    # pool, remove that attribute from the `WriteAttributes` of every app
+    # client in your user pool. For more information, see [Using attributes
+    # for access
+    # control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html).
     #
     # If your app client allows users to sign in through an IdP, this array
     # must include all attributes that you have mapped to IdP attributes.
@@ -6297,13 +6417,6 @@ module AWS::CognitoIdentityProvider
     member terms : AWS::CognitoIdentityProvider::TermsType, "Terms"
 
     define_shape_methods
-
-    def inspect(io : ::IO) : ::Nil
-      io << "#<" << self.class.name
-      io << " terms="
-      io << "[REDACTED]"
-      io << ">"
-    end
   end
 
   class DescribeTermsRequest
@@ -6331,13 +6444,6 @@ module AWS::CognitoIdentityProvider
     member terms : AWS::CognitoIdentityProvider::TermsType, "Terms"
 
     define_shape_methods
-
-    def inspect(io : ::IO) : ::Nil
-      io << "#<" << self.class.name
-      io << " terms="
-      io << "[REDACTED]"
-      io << ">"
-    end
   end
 
   # Represents the request to describe the user import job.
@@ -6579,6 +6685,86 @@ module AWS::CognitoIdentityProvider
       @device_last_authenticated_date.inspect(io)
       io << ">"
     end
+  end
+
+  class DisassociateManagedLoginBrandingRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the branding style and the app
+    # client.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the branding style that you want the app client to stop
+    # displaying.
+    member managed_login_branding_id : ::String, "ManagedLoginBrandingId", required: true
+
+    # **Required.**
+    # The ID of the app client that you want to stop displaying the
+    # requested branding style.
+    member client_id : ::String, "ClientId", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " user_pool_id="
+      @user_pool_id.inspect(io)
+      io << ", managed_login_branding_id="
+      @managed_login_branding_id.inspect(io)
+      io << ", client_id="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class DisassociateManagedLoginBrandingResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
+  end
+
+  class DisassociateTermsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the terms documents and the app
+    # client.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the terms documents that you want the app client to stop
+    # displaying.
+    member terms_id : ::String, "TermsId", required: true
+
+    # **Required.**
+    # The ID of the app client that you want to stop displaying the
+    # requested terms documents.
+    member client_id : ::String, "ClientId", required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " user_pool_id="
+      @user_pool_id.inspect(io)
+      io << ", terms_id="
+      @terms_id.inspect(io)
+      io << ", client_id="
+      io << "[REDACTED]"
+      io << ">"
+    end
+  end
+
+  class DisassociateTermsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    define_shape_methods
   end
 
   # A container for information about the user pool domain associated with
@@ -7391,7 +7577,9 @@ module AWS::CognitoIdentityProvider
     # **Required.**
     # The token that you want to exchange for a new token. This is the
     # credential that represents the identity of the party on behalf of whom
-    # the request is being made.
+    # the request is being made. If you use a Amazon Cognito token, use one
+    # that belongs to the user pool of the app client that you use to make
+    # the request.
     member subject_token : ::String, "SubjectToken", required: true
 
     # **Required.**
@@ -7416,7 +7604,8 @@ module AWS::CognitoIdentityProvider
     # token that Amazon Cognito issues carries an `act` claim that
     # identifies the intermediary, so that downstream services can
     # distinguish a user acting directly from an intermediary acting on the
-    # user's behalf.
+    # user's behalf. This token is subject to the same user pool restriction
+    # as `SubjectToken`.
     member actor_token : ::String, "ActorToken"
 
     # The type of the `ActorToken` that you provide. Required when you
@@ -9246,8 +9435,8 @@ module AWS::CognitoIdentityProvider
 
     # **Required.**
     # The attributes that identify the specific limit. For API rate limits,
-    # specify the `Category` key with a value like `UserAuthentication` or
-    # `UserCreation`.
+    # specify the `Category` key with a value like `UserAuthentication`,
+    # `UserFederation`, or `UserCreation`.
     member attributes : ::Hash(::String, ::String), "Attributes", required: true
 
     define_shape_methods
@@ -9535,6 +9724,103 @@ module AWS::CognitoIdentityProvider
     define_shape_methods
   end
 
+  class ListManagedLoginBrandingAssociationsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the branding style.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the branding style whose app clients you want to list.
+    member managed_login_branding_id : ::String, "ManagedLoginBrandingId", required: true
+
+    # The maximum number of app clients that you want Amazon Cognito to
+    # return in the response. When you don't provide a value, Amazon Cognito
+    # returns up to 60 app clients.
+    member max_results : ::Int32, "MaxResults"
+
+    # This API operation returns a limited number of results. The pagination
+    # token is an identifier that you can present in an additional API
+    # request with the same parameters. When you include the pagination
+    # token, Amazon Cognito returns the next set of items after the current
+    # list. Subsequent requests return a new pagination token. By use of
+    # this token, you can paginate through the full list of items.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+  end
+
+  class ListManagedLoginBrandingAssociationsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The assignments between the requested branding style and the app
+    # clients that display it.
+    member managed_login_branding_associations : ::Array(AWS::CognitoIdentityProvider::ManagedLoginBrandingAssociationType), "ManagedLoginBrandingAssociations", required: true
+
+    # The identifier that Amazon Cognito returned with the previous request
+    # to this operation. When you include a pagination token in your
+    # request, Amazon Cognito returns the next set of items in the list. By
+    # use of this token, you can paginate through the full list of items.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " managed_login_branding_associations="
+      io << "[REDACTED]"
+      io << ", next_token="
+      @next_token.inspect(io)
+      io << ">"
+    end
+  end
+
+  class ListManagedLoginBrandingsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool where you want to list branding styles.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # The maximum number of branding styles that you want Amazon Cognito to
+    # return in the response. When you don't provide a value, Amazon Cognito
+    # returns up to 60 branding styles.
+    member max_results : ::Int32, "MaxResults"
+
+    # This API operation returns a limited number of results. The pagination
+    # token is an identifier that you can present in an additional API
+    # request with the same parameters. When you include the pagination
+    # token, Amazon Cognito returns the next set of items after the current
+    # list. Subsequent requests return a new pagination token. By use of
+    # this token, you can paginate through the full list of items.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+  end
+
+  class ListManagedLoginBrandingsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # A summary of each branding style in the requested user pool. Includes
+    # the unique identifier for later changes to a style.
+    member managed_login_brandings : ::Array(AWS::CognitoIdentityProvider::ManagedLoginBrandingsDescriptionType), "ManagedLoginBrandings", required: true
+
+    # The identifier that Amazon Cognito returned with the previous request
+    # to this operation. When you include a pagination token in your
+    # request, Amazon Cognito returns the next set of items in the list. By
+    # use of this token, you can paginate through the full list of items.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+  end
+
   class ListPointInTimeRecoveriesRequest
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -9638,6 +9924,61 @@ module AWS::CognitoIdentityProvider
     member tags : ::Hash(::String, ::String), "Tags"
 
     define_shape_methods
+  end
+
+  class ListTermsAssociationsRequest
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the terms documents.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the terms documents whose app clients you want to list.
+    member terms_id : ::String, "TermsId", required: true
+
+    # The maximum number of app clients that you want Amazon Cognito to
+    # return in the response. When you don't provide a value, Amazon Cognito
+    # returns up to 60 app clients.
+    member max_results : ::Int32, "MaxResults"
+
+    # This API operation returns a limited number of results. The pagination
+    # token is an identifier that you can present in an additional API
+    # request with the same parameters. When you include the pagination
+    # token, Amazon Cognito returns the next set of items after the current
+    # list. Subsequent requests return a new pagination token. By use of
+    # this token, you can paginate through the full list of items.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+  end
+
+  class ListTermsAssociationsResponse
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The assignments between the requested terms documents and the app
+    # clients that display them.
+    member terms_associations : ::Array(AWS::CognitoIdentityProvider::TermsAssociationType), "TermsAssociations", required: true
+
+    # The identifier that Amazon Cognito returned with the previous request
+    # to this operation. When you include a pagination token in your
+    # request, Amazon Cognito returns the next set of items in the list. By
+    # use of this token, you can paginate through the full list of items.
+    member next_token : ::String, "NextToken"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " terms_associations="
+      io << "[REDACTED]"
+      io << ", next_token="
+      @next_token.inspect(io)
+      io << ">"
+    end
   end
 
   class ListTermsRequest
@@ -10322,6 +10663,49 @@ module AWS::CognitoIdentityProvider
     define_shape_methods
   end
 
+  # The assignment between a managed login branding style and a user pool
+  # app client. The app client displays the style that it's assigned.
+  class ManagedLoginBrandingAssociationType
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the branding style and the app
+    # client.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the branding style that the app client displays.
+    member managed_login_branding_id : ::String, "ManagedLoginBrandingId", required: true
+
+    # **Required.**
+    # The ID of the app client that displays the branding style.
+    member client_id : ::String, "ClientId", required: true
+
+    # **Required.**
+    # The date and time when the app client was assigned the branding style.
+    # When you move an app client from one style to another, this is the
+    # date and time of the move. Amazon Cognito returns this timestamp in
+    # UNIX epoch time format. Your SDK might render the output in a
+    # human-readable format like ISO 8601.
+    member creation_date : ::Time, "CreationDate", converter: AWS::JSON::EpochSecondsConverter, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " user_pool_id="
+      @user_pool_id.inspect(io)
+      io << ", managed_login_branding_id="
+      @managed_login_branding_id.inspect(io)
+      io << ", client_id="
+      io << "[REDACTED]"
+      io << ", creation_date="
+      @creation_date.inspect(io)
+      io << ">"
+    end
+  end
+
   struct ManagedLoginBrandingExistsExceptionPayload
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -10337,14 +10721,18 @@ module AWS::CognitoIdentityProvider
     json_error ManagedLoginBrandingExistsExceptionPayload, message: message, message_key: "message"
   end
 
-  # A managed login branding style that's assigned to a user pool app
-  # client.
+  # A managed login branding style in a user pool. You can assign a style to
+  # multiple app clients, and a style can have no app clients.
   class ManagedLoginBrandingType
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
 
     # The ID of the managed login branding style.
     member managed_login_branding_id : ::String, "ManagedLoginBrandingId"
+
+    # The friendly name of the branding style. Amazon Cognito returns this
+    # name in responses and displays it in the branding editor.
+    member managed_login_branding_name : ::String, "ManagedLoginBrandingName"
 
     # The user pool where the branding style is assigned.
     member user_pool_id : ::String, "UserPoolId"
@@ -10374,6 +10762,40 @@ module AWS::CognitoIdentityProvider
     # backgrounds, logos, and icons. Each object must also indicate whether
     # it is for dark mode, light mode, or browser-adaptive mode.
     member assets : ::Array(AWS::CognitoIdentityProvider::AssetType), "Assets"
+
+    # The date and time when the item was created. Amazon Cognito returns
+    # this timestamp in UNIX epoch time format. Your SDK might render the
+    # output in a human-readable format like ISO 8601 or a Java `Date`
+    # object.
+    member creation_date : ::Time, "CreationDate", converter: AWS::JSON::EpochSecondsConverter
+
+    # The date and time when the item was modified. Amazon Cognito returns
+    # this timestamp in UNIX epoch time format. Your SDK might render the
+    # output in a human-readable format like ISO 8601 or a Java `Date`
+    # object.
+    member last_modified_date : ::Time, "LastModifiedDate", converter: AWS::JSON::EpochSecondsConverter
+
+    define_shape_methods
+  end
+
+  # A summary of a managed login branding style. Doesn't include the style's
+  # settings and assets.
+  class ManagedLoginBrandingsDescriptionType
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # The ID of the branding style.
+    member managed_login_branding_id : ::String, "ManagedLoginBrandingId"
+
+    # The friendly name of the branding style.
+    member managed_login_branding_name : ::String, "ManagedLoginBrandingName"
+
+    # The ID of the user pool that contains the branding style.
+    member user_pool_id : ::String, "UserPoolId"
+
+    # Specifies whether the style applies the default branding style options
+    # that are managed by Amazon Cognito.
+    member use_cognito_provided_values : ::Bool, "UseCognitoProvidedValues", default: false
 
     # The date and time when the item was created. Amazon Cognito returns
     # this timestamp in UNIX epoch time format. Your SDK might render the
@@ -12980,6 +13402,53 @@ module AWS::CognitoIdentityProvider
     define_shape_methods
   end
 
+  # The assignment between a set of terms documents and a user pool app
+  # client. The sign-up page of managed login for the app client displays
+  # links to the documents that it's assigned. For more information, see
+  # [Terms
+  # documents](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-terms-documents).
+  class TermsAssociationType
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+
+    # **Required.**
+    # The ID of the user pool that contains the terms documents and the app
+    # client.
+    member user_pool_id : ::String, "UserPoolId", required: true
+
+    # **Required.**
+    # The ID of the terms documents that the app client displays.
+    member terms_id : ::String, "TermsId", required: true
+
+    # **Required.**
+    # The ID of the app client that displays the terms documents.
+    member client_id : ::String, "ClientId", required: true
+
+    # **Required.**
+    # The date and time when the app client was assigned the terms
+    # documents. When you move an app client from one set of terms documents
+    # to another with the same `TermsName`, this is the date and time of the
+    # move. Amazon Cognito returns this timestamp in UNIX epoch time format.
+    # Your SDK might render the output in a human-readable format like ISO
+    # 8601.
+    member creation_date : ::Time, "CreationDate", converter: AWS::JSON::EpochSecondsConverter, required: true
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " user_pool_id="
+      @user_pool_id.inspect(io)
+      io << ", terms_id="
+      @terms_id.inspect(io)
+      io << ", client_id="
+      io << "[REDACTED]"
+      io << ", creation_date="
+      @creation_date.inspect(io)
+      io << ">"
+    end
+  end
+
   # The details of a set of terms documents. For more information, see
   # [Terms
   # documents](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html#managed-login-terms-documents).
@@ -13057,10 +13526,6 @@ module AWS::CognitoIdentityProvider
     member user_pool_id : ::String, "UserPoolId", required: true
 
     # **Required.**
-    # The ID of the app client that the terms documents are assigned to.
-    member client_id : ::String, "ClientId", required: true
-
-    # **Required.**
     # The type and friendly name of the terms documents.
     member terms_name : ::String, "TermsName", required: true
 
@@ -13098,30 +13563,12 @@ module AWS::CognitoIdentityProvider
     # object.
     member last_modified_date : ::Time, "LastModifiedDate", converter: AWS::JSON::EpochSecondsConverter, required: true
 
-    define_shape_methods
+    # The ID of the app client that displays the terms documents. When the
+    # terms documents have no app client, Amazon Cognito returns an empty
+    # string.
+    member client_id : ::String, "ClientId", default: ""
 
-    def inspect(io : ::IO) : ::Nil
-      io << "#<" << self.class.name
-      io << " terms_id="
-      @terms_id.inspect(io)
-      io << ", user_pool_id="
-      @user_pool_id.inspect(io)
-      io << ", client_id="
-      io << "[REDACTED]"
-      io << ", terms_name="
-      @terms_name.inspect(io)
-      io << ", terms_source="
-      @terms_source.inspect(io)
-      io << ", enforcement="
-      @enforcement.inspect(io)
-      io << ", links="
-      @links.inspect(io)
-      io << ", creation_date="
-      @creation_date.inspect(io)
-      io << ", last_modified_date="
-      @last_modified_date.inspect(io)
-      io << ">"
-    end
+    define_shape_methods
   end
 
   struct TierChangeNotAllowedExceptionPayload
@@ -13461,19 +13908,26 @@ module AWS::CognitoIdentityProvider
     # policy.
     member client_id : ::String, "ClientId", required: true
 
-    # A friendly name for the CIMD policy.
+    # A friendly name for the CIMD policy. If you don't set a value, Amazon
+    # Cognito keeps the current name.
     member policy_name : ::String, "PolicyName"
 
     # The length of time, in seconds, that Amazon Cognito caches a client
-    # metadata document that it retrieved from a URL that matches the
-    # policy. The value must be between 86,400 seconds (one day) and
-    # 31,556,952 seconds (one year).
+    # metadata document when the document's `Cache-Control` header doesn't
+    # set a `max-age` between one day and one year. When the header sets a
+    # `max-age` in that range, Amazon Cognito uses the header value instead.
+    # The value must be between 86,400 seconds (one day) and 31,556,952
+    # seconds (one year). If you don't set a value, Amazon Cognito keeps the
+    # current cache duration.
     member cache_duration : ::Int32, "CacheDuration"
 
     # **Required.**
     # One to five HTTPS URL patterns. Amazon Cognito accepts a client ID
-    # metadata document URL only when it matches one of these patterns.
-    # Patterns can contain the `*` wildcard character.
+    # metadata document URL only when it matches one of these patterns. Each
+    # pattern can contain at most one `*` wildcard, which must replace a
+    # whole domain label or path segment. For example,
+    # `https://*.example.com/client.json` or
+    # `https://client.example.com/cimd/*`.
     member url_patterns : ::Array(::String), "URLPatterns", required: true
 
     define_shape_methods
@@ -13531,9 +13985,11 @@ module AWS::CognitoIdentityProvider
     member url : ::String, "URL", required: true
 
     # **Required.**
-    # The action to take on the cached client metadata document. `REFRESH`
-    # retrieves the document from the URL again. `INVALIDATE` removes the
-    # cached document.
+    # The action to take on the cached client metadata document. Valid
+    # values are as follows:
+    #
+    # - `REFRESH`: Retrieve the document from the URL again.
+    # - `INVALIDATE`: Remove the cached document.
     member action : (AWS::CognitoIdentityProvider::CIMDCacheActionType | ::String), "Action", converter: AWS::CognitoIdentityProvider::Converters::CIMDCacheActionType, required: true
 
     define_shape_methods
@@ -13825,6 +14281,11 @@ module AWS::CognitoIdentityProvider
     # The ID of the managed login branding style that you want to update.
     member managed_login_branding_id : ::String, "ManagedLoginBrandingId"
 
+    # The new friendly name that you want to apply to the requested branding
+    # style. Amazon Cognito returns this name in responses and displays it
+    # in the branding editor.
+    member managed_login_branding_name : ::String, "ManagedLoginBrandingName"
+
     # When `true`, applies the default branding style options. This option
     # reverts to default style options that are managed by Amazon Cognito.
     # You can modify them later in the branding editor.
@@ -13952,6 +14413,8 @@ module AWS::CognitoIdentityProvider
     member user_pool_id : ::String, "UserPoolId", required: true
 
     # The new name that you want to apply to the requested terms documents.
+    # You can't rename terms documents that more than one app client
+    # displays.
     member terms_name : ::String, "TermsName"
 
     # This parameter is reserved for future use and currently accepts only
@@ -13982,13 +14445,6 @@ module AWS::CognitoIdentityProvider
     member terms : AWS::CognitoIdentityProvider::TermsType, "Terms"
 
     define_shape_methods
-
-    def inspect(io : ::IO) : ::Nil
-      io << "#<" << self.class.name
-      io << " terms="
-      io << "[REDACTED]"
-      io << ">"
-    end
   end
 
   # Represents the request to update user attributes.
@@ -14171,11 +14627,20 @@ module AWS::CognitoIdentityProvider
     # value for any attribute in this list.
     #
     # When you don't specify the `WriteAttributes` for your app client, your
-    # app can write the values of the Standard attributes of your user pool.
-    # When your user pool has write access to these default attributes,
-    # `WriteAttributes` doesn't return any information. Amazon Cognito only
-    # populates `WriteAttributes` in the API response if you have specified
-    # your own custom set of write attributes.
+    # app can write the values of all standard and custom attributes of your
+    # user pool. When your user pool has write access to these default
+    # attributes, `WriteAttributes` doesn't return any information. Amazon
+    # Cognito only populates `WriteAttributes` in the API response if you
+    # have specified your own custom set of write attributes.
+    #
+    # User attributes are shared by all app clients in a user pool. A value
+    # that a user writes through one app client appears in the tokens that
+    # every app client issues for that user. If you use an attribute for
+    # authorization decisions, for example as a principal tag in an identity
+    # pool, remove that attribute from the `WriteAttributes` of every app
+    # client in your user pool. For more information, see [Using attributes
+    # for access
+    # control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html).
     #
     # If your app client allows users to sign in through an IdP, this array
     # must include all attributes that you have mapped to IdP attributes.
@@ -15105,7 +15570,22 @@ module AWS::CognitoIdentityProvider
     # The ID of the app client.
     member client_id : ::String, "ClientId"
 
-    # The app client secret.
+    # The app client secret. Amazon Cognito returns this value only for the
+    # secret that it generated when you created the app client, and only
+    # until you delete that secret. Amazon Cognito doesn't return this value
+    # in the following cases:
+    #
+    # - You provided a custom `ClientSecret` when you created the app
+    #   client.
+    # - You deleted the app client's original secret with
+    #   `DeleteUserPoolClientSecret`.
+    # - Amazon Cognito manages the app client's secret in Amazon Web
+    #   Services Secrets Manager. Amazon Cognito returns `ClientSecretArn`
+    #   instead.
+    #
+    # Amazon Cognito never returns a secret that you added with
+    # `AddUserPoolClientSecret` in this field. When an app client has two
+    # active secrets, this field contains the original secret.
     member client_secret : ::String, "ClientSecret"
 
     # The Amazon Resource Name (ARN) of the [Amazon Web Services Secrets
@@ -15207,11 +15687,20 @@ module AWS::CognitoIdentityProvider
     # value for any attribute in this list.
     #
     # When you don't specify the `WriteAttributes` for your app client, your
-    # app can write the values of the Standard attributes of your user pool.
-    # When your user pool has write access to these default attributes,
-    # `WriteAttributes` doesn't return any information. Amazon Cognito only
-    # populates `WriteAttributes` in the API response if you have specified
-    # your own custom set of write attributes.
+    # app can write the values of all standard and custom attributes of your
+    # user pool. When your user pool has write access to these default
+    # attributes, `WriteAttributes` doesn't return any information. Amazon
+    # Cognito only populates `WriteAttributes` in the API response if you
+    # have specified your own custom set of write attributes.
+    #
+    # User attributes are shared by all app clients in a user pool. A value
+    # that a user writes through one app client appears in the tokens that
+    # every app client issues for that user. If you use an attribute for
+    # authorization decisions, for example as a principal tag in an identity
+    # pool, remove that attribute from the `WriteAttributes` of every app
+    # client in your user pool. For more information, see [Using attributes
+    # for access
+    # control](https://docs.aws.amazon.com/cognito/latest/developerguide/attributes-for-access-control.html).
     #
     # If your app client allows users to sign in through an IdP, this array
     # must include all attributes that you have mapped to IdP attributes.

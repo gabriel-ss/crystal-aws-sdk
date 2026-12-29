@@ -57,6 +57,7 @@ module AWS::SecurityIR
     {MeSouth1, "me-south-1", ""},
     {MxCentral1, "mx-central-1", ""},
     {SaEast1, "sa-east-1", ""},
+    {SaWest1, "sa-west-1", ""},
     {UsEast1, "us-east-1", ""},
     {UsEast2, "us-east-2", ""},
     {UsWest1, "us-west-1", ""},
@@ -904,26 +905,16 @@ module AWS::SecurityIR
     # requested date range.
     member findings_escalated_in_progress : ::Int64, "findingsEscalatedInProgress", required: true
 
-    # The total number of findings attached to an investigation during the
-    # requested date range, before deduplicating to origin findings. This is
-    # the wide end of the investigation flow; `findingsInvestigated` is the
-    # deduplicated (origin-finding) subset. Optional (additive): older
-    # producers deployed before the Clio service change will omit it.
+    # The total number of findings investigated during the requested date
+    # range.
     member total_findings_investigated : ::Int64, "totalFindingsInvestigated"
 
     # The number of findings whose triage was in progress during the
-    # requested date range. These are findings that have been triaged but do
-    # not yet have a triage outcome: they have not been sent to
-    # investigation, classified as posture, or closed as a triage false
-    # positive. Optional (additive): older producers deployed before the
-    # Clio service change will omit it.
+    # requested date range.
     member findings_triaged_in_progress : ::Int64, "findingsTriagedInProgress"
 
     # The number of findings triaged as posture or low-fidelity during the
-    # requested date range. These are findings that were triaged out as
-    # posture/low-fidelity (triage result "Other") rather than progressing
-    # to an investigation. Optional (additive): older producers deployed
-    # before the Clio service change will omit it.
+    # requested date range.
     member posture_findings : ::Int64, "postureFindings"
 
     define_shape_methods

@@ -124,55 +124,75 @@ module AWS::SecurityHub
     __ret_create_members : CreateMembersResponse = __client.create_members(__in_create_members)
     __kw_op24_account_details = uninitialized ::Array(AccountDetails)
     __client.create_members(account_details: __kw_op24_account_details)
+    __in_create_provider_deployment = uninitialized CreateProviderDeploymentRequest
+    __ret_create_provider_deployment : CreateProviderDeploymentResponse = __client.create_provider_deployment(__in_create_provider_deployment)
+    __kw_op25_tenant_id = uninitialized ::String
+    __kw_op25_capability_id = uninitialized ::String
+    __kw_op25_deployment_targets = uninitialized DeploymentTargets
+    __kw_op25_target_regions = uninitialized ::Array(::String)
+    __kw_op25_invoker_role_arn = uninitialized ::String
+    __client.create_provider_deployment(tenant_id: __kw_op25_tenant_id, capability_id: __kw_op25_capability_id, deployment_targets: __kw_op25_deployment_targets, target_regions: __kw_op25_target_regions, invoker_role_arn: __kw_op25_invoker_role_arn)
+    __in_create_provider_tenant = uninitialized CreateProviderTenantRequest
+    __ret_create_provider_tenant : CreateProviderTenantResponse = __client.create_provider_tenant(__in_create_provider_tenant)
+    __kw_op26_product_id = uninitialized ::String
+    __client.create_provider_tenant(product_id: __kw_op26_product_id)
     __in_create_ticket_v2 = uninitialized CreateTicketV2Request
     __ret_create_ticket_v2 : CreateTicketV2Response = __client.create_ticket_v2(__in_create_ticket_v2)
-    __kw_op25_connector_id = uninitialized ::String
-    __kw_op25_finding_metadata_uid = uninitialized ::String
-    __client.create_ticket_v2(connector_id: __kw_op25_connector_id, finding_metadata_uid: __kw_op25_finding_metadata_uid)
+    __kw_op27_connector_id = uninitialized ::String
+    __kw_op27_finding_metadata_uid = uninitialized ::String
+    __client.create_ticket_v2(connector_id: __kw_op27_connector_id, finding_metadata_uid: __kw_op27_finding_metadata_uid)
     __in_decline_invitations = uninitialized DeclineInvitationsRequest
     __ret_decline_invitations : DeclineInvitationsResponse = __client.decline_invitations(__in_decline_invitations)
-    __kw_op26_account_ids = uninitialized ::Array(::String)
-    __client.decline_invitations(account_ids: __kw_op26_account_ids)
+    __kw_op28_account_ids = uninitialized ::Array(::String)
+    __client.decline_invitations(account_ids: __kw_op28_account_ids)
     __in_delete_action_target = uninitialized DeleteActionTargetRequest
     __ret_delete_action_target : DeleteActionTargetResponse = __client.delete_action_target(__in_delete_action_target)
-    __kw_op27_action_target_arn = uninitialized ::String
-    __client.delete_action_target(action_target_arn: __kw_op27_action_target_arn)
+    __kw_op29_action_target_arn = uninitialized ::String
+    __client.delete_action_target(action_target_arn: __kw_op29_action_target_arn)
     __in_delete_aggregator_v2 = uninitialized DeleteAggregatorV2Request
     __ret_delete_aggregator_v2 : DeleteAggregatorV2Response = __client.delete_aggregator_v2(__in_delete_aggregator_v2)
-    __kw_op28_aggregator_v2_arn = uninitialized ::String
-    __client.delete_aggregator_v2(aggregator_v2_arn: __kw_op28_aggregator_v2_arn)
+    __kw_op30_aggregator_v2_arn = uninitialized ::String
+    __client.delete_aggregator_v2(aggregator_v2_arn: __kw_op30_aggregator_v2_arn)
     __in_delete_automation_rule_v2 = uninitialized DeleteAutomationRuleV2Request
     __ret_delete_automation_rule_v2 : DeleteAutomationRuleV2Response = __client.delete_automation_rule_v2(__in_delete_automation_rule_v2)
-    __kw_op29_identifier = uninitialized ::String
-    __client.delete_automation_rule_v2(identifier: __kw_op29_identifier)
+    __kw_op31_identifier = uninitialized ::String
+    __client.delete_automation_rule_v2(identifier: __kw_op31_identifier)
     __in_delete_configuration_policy = uninitialized DeleteConfigurationPolicyRequest
     __ret_delete_configuration_policy : DeleteConfigurationPolicyResponse = __client.delete_configuration_policy(__in_delete_configuration_policy)
-    __kw_op30_identifier = uninitialized ::String
-    __client.delete_configuration_policy(identifier: __kw_op30_identifier)
+    __kw_op32_identifier = uninitialized ::String
+    __client.delete_configuration_policy(identifier: __kw_op32_identifier)
     __in_delete_connector = uninitialized DeleteConnectorRequest
     __ret_delete_connector : DeleteConnectorResponse = __client.delete_connector(__in_delete_connector)
-    __kw_op31_connector_id = uninitialized ::String
-    __client.delete_connector(connector_id: __kw_op31_connector_id)
+    __kw_op33_connector_id = uninitialized ::String
+    __client.delete_connector(connector_id: __kw_op33_connector_id)
     __in_delete_connector_v2 = uninitialized DeleteConnectorV2Request
     __ret_delete_connector_v2 : DeleteConnectorV2Response = __client.delete_connector_v2(__in_delete_connector_v2)
-    __kw_op32_connector_id = uninitialized ::String
-    __client.delete_connector_v2(connector_id: __kw_op32_connector_id)
+    __kw_op34_connector_id = uninitialized ::String
+    __client.delete_connector_v2(connector_id: __kw_op34_connector_id)
     __in_delete_finding_aggregator = uninitialized DeleteFindingAggregatorRequest
     __ret_delete_finding_aggregator : DeleteFindingAggregatorResponse = __client.delete_finding_aggregator(__in_delete_finding_aggregator)
-    __kw_op33_finding_aggregator_arn = uninitialized ::String
-    __client.delete_finding_aggregator(finding_aggregator_arn: __kw_op33_finding_aggregator_arn)
+    __kw_op35_finding_aggregator_arn = uninitialized ::String
+    __client.delete_finding_aggregator(finding_aggregator_arn: __kw_op35_finding_aggregator_arn)
     __in_delete_insight = uninitialized DeleteInsightRequest
     __ret_delete_insight : DeleteInsightResponse = __client.delete_insight(__in_delete_insight)
-    __kw_op34_insight_arn = uninitialized ::String
-    __client.delete_insight(insight_arn: __kw_op34_insight_arn)
+    __kw_op36_insight_arn = uninitialized ::String
+    __client.delete_insight(insight_arn: __kw_op36_insight_arn)
     __in_delete_invitations = uninitialized DeleteInvitationsRequest
     __ret_delete_invitations : DeleteInvitationsResponse = __client.delete_invitations(__in_delete_invitations)
-    __kw_op35_account_ids = uninitialized ::Array(::String)
-    __client.delete_invitations(account_ids: __kw_op35_account_ids)
+    __kw_op37_account_ids = uninitialized ::Array(::String)
+    __client.delete_invitations(account_ids: __kw_op37_account_ids)
     __in_delete_members = uninitialized DeleteMembersRequest
     __ret_delete_members : DeleteMembersResponse = __client.delete_members(__in_delete_members)
-    __kw_op36_account_ids = uninitialized ::Array(::String)
-    __client.delete_members(account_ids: __kw_op36_account_ids)
+    __kw_op38_account_ids = uninitialized ::Array(::String)
+    __client.delete_members(account_ids: __kw_op38_account_ids)
+    __in_delete_provider_deployment = uninitialized DeleteProviderDeploymentRequest
+    __ret_delete_provider_deployment : DeleteProviderDeploymentResponse = __client.delete_provider_deployment(__in_delete_provider_deployment)
+    __kw_op39_deployment_id = uninitialized ::String
+    __client.delete_provider_deployment(deployment_id: __kw_op39_deployment_id)
+    __in_delete_provider_tenant = uninitialized DeleteProviderTenantRequest
+    __ret_delete_provider_tenant : DeleteProviderTenantResponse = __client.delete_provider_tenant(__in_delete_provider_tenant)
+    __kw_op40_tenant_id = uninitialized ::String
+    __client.delete_provider_tenant(tenant_id: __kw_op40_tenant_id)
     __in_describe_action_targets = uninitialized DescribeActionTargetsRequest
     __ret_describe_action_targets : DescribeActionTargetsResponse = __client.describe_action_targets(__in_describe_action_targets)
     __client.describe_action_targets
@@ -204,25 +224,25 @@ module AWS::SecurityHub
     __client.describe_standards_each_item(__in_describe_standards).each { |__item| }
     __in_describe_standards_controls = uninitialized DescribeStandardsControlsRequest
     __ret_describe_standards_controls : DescribeStandardsControlsResponse = __client.describe_standards_controls(__in_describe_standards_controls)
-    __kw_op44_standards_subscription_arn = uninitialized ::String
-    __client.describe_standards_controls(standards_subscription_arn: __kw_op44_standards_subscription_arn)
+    __kw_op48_standards_subscription_arn = uninitialized ::String
+    __client.describe_standards_controls(standards_subscription_arn: __kw_op48_standards_subscription_arn)
     __client.describe_standards_controls_pages(__in_describe_standards_controls).each { |__page| }
     __client.describe_standards_controls_each_item(__in_describe_standards_controls).each { |__item| }
     __in_disable_import_findings_for_product = uninitialized DisableImportFindingsForProductRequest
     __ret_disable_import_findings_for_product : DisableImportFindingsForProductResponse = __client.disable_import_findings_for_product(__in_disable_import_findings_for_product)
-    __kw_op45_product_subscription_arn = uninitialized ::String
-    __client.disable_import_findings_for_product(product_subscription_arn: __kw_op45_product_subscription_arn)
+    __kw_op49_product_subscription_arn = uninitialized ::String
+    __client.disable_import_findings_for_product(product_subscription_arn: __kw_op49_product_subscription_arn)
     __in_disable_organization_admin_account = uninitialized DisableOrganizationAdminAccountRequest
     __ret_disable_organization_admin_account : DisableOrganizationAdminAccountResponse = __client.disable_organization_admin_account(__in_disable_organization_admin_account)
-    __kw_op46_admin_account_id = uninitialized ::String
-    __client.disable_organization_admin_account(admin_account_id: __kw_op46_admin_account_id)
+    __kw_op50_admin_account_id = uninitialized ::String
+    __client.disable_organization_admin_account(admin_account_id: __kw_op50_admin_account_id)
     __in_disable_security_hub = uninitialized DisableSecurityHubRequest
     __ret_disable_security_hub : DisableSecurityHubResponse = __client.disable_security_hub(__in_disable_security_hub)
     __client.disable_security_hub
     __in_disable_security_hub_feature_v2 = uninitialized DisableSecurityHubFeatureV2Request
     __ret_disable_security_hub_feature_v2 : DisableSecurityHubFeatureV2Response = __client.disable_security_hub_feature_v2(__in_disable_security_hub_feature_v2)
-    __kw_op48_feature_name = uninitialized (FeatureName | ::String)
-    __client.disable_security_hub_feature_v2(feature_name: __kw_op48_feature_name)
+    __kw_op52_feature_name = uninitialized (FeatureName | ::String)
+    __client.disable_security_hub_feature_v2(feature_name: __kw_op52_feature_name)
     __in_disable_security_hub_v2 = uninitialized DisableSecurityHubV2Request
     __ret_disable_security_hub_v2 : DisableSecurityHubV2Response = __client.disable_security_hub_v2(__in_disable_security_hub_v2)
     __client.disable_security_hub_v2
@@ -234,57 +254,57 @@ module AWS::SecurityHub
     __client.disassociate_from_master_account
     __in_disassociate_members = uninitialized DisassociateMembersRequest
     __ret_disassociate_members : DisassociateMembersResponse = __client.disassociate_members(__in_disassociate_members)
-    __kw_op52_account_ids = uninitialized ::Array(::String)
-    __client.disassociate_members(account_ids: __kw_op52_account_ids)
+    __kw_op56_account_ids = uninitialized ::Array(::String)
+    __client.disassociate_members(account_ids: __kw_op56_account_ids)
     __in_enable_import_findings_for_product = uninitialized EnableImportFindingsForProductRequest
     __ret_enable_import_findings_for_product : EnableImportFindingsForProductResponse = __client.enable_import_findings_for_product(__in_enable_import_findings_for_product)
-    __kw_op53_product_arn = uninitialized ::String
-    __client.enable_import_findings_for_product(product_arn: __kw_op53_product_arn)
+    __kw_op57_product_arn = uninitialized ::String
+    __client.enable_import_findings_for_product(product_arn: __kw_op57_product_arn)
     __in_enable_organization_admin_account = uninitialized EnableOrganizationAdminAccountRequest
     __ret_enable_organization_admin_account : EnableOrganizationAdminAccountResponse = __client.enable_organization_admin_account(__in_enable_organization_admin_account)
-    __kw_op54_admin_account_id = uninitialized ::String
-    __client.enable_organization_admin_account(admin_account_id: __kw_op54_admin_account_id)
+    __kw_op58_admin_account_id = uninitialized ::String
+    __client.enable_organization_admin_account(admin_account_id: __kw_op58_admin_account_id)
     __in_enable_security_hub = uninitialized EnableSecurityHubRequest
     __ret_enable_security_hub : EnableSecurityHubResponse = __client.enable_security_hub(__in_enable_security_hub)
     __client.enable_security_hub
     __in_enable_security_hub_feature_v2 = uninitialized EnableSecurityHubFeatureV2Request
     __ret_enable_security_hub_feature_v2 : EnableSecurityHubFeatureV2Response = __client.enable_security_hub_feature_v2(__in_enable_security_hub_feature_v2)
-    __kw_op56_feature_name = uninitialized (FeatureName | ::String)
-    __client.enable_security_hub_feature_v2(feature_name: __kw_op56_feature_name)
+    __kw_op60_feature_name = uninitialized (FeatureName | ::String)
+    __client.enable_security_hub_feature_v2(feature_name: __kw_op60_feature_name)
     __in_enable_security_hub_v2 = uninitialized EnableSecurityHubV2Request
     __ret_enable_security_hub_v2 : EnableSecurityHubV2Response = __client.enable_security_hub_v2(__in_enable_security_hub_v2)
     __client.enable_security_hub_v2
     __in_generate_recommended_policy_v2 = uninitialized GenerateRecommendedPolicyV2Request
     __ret_generate_recommended_policy_v2 : GenerateRecommendedPolicyV2Response = __client.generate_recommended_policy_v2(__in_generate_recommended_policy_v2)
-    __kw_op58_metadata_uid = uninitialized ::String
-    __client.generate_recommended_policy_v2(metadata_uid: __kw_op58_metadata_uid)
+    __kw_op62_metadata_uid = uninitialized ::String
+    __client.generate_recommended_policy_v2(metadata_uid: __kw_op62_metadata_uid)
     __in_get_administrator_account = uninitialized GetAdministratorAccountRequest
     __ret_get_administrator_account : GetAdministratorAccountResponse = __client.get_administrator_account(__in_get_administrator_account)
     __client.get_administrator_account
     __in_get_aggregator_v2 = uninitialized GetAggregatorV2Request
     __ret_get_aggregator_v2 : GetAggregatorV2Response = __client.get_aggregator_v2(__in_get_aggregator_v2)
-    __kw_op60_aggregator_v2_arn = uninitialized ::String
-    __client.get_aggregator_v2(aggregator_v2_arn: __kw_op60_aggregator_v2_arn)
+    __kw_op64_aggregator_v2_arn = uninitialized ::String
+    __client.get_aggregator_v2(aggregator_v2_arn: __kw_op64_aggregator_v2_arn)
     __in_get_automation_rule_v2 = uninitialized GetAutomationRuleV2Request
     __ret_get_automation_rule_v2 : GetAutomationRuleV2Response = __client.get_automation_rule_v2(__in_get_automation_rule_v2)
-    __kw_op61_identifier = uninitialized ::String
-    __client.get_automation_rule_v2(identifier: __kw_op61_identifier)
+    __kw_op65_identifier = uninitialized ::String
+    __client.get_automation_rule_v2(identifier: __kw_op65_identifier)
     __in_get_configuration_policy = uninitialized GetConfigurationPolicyRequest
     __ret_get_configuration_policy : GetConfigurationPolicyResponse = __client.get_configuration_policy(__in_get_configuration_policy)
-    __kw_op62_identifier = uninitialized ::String
-    __client.get_configuration_policy(identifier: __kw_op62_identifier)
+    __kw_op66_identifier = uninitialized ::String
+    __client.get_configuration_policy(identifier: __kw_op66_identifier)
     __in_get_configuration_policy_association = uninitialized GetConfigurationPolicyAssociationRequest
     __ret_get_configuration_policy_association : GetConfigurationPolicyAssociationResponse = __client.get_configuration_policy_association(__in_get_configuration_policy_association)
-    __kw_op63_target = uninitialized Target::Type
-    __client.get_configuration_policy_association(target: __kw_op63_target)
+    __kw_op67_target = uninitialized Target::Type
+    __client.get_configuration_policy_association(target: __kw_op67_target)
     __in_get_connector = uninitialized GetConnectorRequest
     __ret_get_connector : GetConnectorResponse = __client.get_connector(__in_get_connector)
-    __kw_op64_connector_id = uninitialized ::String
-    __client.get_connector(connector_id: __kw_op64_connector_id)
+    __kw_op68_connector_id = uninitialized ::String
+    __client.get_connector(connector_id: __kw_op68_connector_id)
     __in_get_connector_v2 = uninitialized GetConnectorV2Request
     __ret_get_connector_v2 : GetConnectorV2Response = __client.get_connector_v2(__in_get_connector_v2)
-    __kw_op65_connector_id = uninitialized ::String
-    __client.get_connector_v2(connector_id: __kw_op65_connector_id)
+    __kw_op69_connector_id = uninitialized ::String
+    __client.get_connector_v2(connector_id: __kw_op69_connector_id)
     __in_get_enabled_standards = uninitialized GetEnabledStandardsRequest
     __ret_get_enabled_standards : GetEnabledStandardsResponse = __client.get_enabled_standards(__in_get_enabled_standards)
     __client.get_enabled_standards
@@ -292,16 +312,16 @@ module AWS::SecurityHub
     __client.get_enabled_standards_each_item(__in_get_enabled_standards).each { |__item| }
     __in_get_export_job_v2 = uninitialized GetExportJobV2Request
     __ret_get_export_job_v2 : GetExportJobV2Response = __client.get_export_job_v2(__in_get_export_job_v2)
-    __kw_op67_export_job_id = uninitialized ::String
-    __client.get_export_job_v2(export_job_id: __kw_op67_export_job_id)
+    __kw_op71_export_job_id = uninitialized ::String
+    __client.get_export_job_v2(export_job_id: __kw_op71_export_job_id)
     __in_get_finding_aggregator = uninitialized GetFindingAggregatorRequest
     __ret_get_finding_aggregator : GetFindingAggregatorResponse = __client.get_finding_aggregator(__in_get_finding_aggregator)
-    __kw_op68_finding_aggregator_arn = uninitialized ::String
-    __client.get_finding_aggregator(finding_aggregator_arn: __kw_op68_finding_aggregator_arn)
+    __kw_op72_finding_aggregator_arn = uninitialized ::String
+    __client.get_finding_aggregator(finding_aggregator_arn: __kw_op72_finding_aggregator_arn)
     __in_get_finding_history = uninitialized GetFindingHistoryRequest
     __ret_get_finding_history : GetFindingHistoryResponse = __client.get_finding_history(__in_get_finding_history)
-    __kw_op69_finding_identifier = uninitialized AwsSecurityFindingIdentifier
-    __client.get_finding_history(finding_identifier: __kw_op69_finding_identifier)
+    __kw_op73_finding_identifier = uninitialized AwsSecurityFindingIdentifier
+    __client.get_finding_history(finding_identifier: __kw_op73_finding_identifier)
     __client.get_finding_history_pages(__in_get_finding_history).each { |__page| }
     __client.get_finding_history_each_item(__in_get_finding_history).each { |__item| }
     __in_get_findings = uninitialized GetFindingsRequest
@@ -311,13 +331,13 @@ module AWS::SecurityHub
     __client.get_findings_each_item(__in_get_findings).each { |__item| }
     __in_get_finding_statistics_v2 = uninitialized GetFindingStatisticsV2Request
     __ret_get_finding_statistics_v2 : GetFindingStatisticsV2Response = __client.get_finding_statistics_v2(__in_get_finding_statistics_v2)
-    __kw_op71_group_by_rules = uninitialized ::Array(GroupByRule)
-    __client.get_finding_statistics_v2(group_by_rules: __kw_op71_group_by_rules)
+    __kw_op75_group_by_rules = uninitialized ::Array(GroupByRule)
+    __client.get_finding_statistics_v2(group_by_rules: __kw_op75_group_by_rules)
     __in_get_findings_trends_v2 = uninitialized GetFindingsTrendsV2Request
     __ret_get_findings_trends_v2 : GetFindingsTrendsV2Response = __client.get_findings_trends_v2(__in_get_findings_trends_v2)
-    __kw_op72_start_time = uninitialized ::Time
-    __kw_op72_end_time = uninitialized ::Time
-    __client.get_findings_trends_v2(start_time: __kw_op72_start_time, end_time: __kw_op72_end_time)
+    __kw_op76_start_time = uninitialized ::Time
+    __kw_op76_end_time = uninitialized ::Time
+    __client.get_findings_trends_v2(start_time: __kw_op76_start_time, end_time: __kw_op76_end_time)
     __client.get_findings_trends_v2_pages(__in_get_findings_trends_v2).each { |__page| }
     __client.get_findings_trends_v2_each_item(__in_get_findings_trends_v2).each { |__item| }
     __in_get_findings_v2 = uninitialized GetFindingsV2Request
@@ -327,8 +347,8 @@ module AWS::SecurityHub
     __client.get_findings_v2_each_item(__in_get_findings_v2).each { |__item| }
     __in_get_insight_results = uninitialized GetInsightResultsRequest
     __ret_get_insight_results : GetInsightResultsResponse = __client.get_insight_results(__in_get_insight_results)
-    __kw_op74_insight_arn = uninitialized ::String
-    __client.get_insight_results(insight_arn: __kw_op74_insight_arn)
+    __kw_op78_insight_arn = uninitialized ::String
+    __client.get_insight_results(insight_arn: __kw_op78_insight_arn)
     __in_get_insights = uninitialized GetInsightsRequest
     __ret_get_insights : GetInsightsResponse = __client.get_insights(__in_get_insights)
     __client.get_insights
@@ -342,12 +362,20 @@ module AWS::SecurityHub
     __client.get_master_account
     __in_get_members = uninitialized GetMembersRequest
     __ret_get_members : GetMembersResponse = __client.get_members(__in_get_members)
-    __kw_op78_account_ids = uninitialized ::Array(::String)
-    __client.get_members(account_ids: __kw_op78_account_ids)
+    __kw_op82_account_ids = uninitialized ::Array(::String)
+    __client.get_members(account_ids: __kw_op82_account_ids)
+    __in_get_provider_deployment = uninitialized GetProviderDeploymentRequest
+    __ret_get_provider_deployment : GetProviderDeploymentResponse = __client.get_provider_deployment(__in_get_provider_deployment)
+    __kw_op83_deployment_id = uninitialized ::String
+    __client.get_provider_deployment(deployment_id: __kw_op83_deployment_id)
+    __in_get_provider_tenant = uninitialized GetProviderTenantRequest
+    __ret_get_provider_tenant : GetProviderTenantResponse = __client.get_provider_tenant(__in_get_provider_tenant)
+    __kw_op84_tenant_id = uninitialized ::String
+    __client.get_provider_tenant(tenant_id: __kw_op84_tenant_id)
     __in_get_recommended_policy_v2 = uninitialized GetRecommendedPolicyV2Request
     __ret_get_recommended_policy_v2 : GetRecommendedPolicyV2Response = __client.get_recommended_policy_v2(__in_get_recommended_policy_v2)
-    __kw_op79_metadata_uid = uninitialized ::String
-    __client.get_recommended_policy_v2(metadata_uid: __kw_op79_metadata_uid)
+    __kw_op85_metadata_uid = uninitialized ::String
+    __client.get_recommended_policy_v2(metadata_uid: __kw_op85_metadata_uid)
     __client.get_recommended_policy_v2_pages(__in_get_recommended_policy_v2).each { |__page| }
     __client.get_recommended_policy_v2_each_item(__in_get_recommended_policy_v2).each { |__item| }
     __in_get_remediations_v2 = uninitialized GetRemediationsV2Request
@@ -357,13 +385,13 @@ module AWS::SecurityHub
     __client.get_remediations_v2_each_item(__in_get_remediations_v2).each { |__item| }
     __in_get_resources_statistics_v2 = uninitialized GetResourcesStatisticsV2Request
     __ret_get_resources_statistics_v2 : GetResourcesStatisticsV2Response = __client.get_resources_statistics_v2(__in_get_resources_statistics_v2)
-    __kw_op81_group_by_rules = uninitialized ::Array(ResourceGroupByRule)
-    __client.get_resources_statistics_v2(group_by_rules: __kw_op81_group_by_rules)
+    __kw_op87_group_by_rules = uninitialized ::Array(ResourceGroupByRule)
+    __client.get_resources_statistics_v2(group_by_rules: __kw_op87_group_by_rules)
     __in_get_resources_trends_v2 = uninitialized GetResourcesTrendsV2Request
     __ret_get_resources_trends_v2 : GetResourcesTrendsV2Response = __client.get_resources_trends_v2(__in_get_resources_trends_v2)
-    __kw_op82_start_time = uninitialized ::Time
-    __kw_op82_end_time = uninitialized ::Time
-    __client.get_resources_trends_v2(start_time: __kw_op82_start_time, end_time: __kw_op82_end_time)
+    __kw_op88_start_time = uninitialized ::Time
+    __kw_op88_end_time = uninitialized ::Time
+    __client.get_resources_trends_v2(start_time: __kw_op88_start_time, end_time: __kw_op88_end_time)
     __client.get_resources_trends_v2_pages(__in_get_resources_trends_v2).each { |__page| }
     __client.get_resources_trends_v2_each_item(__in_get_resources_trends_v2).each { |__item| }
     __in_get_resources_v2 = uninitialized GetResourcesV2Request
@@ -373,19 +401,19 @@ module AWS::SecurityHub
     __client.get_resources_v2_each_item(__in_get_resources_v2).each { |__item| }
     __in_get_security_control_definition = uninitialized GetSecurityControlDefinitionRequest
     __ret_get_security_control_definition : GetSecurityControlDefinitionResponse = __client.get_security_control_definition(__in_get_security_control_definition)
-    __kw_op84_security_control_id = uninitialized ::String
-    __client.get_security_control_definition(security_control_id: __kw_op84_security_control_id)
+    __kw_op90_security_control_id = uninitialized ::String
+    __client.get_security_control_definition(security_control_id: __kw_op90_security_control_id)
     __in_get_software_resources_v2 = uninitialized GetSoftwareResourcesV2Request
     __ret_get_software_resources_v2 : GetSoftwareResourcesV2Response = __client.get_software_resources_v2(__in_get_software_resources_v2)
-    __kw_op85_package_name = uninitialized ::String
-    __kw_op85_package_type = uninitialized ::String
-    __client.get_software_resources_v2(package_name: __kw_op85_package_name, package_type: __kw_op85_package_type)
+    __kw_op91_package_name = uninitialized ::String
+    __kw_op91_package_type = uninitialized ::String
+    __client.get_software_resources_v2(package_name: __kw_op91_package_name, package_type: __kw_op91_package_type)
     __client.get_software_resources_v2_pages(__in_get_software_resources_v2).each { |__page| }
     __client.get_software_resources_v2_each_item(__in_get_software_resources_v2).each { |__item| }
     __in_get_software_statistics_v2 = uninitialized GetSoftwareStatisticsV2Request
     __ret_get_software_statistics_v2 : GetSoftwareStatisticsV2Response = __client.get_software_statistics_v2(__in_get_software_statistics_v2)
-    __kw_op86_group_by_rules = uninitialized ::Array(SoftwareGroupByRule)
-    __client.get_software_statistics_v2(group_by_rules: __kw_op86_group_by_rules)
+    __kw_op92_group_by_rules = uninitialized ::Array(SoftwareGroupByRule)
+    __client.get_software_statistics_v2(group_by_rules: __kw_op92_group_by_rules)
     __in_get_software_v2 = uninitialized GetSoftwareV2Request
     __ret_get_software_v2 : GetSoftwareV2Response = __client.get_software_v2(__in_get_software_v2)
     __client.get_software_v2
@@ -393,8 +421,8 @@ module AWS::SecurityHub
     __client.get_software_v2_each_item(__in_get_software_v2).each { |__item| }
     __in_invite_members = uninitialized InviteMembersRequest
     __ret_invite_members : InviteMembersResponse = __client.invite_members(__in_invite_members)
-    __kw_op88_account_ids = uninitialized ::Array(::String)
-    __client.invite_members(account_ids: __kw_op88_account_ids)
+    __kw_op94_account_ids = uninitialized ::Array(::String)
+    __client.invite_members(account_ids: __kw_op94_account_ids)
     __in_list_aggregators_v2 = uninitialized ListAggregatorsV2Request
     __ret_list_aggregators_v2 : ListAggregatorsV2Response = __client.list_aggregators_v2(__in_list_aggregators_v2)
     __client.list_aggregators_v2
@@ -434,8 +462,8 @@ module AWS::SecurityHub
     __client.list_export_jobs_v2_each_item(__in_list_export_jobs_v2).each { |__item| }
     __in_list_exposures_by_remediation_v2 = uninitialized ListExposuresByRemediationV2Request
     __ret_list_exposures_by_remediation_v2 : ListExposuresByRemediationV2Response = __client.list_exposures_by_remediation_v2(__in_list_exposures_by_remediation_v2)
-    __kw_op98_target_uid = uninitialized ::String
-    __client.list_exposures_by_remediation_v2(target_uid: __kw_op98_target_uid)
+    __kw_op104_target_uid = uninitialized ::String
+    __client.list_exposures_by_remediation_v2(target_uid: __kw_op104_target_uid)
     __client.list_exposures_by_remediation_v2_pages(__in_list_exposures_by_remediation_v2).each { |__page| }
     __client.list_exposures_by_remediation_v2_each_item(__in_list_exposures_by_remediation_v2).each { |__item| }
     __in_list_finding_aggregators = uninitialized ListFindingAggregatorsRequest
@@ -463,6 +491,16 @@ module AWS::SecurityHub
     __client.list_organization_admin_accounts
     __client.list_organization_admin_accounts_pages(__in_list_organization_admin_accounts).each { |__page| }
     __client.list_organization_admin_accounts_each_item(__in_list_organization_admin_accounts).each { |__item| }
+    __in_list_provider_deployments = uninitialized ListProviderDeploymentsRequest
+    __ret_list_provider_deployments : ListProviderDeploymentsResponse = __client.list_provider_deployments(__in_list_provider_deployments)
+    __client.list_provider_deployments
+    __client.list_provider_deployments_pages(__in_list_provider_deployments).each { |__page| }
+    __client.list_provider_deployments_each_item(__in_list_provider_deployments).each { |__item| }
+    __in_list_provider_tenants = uninitialized ListProviderTenantsRequest
+    __ret_list_provider_tenants : ListProviderTenantsResponse = __client.list_provider_tenants(__in_list_provider_tenants)
+    __client.list_provider_tenants
+    __client.list_provider_tenants_pages(__in_list_provider_tenants).each { |__page| }
+    __client.list_provider_tenants_each_item(__in_list_provider_tenants).each { |__item| }
     __in_list_security_control_definitions = uninitialized ListSecurityControlDefinitionsRequest
     __ret_list_security_control_definitions : ListSecurityControlDefinitionsResponse = __client.list_security_control_definitions(__in_list_security_control_definitions)
     __client.list_security_control_definitions
@@ -470,100 +508,118 @@ module AWS::SecurityHub
     __client.list_security_control_definitions_each_item(__in_list_security_control_definitions).each { |__item| }
     __in_list_standards_control_associations = uninitialized ListStandardsControlAssociationsRequest
     __ret_list_standards_control_associations : ListStandardsControlAssociationsResponse = __client.list_standards_control_associations(__in_list_standards_control_associations)
-    __kw_op105_security_control_id = uninitialized ::String
-    __client.list_standards_control_associations(security_control_id: __kw_op105_security_control_id)
+    __kw_op113_security_control_id = uninitialized ::String
+    __client.list_standards_control_associations(security_control_id: __kw_op113_security_control_id)
     __client.list_standards_control_associations_pages(__in_list_standards_control_associations).each { |__page| }
     __client.list_standards_control_associations_each_item(__in_list_standards_control_associations).each { |__item| }
     __in_list_tags_for_resource = uninitialized ListTagsForResourceRequest
     __ret_list_tags_for_resource : ListTagsForResourceResponse = __client.list_tags_for_resource(__in_list_tags_for_resource)
-    __kw_op106_resource_arn = uninitialized ::String
-    __client.list_tags_for_resource(resource_arn: __kw_op106_resource_arn)
+    __kw_op114_resource_arn = uninitialized ::String
+    __client.list_tags_for_resource(resource_arn: __kw_op114_resource_arn)
+    __in_put_provider_parameters = uninitialized PutProviderParametersRequest
+    __ret_put_provider_parameters : PutProviderParametersResponse = __client.put_provider_parameters(__in_put_provider_parameters)
+    __kw_op115_message_id = uninitialized ::String
+    __kw_op115_customer_account_id = uninitialized ::String
+    __kw_op115_provisioning_status = uninitialized (ProvisioningStatus | ::String)
+    __client.put_provider_parameters(message_id: __kw_op115_message_id, customer_account_id: __kw_op115_customer_account_id, provisioning_status: __kw_op115_provisioning_status)
     __in_register_connector_v2 = uninitialized RegisterConnectorV2Request
     __ret_register_connector_v2 : RegisterConnectorV2Response = __client.register_connector_v2(__in_register_connector_v2)
-    __kw_op107_auth_code = uninitialized ::String
-    __kw_op107_auth_state = uninitialized ::String
-    __client.register_connector_v2(auth_code: __kw_op107_auth_code, auth_state: __kw_op107_auth_state)
+    __kw_op116_auth_code = uninitialized ::String
+    __kw_op116_auth_state = uninitialized ::String
+    __client.register_connector_v2(auth_code: __kw_op116_auth_code, auth_state: __kw_op116_auth_state)
     __in_start_configuration_policy_association = uninitialized StartConfigurationPolicyAssociationRequest
     __ret_start_configuration_policy_association : StartConfigurationPolicyAssociationResponse = __client.start_configuration_policy_association(__in_start_configuration_policy_association)
-    __kw_op108_configuration_policy_identifier = uninitialized ::String
-    __kw_op108_target = uninitialized Target::Type
-    __client.start_configuration_policy_association(configuration_policy_identifier: __kw_op108_configuration_policy_identifier, target: __kw_op108_target)
+    __kw_op117_configuration_policy_identifier = uninitialized ::String
+    __kw_op117_target = uninitialized Target::Type
+    __client.start_configuration_policy_association(configuration_policy_identifier: __kw_op117_configuration_policy_identifier, target: __kw_op117_target)
     __in_start_configuration_policy_disassociation = uninitialized StartConfigurationPolicyDisassociationRequest
     __ret_start_configuration_policy_disassociation : StartConfigurationPolicyDisassociationResponse = __client.start_configuration_policy_disassociation(__in_start_configuration_policy_disassociation)
-    __kw_op109_configuration_policy_identifier = uninitialized ::String
-    __client.start_configuration_policy_disassociation(configuration_policy_identifier: __kw_op109_configuration_policy_identifier)
+    __kw_op118_configuration_policy_identifier = uninitialized ::String
+    __client.start_configuration_policy_disassociation(configuration_policy_identifier: __kw_op118_configuration_policy_identifier)
     __in_start_export_job_v2 = uninitialized StartExportJobV2Request
     __ret_start_export_job_v2 : StartExportJobV2Response = __client.start_export_job_v2(__in_start_export_job_v2)
-    __kw_op110_destination = uninitialized ExportDestination::Type
-    __kw_op110_output_configuration = uninitialized ExportOutput::Type
-    __client.start_export_job_v2(destination: __kw_op110_destination, output_configuration: __kw_op110_output_configuration)
+    __kw_op119_destination = uninitialized ExportDestination::Type
+    __kw_op119_output_configuration = uninitialized ExportOutput::Type
+    __client.start_export_job_v2(destination: __kw_op119_destination, output_configuration: __kw_op119_output_configuration)
+    __in_start_provider_deployment = uninitialized StartProviderDeploymentRequest
+    __ret_start_provider_deployment : StartProviderDeploymentResponse = __client.start_provider_deployment(__in_start_provider_deployment)
+    __kw_op120_deployment_id = uninitialized ::String
+    __client.start_provider_deployment(deployment_id: __kw_op120_deployment_id)
     __in_tag_resource = uninitialized TagResourceRequest
     __ret_tag_resource : TagResourceResponse = __client.tag_resource(__in_tag_resource)
-    __kw_op111_resource_arn = uninitialized ::String
-    __kw_op111_tags = uninitialized ::Hash(::String, ::String)
-    __client.tag_resource(resource_arn: __kw_op111_resource_arn, tags: __kw_op111_tags)
+    __kw_op121_resource_arn = uninitialized ::String
+    __kw_op121_tags = uninitialized ::Hash(::String, ::String)
+    __client.tag_resource(resource_arn: __kw_op121_resource_arn, tags: __kw_op121_tags)
     __in_untag_resource = uninitialized UntagResourceRequest
     __ret_untag_resource : UntagResourceResponse = __client.untag_resource(__in_untag_resource)
-    __kw_op112_resource_arn = uninitialized ::String
-    __kw_op112_tag_keys = uninitialized ::Array(::String)
-    __client.untag_resource(resource_arn: __kw_op112_resource_arn, tag_keys: __kw_op112_tag_keys)
+    __kw_op122_resource_arn = uninitialized ::String
+    __kw_op122_tag_keys = uninitialized ::Array(::String)
+    __client.untag_resource(resource_arn: __kw_op122_resource_arn, tag_keys: __kw_op122_tag_keys)
     __in_update_action_target = uninitialized UpdateActionTargetRequest
     __ret_update_action_target : UpdateActionTargetResponse = __client.update_action_target(__in_update_action_target)
-    __kw_op113_action_target_arn = uninitialized ::String
-    __client.update_action_target(action_target_arn: __kw_op113_action_target_arn)
+    __kw_op123_action_target_arn = uninitialized ::String
+    __client.update_action_target(action_target_arn: __kw_op123_action_target_arn)
     __in_update_aggregator_v2 = uninitialized UpdateAggregatorV2Request
     __ret_update_aggregator_v2 : UpdateAggregatorV2Response = __client.update_aggregator_v2(__in_update_aggregator_v2)
-    __kw_op114_aggregator_v2_arn = uninitialized ::String
-    __kw_op114_region_linking_mode = uninitialized ::String
-    __client.update_aggregator_v2(aggregator_v2_arn: __kw_op114_aggregator_v2_arn, region_linking_mode: __kw_op114_region_linking_mode)
+    __kw_op124_aggregator_v2_arn = uninitialized ::String
+    __kw_op124_region_linking_mode = uninitialized ::String
+    __client.update_aggregator_v2(aggregator_v2_arn: __kw_op124_aggregator_v2_arn, region_linking_mode: __kw_op124_region_linking_mode)
     __in_update_automation_rule_v2 = uninitialized UpdateAutomationRuleV2Request
     __ret_update_automation_rule_v2 : UpdateAutomationRuleV2Response = __client.update_automation_rule_v2(__in_update_automation_rule_v2)
-    __kw_op115_identifier = uninitialized ::String
-    __client.update_automation_rule_v2(identifier: __kw_op115_identifier)
+    __kw_op125_identifier = uninitialized ::String
+    __client.update_automation_rule_v2(identifier: __kw_op125_identifier)
     __in_update_configuration_policy = uninitialized UpdateConfigurationPolicyRequest
     __ret_update_configuration_policy : UpdateConfigurationPolicyResponse = __client.update_configuration_policy(__in_update_configuration_policy)
-    __kw_op116_identifier = uninitialized ::String
-    __client.update_configuration_policy(identifier: __kw_op116_identifier)
+    __kw_op126_identifier = uninitialized ::String
+    __client.update_configuration_policy(identifier: __kw_op126_identifier)
     __in_update_connector = uninitialized UpdateConnectorRequest
     __ret_update_connector : UpdateConnectorResponse = __client.update_connector(__in_update_connector)
-    __kw_op117_connector_id = uninitialized ::String
-    __client.update_connector(connector_id: __kw_op117_connector_id)
+    __kw_op127_connector_id = uninitialized ::String
+    __client.update_connector(connector_id: __kw_op127_connector_id)
     __in_update_connector_v2 = uninitialized UpdateConnectorV2Request
     __ret_update_connector_v2 : UpdateConnectorV2Response = __client.update_connector_v2(__in_update_connector_v2)
-    __kw_op118_connector_id = uninitialized ::String
-    __client.update_connector_v2(connector_id: __kw_op118_connector_id)
+    __kw_op128_connector_id = uninitialized ::String
+    __client.update_connector_v2(connector_id: __kw_op128_connector_id)
     __in_update_finding_aggregator = uninitialized UpdateFindingAggregatorRequest
     __ret_update_finding_aggregator : UpdateFindingAggregatorResponse = __client.update_finding_aggregator(__in_update_finding_aggregator)
-    __kw_op119_finding_aggregator_arn = uninitialized ::String
-    __kw_op119_region_linking_mode = uninitialized ::String
-    __client.update_finding_aggregator(finding_aggregator_arn: __kw_op119_finding_aggregator_arn, region_linking_mode: __kw_op119_region_linking_mode)
+    __kw_op129_finding_aggregator_arn = uninitialized ::String
+    __kw_op129_region_linking_mode = uninitialized ::String
+    __client.update_finding_aggregator(finding_aggregator_arn: __kw_op129_finding_aggregator_arn, region_linking_mode: __kw_op129_region_linking_mode)
     __in_update_findings = uninitialized UpdateFindingsRequest
     __ret_update_findings : UpdateFindingsResponse = __client.update_findings(__in_update_findings)
-    __kw_op120_filters = uninitialized AwsSecurityFindingFilters
-    __client.update_findings(filters: __kw_op120_filters)
+    __kw_op130_filters = uninitialized AwsSecurityFindingFilters
+    __client.update_findings(filters: __kw_op130_filters)
     __in_update_insight = uninitialized UpdateInsightRequest
     __ret_update_insight : UpdateInsightResponse = __client.update_insight(__in_update_insight)
-    __kw_op121_insight_arn = uninitialized ::String
-    __client.update_insight(insight_arn: __kw_op121_insight_arn)
+    __kw_op131_insight_arn = uninitialized ::String
+    __client.update_insight(insight_arn: __kw_op131_insight_arn)
     __in_update_organization_configuration = uninitialized UpdateOrganizationConfigurationRequest
     __ret_update_organization_configuration : UpdateOrganizationConfigurationResponse = __client.update_organization_configuration(__in_update_organization_configuration)
-    __kw_op122_auto_enable = uninitialized ::Bool
-    __client.update_organization_configuration(auto_enable: __kw_op122_auto_enable)
+    __kw_op132_auto_enable = uninitialized ::Bool
+    __client.update_organization_configuration(auto_enable: __kw_op132_auto_enable)
+    __in_update_provider_deployment = uninitialized UpdateProviderDeploymentRequest
+    __ret_update_provider_deployment : UpdateProviderDeploymentResponse = __client.update_provider_deployment(__in_update_provider_deployment)
+    __kw_op133_deployment_id = uninitialized ::String
+    __client.update_provider_deployment(deployment_id: __kw_op133_deployment_id)
+    __in_update_provider_tenant = uninitialized UpdateProviderTenantRequest
+    __ret_update_provider_tenant : UpdateProviderTenantResponse = __client.update_provider_tenant(__in_update_provider_tenant)
+    __kw_op134_tenant_id = uninitialized ::String
+    __client.update_provider_tenant(tenant_id: __kw_op134_tenant_id)
     __in_update_security_control = uninitialized UpdateSecurityControlRequest
     __ret_update_security_control : UpdateSecurityControlResponse = __client.update_security_control(__in_update_security_control)
-    __kw_op123_security_control_id = uninitialized ::String
-    __kw_op123_parameters = uninitialized ::Hash(::String, ParameterConfiguration)
-    __client.update_security_control(security_control_id: __kw_op123_security_control_id, parameters: __kw_op123_parameters)
+    __kw_op135_security_control_id = uninitialized ::String
+    __kw_op135_parameters = uninitialized ::Hash(::String, ParameterConfiguration)
+    __client.update_security_control(security_control_id: __kw_op135_security_control_id, parameters: __kw_op135_parameters)
     __in_update_security_hub_configuration = uninitialized UpdateSecurityHubConfigurationRequest
     __ret_update_security_hub_configuration : UpdateSecurityHubConfigurationResponse = __client.update_security_hub_configuration(__in_update_security_hub_configuration)
     __client.update_security_hub_configuration
     __in_update_security_hub_v2 = uninitialized UpdateSecurityHubV2Request
     __ret_update_security_hub_v2 : UpdateSecurityHubV2Response = __client.update_security_hub_v2(__in_update_security_hub_v2)
-    __kw_op125_security_hub_plan = uninitialized (SecurityHubPlan | ::String)
-    __client.update_security_hub_v2(security_hub_plan: __kw_op125_security_hub_plan)
+    __kw_op137_security_hub_plan = uninitialized (SecurityHubPlan | ::String)
+    __client.update_security_hub_v2(security_hub_plan: __kw_op137_security_hub_plan)
     __in_update_standards_control = uninitialized UpdateStandardsControlRequest
     __ret_update_standards_control : UpdateStandardsControlResponse = __client.update_standards_control(__in_update_standards_control)
-    __kw_op126_standards_control_arn = uninitialized ::String
-    __client.update_standards_control(standards_control_arn: __kw_op126_standards_control_arn)
+    __kw_op138_standards_control_arn = uninitialized ::String
+    __client.update_standards_control(standards_control_arn: __kw_op138_standards_control_arn)
   end
 end

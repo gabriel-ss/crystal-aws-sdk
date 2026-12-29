@@ -34225,6 +34225,8 @@ module AWS::EC2
     #   `associated` | `disassociating`).
     # - `association.transit-gateway-route-table-id` - The ID of the route
     #   table for the transit gateway.
+    # - `association.transit-gateway-policy-table-id` - The ID of the policy
+    #   table for the transit gateway.
     # - `resource-id` - The ID of the resource.
     # - `resource-owner-id` - The ID of the Amazon Web Services account that
     #   owns the resource.
@@ -47068,6 +47070,7 @@ module AWS::EC2
     #
     # - Elastic IP addresses
     # - Application Load Balancers
+    # - Network Load Balancers
     # - Amazon RDS
     # - NAT gateways in regional availability mode
     # - Lambda Network Connector
@@ -57244,6 +57247,52 @@ module AWS::EC2
     {R8gbMetal48xl, "r8gb.metal-48xl", ""},
     {M9gdMedium, "m9gd.medium", ""},
     {Trn2u48xlarge, "trn2u.48xlarge", ""},
+    {T9gNano, "t9g.nano", ""},
+    {T9gMicro, "t9g.micro", ""},
+    {T9gSmall, "t9g.small", ""},
+    {T9gMedium, "t9g.medium", ""},
+    {G7Metal, "g7.metal", ""},
+    {Trn348xlarge, "trn3.48xlarge", ""},
+    {I9gLarge, "i9g.large", ""},
+    {I9gXlarge, "i9g.xlarge", ""},
+    {I9g2xlarge, "i9g.2xlarge", ""},
+    {I9g4xlarge, "i9g.4xlarge", ""},
+    {I9g8xlarge, "i9g.8xlarge", ""},
+    {I9g12xlarge, "i9g.12xlarge", ""},
+    {I9g16xlarge, "i9g.16xlarge", ""},
+    {I9g24xlarge, "i9g.24xlarge", ""},
+    {I9g48xlarge, "i9g.48xlarge", ""},
+    {I9gMetal48xl, "i9g.metal-48xl", ""},
+    {I9geLarge, "i9ge.large", ""},
+    {I9geXlarge, "i9ge.xlarge", ""},
+    {I9ge2xlarge, "i9ge.2xlarge", ""},
+    {I9ge3xlarge, "i9ge.3xlarge", ""},
+    {I9ge6xlarge, "i9ge.6xlarge", ""},
+    {I9ge12xlarge, "i9ge.12xlarge", ""},
+    {I9ge18xlarge, "i9ge.18xlarge", ""},
+    {I9ge24xlarge, "i9ge.24xlarge", ""},
+    {I9ge48xlarge, "i9ge.48xlarge", ""},
+    {I9geMetal48xl, "i9ge.metal-48xl", ""},
+    {X9gMedium, "x9g.medium", ""},
+    {X9gLarge, "x9g.large", ""},
+    {X9gXlarge, "x9g.xlarge", ""},
+    {X9g2xlarge, "x9g.2xlarge", ""},
+    {X9g4xlarge, "x9g.4xlarge", ""},
+    {X9g12xlarge, "x9g.12xlarge", ""},
+    {X9g24xlarge, "x9g.24xlarge", ""},
+    {X9g48xlarge, "x9g.48xlarge", ""},
+    {X9gMetal48xl, "x9g.metal-48xl", ""},
+    {X9gdMedium, "x9gd.medium", ""},
+    {X9gdLarge, "x9gd.large", ""},
+    {X9gdXlarge, "x9gd.xlarge", ""},
+    {X9gd2xlarge, "x9gd.2xlarge", ""},
+    {X9gd4xlarge, "x9gd.4xlarge", ""},
+    {X9gd12xlarge, "x9gd.12xlarge", ""},
+    {X9gd24xlarge, "x9gd.24xlarge", ""},
+    {X9gd48xlarge, "x9gd.48xlarge", ""},
+    {X9gdMetal48xl, "x9gd.metal-48xl", ""},
+    {P7Verarubin88xlarge, "p7-verarubin.88xlarge", ""},
+    {P7Rubin48xlarge, "p7-rubin.48xlarge", ""},
   )
 
   ::AWS::Core.define_aws_enum(::AWS::EC2::InstanceTypeHypervisor, InstanceTypeHypervisor,
@@ -58712,6 +58761,7 @@ module AWS::EC2
     #
     # - Elastic IP addresses
     # - Application Load Balancers
+    # - Network Load Balancers
     # - Amazon RDS
     # - NAT gateways in regional availability mode
     # - Lambda Network Connector
@@ -58759,6 +58809,7 @@ module AWS::EC2
     {Rnat, "rnat", ""},
     {LambdaNetworkConnector, "lambda-network-connector", ""},
     {IgwFirewall, "igw-firewall", ""},
+    {Nlb, "nlb", ""},
   )
 
   ::AWS::Core.define_aws_enum(::AWS::EC2::IpamPolicyState, IpamPolicyState,
@@ -66485,6 +66536,7 @@ module AWS::EC2
     #
     # - Elastic IP addresses
     # - Application Load Balancers
+    # - Network Load Balancers
     # - Amazon RDS
     # - NAT gateways in regional availability mode
     # - Lambda Network Connector
@@ -80267,6 +80319,10 @@ module AWS::EC2
 
     # The ID of the AMI. An AMI ID is required to launch an instance and
     # must be specified here or in a launch template.
+    #
+    # You can no longer use an Amazon S3-backed AMI to launch an instance,
+    # whether specified directly here or through a launch template. Use an
+    # Amazon EBS-backed AMI instead.
     member image_id : ::String, "ImageId",
       query: {key: "ImageId", kind: :scalar}
 
@@ -80433,6 +80489,7 @@ module AWS::EC2
     # - Volumes
     # - Spot Instance requests
     # - Network interfaces
+    # - Secondary interfaces
     #
     # To tag a resource after it has been created, see
     # [CreateTags](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateTags.html).
@@ -94676,7 +94733,7 @@ module AWS::EC2
     #
     # Constraints: A value greater than or equal to 30.
     #
-    # Default: `30`
+    # Default: `40`
     member dpd_timeout_seconds : ::Int32, "DPDTimeoutSeconds",
       query: {key: "DPDTimeoutSeconds", kind: :scalar}
 

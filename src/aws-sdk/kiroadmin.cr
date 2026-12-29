@@ -4,25 +4,25 @@ require "./core/testing/mock"
 # Order matters: `client` pulls in the macros the shapes use;
 # `endpoint_resolver` reopens `Client`; paginators include
 # `Iterator(<Response>)`, so the shapes must already be defined.
-require "./proton/service_error"
-require "./proton/client"
-{% if file_exists?(__DIR__ + "/proton/endpoint_resolver.cr") %}
-  require "./proton/endpoint_resolver"
+require "./kiroadmin/service_error"
+require "./kiroadmin/client"
+{% if file_exists?(__DIR__ + "/kiroadmin/endpoint_resolver.cr") %}
+  require "./kiroadmin/endpoint_resolver"
 {% end %}
-require "./proton/shapes"
-require "./proton/paginators"
+require "./kiroadmin/shapes"
+require "./kiroadmin/paginators"
 
-module AWS::Proton
+module AWS::KiroAdmin
   Log = AWS::Log.for(self)
 
-  VERSION = "2020-07-20"
+  VERSION = "2025-01-12"
 end
 
 # A no-op unless `aws-sdk/testing` is required, which adds stubbing
 # to the client. Placed after the shapes so their types resolve.
-AWS::Core::Testing.mock_for ::AWS::Proton::Client
+AWS::Core::Testing.mock_for ::AWS::KiroAdmin::Client
 
 # Hand-written customizations for this service, if any.
-{% if file_exists?(__DIR__ + "/customizations/proton/proton.cr") %}
-  require "./customizations/proton/proton"
+{% if file_exists?(__DIR__ + "/customizations/kiroadmin/kiroadmin.cr") %}
+  require "./customizations/kiroadmin/kiroadmin"
 {% end %}

@@ -155,6 +155,58 @@ module AWS::Connect::Paginators
     end
   end
 
+  class ListAnalyticsDashboards
+    include ::Iterator(::AWS::Connect::ListAnalyticsDashboardsResponse)
+
+    @input : ::AWS::Connect::ListAnalyticsDashboardsRequest
+
+    def initialize(@client : ::AWS::Connect::Client, input : ::AWS::Connect::ListAnalyticsDashboardsRequest)
+      @input = input.dup
+      @done = false
+    end
+
+    def next
+      return stop if @done
+      previous_token = @input.next_token
+      output = @client.list_analytics_dashboards(@input)
+      next_token = output.next_token
+      if output.responds_to?(:is_truncated) && output.is_truncated == false
+        @done = true
+      elsif next_token.nil? || (next_token.responds_to?(:empty?) && next_token.empty?) || next_token == previous_token
+        @done = true
+      else
+        @input.next_token = next_token
+      end
+      output
+    end
+  end
+
+  class ListAnalyticsWidgets
+    include ::Iterator(::AWS::Connect::ListAnalyticsWidgetsResponse)
+
+    @input : ::AWS::Connect::ListAnalyticsWidgetsRequest
+
+    def initialize(@client : ::AWS::Connect::Client, input : ::AWS::Connect::ListAnalyticsWidgetsRequest)
+      @input = input.dup
+      @done = false
+    end
+
+    def next
+      return stop if @done
+      previous_token = @input.next_token
+      output = @client.list_analytics_widgets(@input)
+      next_token = output.next_token
+      if output.responds_to?(:is_truncated) && output.is_truncated == false
+        @done = true
+      elsif next_token.nil? || (next_token.responds_to?(:empty?) && next_token.empty?) || next_token == previous_token
+        @done = true
+      else
+        @input.next_token = next_token
+      end
+      output
+    end
+  end
+
   class ListApprovedOrigins
     include ::Iterator(::AWS::Connect::ListApprovedOriginsResponse)
 
@@ -1845,6 +1897,58 @@ module AWS::Connect::Paginators
     end
   end
 
+  class SearchAnalyticsDashboards
+    include ::Iterator(::AWS::Connect::SearchAnalyticsDashboardsResponse)
+
+    @input : ::AWS::Connect::SearchAnalyticsDashboardsRequest
+
+    def initialize(@client : ::AWS::Connect::Client, input : ::AWS::Connect::SearchAnalyticsDashboardsRequest)
+      @input = input.dup
+      @done = false
+    end
+
+    def next
+      return stop if @done
+      previous_token = @input.next_token
+      output = @client.search_analytics_dashboards(@input)
+      next_token = output.next_token
+      if output.responds_to?(:is_truncated) && output.is_truncated == false
+        @done = true
+      elsif next_token.nil? || (next_token.responds_to?(:empty?) && next_token.empty?) || next_token == previous_token
+        @done = true
+      else
+        @input.next_token = next_token
+      end
+      output
+    end
+  end
+
+  class SearchAnalyticsWidgets
+    include ::Iterator(::AWS::Connect::SearchAnalyticsWidgetsResponse)
+
+    @input : ::AWS::Connect::SearchAnalyticsWidgetsRequest
+
+    def initialize(@client : ::AWS::Connect::Client, input : ::AWS::Connect::SearchAnalyticsWidgetsRequest)
+      @input = input.dup
+      @done = false
+    end
+
+    def next
+      return stop if @done
+      previous_token = @input.next_token
+      output = @client.search_analytics_widgets(@input)
+      next_token = output.next_token
+      if output.responds_to?(:is_truncated) && output.is_truncated == false
+        @done = true
+      elsif next_token.nil? || (next_token.responds_to?(:empty?) && next_token.empty?) || next_token == previous_token
+        @done = true
+      else
+        @input.next_token = next_token
+      end
+      output
+    end
+  end
+
   class SearchAvailablePhoneNumbers
     include ::Iterator(::AWS::Connect::SearchAvailablePhoneNumbersResponse)
 
@@ -2486,6 +2590,20 @@ class AWS::Connect::ListAgentStatusRequest
   end
 end
 
+class AWS::Connect::ListAnalyticsDashboardsRequest
+  # Paginator-only setter for the `inputToken` field.
+  def next_token=(value : ::String?)
+    @next_token = value
+  end
+end
+
+class AWS::Connect::ListAnalyticsWidgetsRequest
+  # Paginator-only setter for the `inputToken` field.
+  def next_token=(value : ::String?)
+    @next_token = value
+  end
+end
+
 class AWS::Connect::ListApprovedOriginsRequest
   # Paginator-only setter for the `inputToken` field.
   def next_token=(value : ::String?)
@@ -2935,6 +3053,20 @@ class AWS::Connect::ListWorkspacesRequest
 end
 
 class AWS::Connect::SearchAgentStatusesRequest
+  # Paginator-only setter for the `inputToken` field.
+  def next_token=(value : ::String?)
+    @next_token = value
+  end
+end
+
+class AWS::Connect::SearchAnalyticsDashboardsRequest
+  # Paginator-only setter for the `inputToken` field.
+  def next_token=(value : ::String?)
+    @next_token = value
+  end
+end
+
+class AWS::Connect::SearchAnalyticsWidgetsRequest
   # Paginator-only setter for the `inputToken` field.
   def next_token=(value : ::String?)
     @next_token = value

@@ -43,6 +43,17 @@ module AWS::ConnectHealth
     define_shape_methods
   end
 
+  # An empty structure. Set `allSections` to this structure to keep every
+  # standard section of the base template without listing the sections by
+  # name.
+  class AllBaseSections
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    define_shape_methods
+  end
+
   # Details about a generated artifact including location and status
   class ArtifactDetails
     include ::JSON::Serializable
@@ -57,6 +68,190 @@ module AWS::ConnectHealth
     member failure_reason : ::String, "failureReason"
 
     define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::ConnectHealth::BaseSectionName, BaseSectionName,
+    {ChiefComplaint, "CHIEF_COMPLAINT", ""},
+    {HistoryOfPresentIllness, "HISTORY_OF_PRESENT_ILLNESS", ""},
+    {ReviewOfSystems, "REVIEW_OF_SYSTEMS", ""},
+    {PastMedicalHistory, "PAST_MEDICAL_HISTORY", ""},
+    {PastFamilyHistory, "PAST_FAMILY_HISTORY", ""},
+    {PastSocialHistory, "PAST_SOCIAL_HISTORY", ""},
+    {PhysicalExamination, "PHYSICAL_EXAMINATION", ""},
+    {DiagnosticTesting, "DIAGNOSTIC_TESTING", ""},
+    {Assessment, "ASSESSMENT", ""},
+    {Plan, "PLAN", ""},
+    {Data, "DATA", ""},
+    {Goal, "GOAL", ""},
+    {Progress, "PROGRESS", ""},
+    {Intervention, "INTERVENTION", ""},
+    {Response, "RESPONSE", ""},
+    {Situation, "SITUATION", ""},
+    {Behavior, "BEHAVIOR", ""},
+    {Subjective, "SUBJECTIVE", ""},
+    {Objective, "OBJECTIVE", ""},
+  )
+
+  # The standard sections of the base template to keep in the note. Specify
+  # exactly one of `allSections` or `sectionNames`. Neither member has a
+  # default. If you omit `baseSectionsToInclude`, the note contains only the
+  # sections that `templateInstructions` define.
+  module BaseSectionSelection
+    module Readers
+      define_variant_readers(
+        {as_all_sections, Variants::AllSections, AWS::ConnectHealth::AllBaseSections},
+        {as_section_names, Variants::SectionNames, ::Array((AWS::ConnectHealth::BaseSectionName | ::String))},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      # Specifies that the note keeps every standard section of the base
+      # template.
+      class AllSections
+        getter value : AWS::ConnectHealth::AllBaseSections
+
+        def initialize(@value : AWS::ConnectHealth::AllBaseSections)
+        end
+
+        include Readers
+        override_variant_reader(as_all_sections, AWS::ConnectHealth::AllBaseSections)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::ConnectHealth::AllBaseSections.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+
+      # The standard sections of the base template to keep in the note. The
+      # note leaves out the standard sections that you don't list. Specify 1
+      # to 50 names, with no duplicates. Names are case sensitive.
+      #
+      # Each name must be a standard section of `HISTORY_AND_PHYSICAL`:
+      # `CHIEF_COMPLAINT`, `HISTORY_OF_PRESENT_ILLNESS`, `REVIEW_OF_SYSTEMS`,
+      # `PAST_MEDICAL_HISTORY`, `PAST_FAMILY_HISTORY`, `PAST_SOCIAL_HISTORY`,
+      # `PHYSICAL_EXAMINATION`, `DIAGNOSTIC_TESTING`, `ASSESSMENT`, or `PLAN`.
+      class SectionNames
+        getter value : ::Array((AWS::ConnectHealth::BaseSectionName | ::String))
+
+        def initialize(@value : ::Array((AWS::ConnectHealth::BaseSectionName | ::String)))
+        end
+
+        include Readers
+        override_variant_reader(as_section_names, ::Array((AWS::ConnectHealth::BaseSectionName | ::String)))
+
+        def self.new(pull : ::JSON::PullParser)
+          arr = [] of (AWS::ConnectHealth::BaseSectionName | ::String)
+          pull.read_array { arr << AWS::ConnectHealth::Converters::BaseSectionName.from_json(pull) }
+          new(arr)
+        end
+
+        def to_json(json : ::JSON::Builder)
+          ::JSON::ArrayConverter(AWS::ConnectHealth::Converters::BaseSectionName).to_json(value, json)
+        end
+      end
+    end
+
+    alias Type = Variants::AllSections | Variants::SectionNames | Unknown
+
+    define_variant_factories(
+      {all_sections, AllSections, AWS::ConnectHealth::AllBaseSections},
+      {section_names, SectionNames, ::Array((AWS::ConnectHealth::BaseSectionName | ::String))},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "allSections"  then Variants::AllSections.new(pull)
+                 when "sectionNames" then Variants::SectionNames.new(pull)
+                 else                     Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "BaseSectionSelection",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "BaseSectionSelection",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::AllSections  then "allSections"
+              in Variants::SectionNames then "sectionNames"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("ConnectHealth::BaseSectionSelection::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::ConnectHealth::BaseSectionSelection.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::ConnectHealth::BaseSectionSelection.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::ConnectHealth::BaseSectionSelection.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::ConnectHealth::BaseSectionSelection.to_json(__v, json) } }
+        end
+      end
+    end
   end
 
   # Contains the sections of a note template checklist and the discussion
@@ -385,9 +580,33 @@ module AWS::ConnectHealth
     # The base template type to customize
     member template_type : (AWS::ConnectHealth::CustomTemplateBase | ::String), "templateType", converter: AWS::ConnectHealth::Converters::CustomTemplateBase, required: true
 
-    # **Required.**
-    # Custom instructions for each section of the template
-    member template_instructions : ::Array(AWS::ConnectHealth::TemplateSectionInstruction), "templateInstructions", required: true
+    # Custom instructions for each section of the template. If you provide
+    # instructions, specify 1 to 20. If you omit them, you must set
+    # `baseSectionsToInclude`, and the note contains only the standard
+    # sections that you keep.
+    #
+    # Without `baseSectionsToInclude`, the note contains exactly the
+    # sections that these instructions define.
+    #
+    # With `baseSectionsToInclude`, an instruction whose `sectionHeader` is
+    # the name of a standard section that you keep rewrites that section. An
+    # instruction with any other header adds a section to the note. The
+    # service rejects a header that names a standard section that you don't
+    # keep. It also rejects a header that matches a standard section name
+    # except for case or underscores, for example `plan` or
+    # `HistoryOfPresentIllness`. Section headers must be unique.
+    member template_instructions : ::Array(AWS::ConnectHealth::TemplateSectionInstruction), "templateInstructions", default: ::Array(AWS::ConnectHealth::TemplateSectionInstruction).new
+
+    # Additive template customization is in preview release for Amazon
+    # Connect Health and is subject to change. To request access to this
+    # feature, contact your AWS account team.
+    #
+    # The standard sections of the base template (`templateType`) to keep in
+    # the note. The service generates the sections that you keep as it does
+    # for the base template, so you only need to provide instructions for
+    # the sections that you add or rewrite. You can use this only when
+    # `templateType` is `HISTORY_AND_PHYSICAL`.
+    member base_sections_to_include : AWS::ConnectHealth::BaseSectionSelection::Type, "baseSectionsToInclude", converter: AWS::ConnectHealth::BaseSectionSelection
 
     define_shape_methods
 
@@ -397,6 +616,8 @@ module AWS::ConnectHealth
       @template_type.inspect(io)
       io << ", template_instructions="
       io << "[REDACTED]"
+      io << ", base_sections_to_include="
+      @base_sections_to_include.inspect(io)
       io << ">"
     end
   end

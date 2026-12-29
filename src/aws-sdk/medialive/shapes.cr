@@ -340,6 +340,177 @@ module AWS::MediaLive
     define_shape_methods
   end
 
+  # The bed of an AC-4 presentation: the channel-based audio the program is
+  # built on. Its coding mode sets the number and arrangement of channels,
+  # and its bitstream mode indicates the audio service the program carries.
+  class Ac4Bed
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The bitstream mode, which indicates the audio service the program
+    # carries, such as a complete main program.
+    member bitstream_mode : (AWS::MediaLive::Ac4BitstreamMode | ::String), "bitstreamMode", converter: AWS::MediaLive::Converters::Ac4BitstreamMode
+
+    # AC-4 coding mode. Determines the number of output channels.
+    member coding_mode : (AWS::MediaLive::Ac4CodingMode | ::String), "codingMode", converter: AWS::MediaLive::Converters::Ac4CodingMode
+
+    define_shape_methods
+  end
+
+  # Ac4 Bitstream Mode
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4BitstreamMode, Ac4BitstreamMode,
+    {CompleteMain, "COMPLETE_MAIN", ""},
+    {Emergency, "EMERGENCY", ""},
+  )
+
+  # Ac4 Center Mix Level
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4CenterMixLevel, Ac4CenterMixLevel,
+    {Auto, "AUTO", ""},
+    {Level00, "LEVEL_0_0", ""},
+    {LevelMinus15, "LEVEL_MINUS_1_5", ""},
+    {LevelMinus30, "LEVEL_MINUS_3_0", ""},
+    {LevelMinus45, "LEVEL_MINUS_4_5", ""},
+    {LevelMinus60, "LEVEL_MINUS_6_0", ""},
+    {LevelPlus15, "LEVEL_PLUS_1_5", ""},
+    {LevelPlus30, "LEVEL_PLUS_3_0", ""},
+  )
+
+  # Ac4 Coding Mode
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4CodingMode, Ac4CodingMode,
+    {CodingMode20, "CODING_MODE_2_0", ""},
+    {CodingMode51, "CODING_MODE_5_1", ""},
+    {CodingMode514, "CODING_MODE_5_1_4", ""},
+  )
+
+  # Ac4 Drc Profile
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4DrcProfile, Ac4DrcProfile,
+    {Auto, "AUTO", ""},
+    {FilmLight, "FILM_LIGHT", ""},
+    {FilmStandard, "FILM_STANDARD", ""},
+    {MusicLight, "MUSIC_LIGHT", ""},
+    {MusicStandard, "MUSIC_STANDARD", ""},
+    {None, "NONE", ""},
+    {Speech, "SPEECH", ""},
+  )
+
+  # Ac4 Height Downmix Gain
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4HeightDownmixGain, Ac4HeightDownmixGain,
+    {Auto, "AUTO", ""},
+    {Gain00, "GAIN_0_0", ""},
+    {GainMinus120, "GAIN_MINUS_12_0", ""},
+    {GainMinus15, "GAIN_MINUS_1_5", ""},
+    {GainMinus30, "GAIN_MINUS_3_0", ""},
+    {GainMinus45, "GAIN_MINUS_4_5", ""},
+    {GainMinus60, "GAIN_MINUS_6_0", ""},
+    {GainMinus90, "GAIN_MINUS_9_0", ""},
+    {GainMinusInf, "GAIN_MINUS_INF", ""},
+  )
+
+  # Ac4 Height Downmix Target
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4HeightDownmixTarget, Ac4HeightDownmixTarget,
+    {Auto, "AUTO", ""},
+    {Front, "FRONT", ""},
+    {FrontAndSurround, "FRONT_AND_SURROUND", ""},
+    {Surround, "SURROUND", ""},
+  )
+
+  # A single AC-4 presentation: a complete audio program that a playback
+  # device renders, built on a bed.
+  class Ac4Presentation
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # The bed (channel program) this presentation selects for playback.
+    member bed : AWS::MediaLive::Ac4Bed, "bed"
+
+    # The presentation name.
+    member name : ::String, "name"
+
+    define_shape_methods
+  end
+
+  # Ac4 Settings
+  class Ac4Settings
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # Average bitrate in bits/second. A single bitrate is shared across all
+    # presentations and must be valid for each presentation's coding mode.
+    # Leave blank to use the default bitrate for your configuration.
+    member bitrate : ::Float64, "bitrate", converter: AWS::JSON::Float64Converter
+
+    # Maximum gain that a decoder may apply for dialogue enhancement, in dB.
+    member dialogue_enhancement_max_gain : ::Float64, "dialogueEnhancementMaxGain", converter: AWS::JSON::Float64Converter
+
+    # Dolby dynamic range compression profile presented to flat-panel-TV
+    # playback devices.
+    member dynamic_range_compression_flat_panel_tv : (AWS::MediaLive::Ac4DrcProfile | ::String), "dynamicRangeCompressionFlatPanelTv", converter: AWS::MediaLive::Converters::Ac4DrcProfile
+
+    # Dolby dynamic range compression profile presented to home-theater
+    # playback devices.
+    member dynamic_range_compression_home_theater : (AWS::MediaLive::Ac4DrcProfile | ::String), "dynamicRangeCompressionHomeTheater", converter: AWS::MediaLive::Converters::Ac4DrcProfile
+
+    # Dolby dynamic range compression profile presented to
+    # portable-headphone playback devices.
+    member dynamic_range_compression_portable_headphones : (AWS::MediaLive::Ac4DrcProfile | ::String), "dynamicRangeCompressionPortableHeadphones", converter: AWS::MediaLive::Converters::Ac4DrcProfile
+
+    # Dolby dynamic range compression profile presented to portable-speaker
+    # playback devices.
+    member dynamic_range_compression_portable_speakers : (AWS::MediaLive::Ac4DrcProfile | ::String), "dynamicRangeCompressionPortableSpeakers", converter: AWS::MediaLive::Converters::Ac4DrcProfile
+
+    # Attenuation applied to the height channels when they are folded down,
+    # in dB.
+    member height_downmix_gain : (AWS::MediaLive::Ac4HeightDownmixGain | ::String), "heightDownmixGain", converter: AWS::MediaLive::Converters::Ac4HeightDownmixGain
+
+    # Selects which channels the height content is folded into when
+    # downmixing.
+    member height_downmix_target : (AWS::MediaLive::Ac4HeightDownmixTarget | ::String), "heightDownmixTarget", converter: AWS::MediaLive::Converters::Ac4HeightDownmixTarget
+
+    # Left only/Right only center mix level, in dB.
+    member lo_ro_center_mix_level : (AWS::MediaLive::Ac4CenterMixLevel | ::String), "loRoCenterMixLevel", converter: AWS::MediaLive::Converters::Ac4CenterMixLevel
+
+    # Left only/Right only surround mix level, in dB.
+    member lo_ro_surround_mix_level : (AWS::MediaLive::Ac4SurroundMixLevel | ::String), "loRoSurroundMixLevel", converter: AWS::MediaLive::Converters::Ac4SurroundMixLevel
+
+    # Left total/Right total center mix level, in dB.
+    member lt_rt_center_mix_level : (AWS::MediaLive::Ac4CenterMixLevel | ::String), "ltRtCenterMixLevel", converter: AWS::MediaLive::Converters::Ac4CenterMixLevel
+
+    # Left total/Right total surround mix level, in dB.
+    member lt_rt_surround_mix_level : (AWS::MediaLive::Ac4SurroundMixLevel | ::String), "ltRtSurroundMixLevel", converter: AWS::MediaLive::Converters::Ac4SurroundMixLevel
+
+    # The AC-4 presentations. A presentation is the complete audio program
+    # that playback devices render; it is built on a bed, the program's
+    # channel-based audio whose coding mode determines the number and
+    # arrangement of channels. Exactly one presentation is supported.
+    member presentations : ::Array(AWS::MediaLive::Ac4Presentation), "presentations"
+
+    # Preferred stereo downmix mode.
+    member stereo_downmix : (AWS::MediaLive::Ac4StereoDownmix | ::String), "stereoDownmix", converter: AWS::MediaLive::Converters::Ac4StereoDownmix
+
+    define_shape_methods
+  end
+
+  # Ac4 Stereo Downmix
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4StereoDownmix, Ac4StereoDownmix,
+    {Auto, "AUTO", ""},
+    {LoRo, "LO_RO", ""},
+    {LtRt, "LT_RT", ""},
+  )
+
+  # Ac4 Surround Mix Level
+  ::AWS::Core.define_aws_enum(::AWS::MediaLive::Ac4SurroundMixLevel, Ac4SurroundMixLevel,
+    {Auto, "AUTO", ""},
+    {Level00, "LEVEL_0_0", ""},
+    {LevelMinus15, "LEVEL_MINUS_1_5", ""},
+    {LevelMinus30, "LEVEL_MINUS_3_0", ""},
+    {LevelMinus45, "LEVEL_MINUS_4_5", ""},
+    {LevelMinus60, "LEVEL_MINUS_6_0", ""},
+    {LevelMinusInf, "LEVEL_MINUS_INF", ""},
+  )
+
   # The HTTP Accept header. Indicates the requested type fothe thumbnail.
   ::AWS::Core.define_aws_enum(::AWS::MediaLive::AcceptHeader, AcceptHeader,
     {ImageJpeg, "image/jpeg", ""},
@@ -579,6 +750,8 @@ module AWS::MediaLive
 
     member wav_settings : AWS::MediaLive::WavSettings, "wavSettings"
 
+    member ac4_settings : AWS::MediaLive::Ac4Settings, "ac4Settings"
+
     define_shape_methods
   end
 
@@ -650,6 +823,12 @@ module AWS::MediaLive
     # in Microsoft Smooth Streaming outputs to signal accessibility
     # information to packagers.
     member dvb_dash_accessibility : (AWS::MediaLive::DvbDashAccessibility | ::String), "dvbDashAccessibility", converter: AWS::MediaLive::Converters::DvbDashAccessibility
+
+    # When set to a non-zero value, input audio channel selection and AAC
+    # settings will be dynamically updated based on the encoding of 'audio
+    # mode' found in ARIB STD B-39 VANC. 0 = disabled, 1 = Track 1, 2 =
+    # Track 2, 3 = Forced Stereo.
+    member arib_dynamic_audio_track : ::Int32, "aribDynamicAudioTrack"
 
     define_shape_methods
   end
@@ -2983,6 +3162,11 @@ module AWS::MediaLive
     # String concatenated to the end of the destination filename. Required
     # for multiple outputs of the same type.
     member name_modifier : ::String, "nameModifier"
+
+    # Identifies the switching set (alternative encodings of the same
+    # content) that this output belongs to. Outputs that share an ID must
+    # conform to the CMAF switching set constraints.
+    member switching_set_id : ::String, "switchingSetId"
 
     define_shape_methods
   end

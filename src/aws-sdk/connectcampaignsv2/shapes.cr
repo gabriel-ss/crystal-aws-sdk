@@ -249,6 +249,8 @@ module AWS::ConnectCampaignsV2
 
     member whats_app : AWS::ConnectCampaignsV2::WhatsAppChannelSubtypeConfig, "whatsApp"
 
+    member task : AWS::ConnectCampaignsV2::TaskChannelSubtypeConfig, "task"
+
     define_shape_methods
 
     def inspect(io : ::IO) : ::Nil
@@ -261,6 +263,8 @@ module AWS::ConnectCampaignsV2
       io << "[REDACTED]"
       io << ", whats_app="
       @whats_app.inspect(io)
+      io << ", task="
+      @task.inspect(io)
       io << ">"
     end
   end
@@ -273,6 +277,7 @@ module AWS::ConnectCampaignsV2
         {as_sms, Variants::Sms, AWS::ConnectCampaignsV2::SmsChannelSubtypeParameters},
         {as_email, Variants::Email, AWS::ConnectCampaignsV2::EmailChannelSubtypeParameters},
         {as_whats_app, Variants::WhatsApp, AWS::ConnectCampaignsV2::WhatsAppChannelSubtypeParameters},
+        {as_task, Variants::Task, AWS::ConnectCampaignsV2::TaskChannelSubtypeParameters},
       )
     end
 
@@ -353,15 +358,34 @@ module AWS::ConnectCampaignsV2
           value.to_json(json)
         end
       end
+
+      class Task
+        getter value : AWS::ConnectCampaignsV2::TaskChannelSubtypeParameters
+
+        def initialize(@value : AWS::ConnectCampaignsV2::TaskChannelSubtypeParameters)
+        end
+
+        include Readers
+        override_variant_reader(as_task, AWS::ConnectCampaignsV2::TaskChannelSubtypeParameters)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::ConnectCampaignsV2::TaskChannelSubtypeParameters.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
     end
 
-    alias Type = Variants::Telephony | Variants::Sms | Variants::Email | Variants::WhatsApp | Unknown
+    alias Type = Variants::Telephony | Variants::Sms | Variants::Email | Variants::WhatsApp | Variants::Task | Unknown
 
     define_variant_factories(
       {telephony, Telephony, AWS::ConnectCampaignsV2::TelephonyChannelSubtypeParameters},
       {sms, Sms, AWS::ConnectCampaignsV2::SmsChannelSubtypeParameters},
       {email, Email, AWS::ConnectCampaignsV2::EmailChannelSubtypeParameters},
       {whats_app, WhatsApp, AWS::ConnectCampaignsV2::WhatsAppChannelSubtypeParameters},
+      {task, Task, AWS::ConnectCampaignsV2::TaskChannelSubtypeParameters},
     )
 
     def self.from_json(pull : ::JSON::PullParser) : Type
@@ -382,6 +406,7 @@ module AWS::ConnectCampaignsV2
                  when "sms"       then Variants::Sms.new(pull)
                  when "email"     then Variants::Email.new(pull)
                  when "whatsApp"  then Variants::WhatsApp.new(pull)
+                 when "task"      then Variants::Task.new(pull)
                  else                  Unknown.new(pull)
                  end
         unless value.nil?
@@ -412,6 +437,7 @@ module AWS::ConnectCampaignsV2
               in Variants::Sms       then "sms"
               in Variants::Email     then "email"
               in Variants::WhatsApp  then "whatsApp"
+              in Variants::Task      then "task"
               in Unknown
                 # The hook runs before the raise.
                 ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("ConnectCampaignsV2::ChannelSubtypeParameters::Unknown"))
@@ -1235,6 +1261,7 @@ module AWS::ConnectCampaignsV2
     {CampaignOrchestration, "Campaign-Orchestration", ""},
     {CampaignWhatsApp, "Campaign-WhatsApp", ""},
     {CampaignWebNotification, "Campaign-WebNotification", ""},
+    {CampaignTask, "Campaign-Task", ""},
   )
 
   # The type of campaign externally exposed in APIs.
@@ -2698,6 +2725,15 @@ module AWS::ConnectCampaignsV2
     define_shape_methods
   end
 
+  # Reference type
+  ::AWS::Core.define_aws_enum(::AWS::ConnectCampaignsV2::ReferenceType, ReferenceType,
+    {Url, "URL", ""},
+    {Number, "NUMBER", ""},
+    {String, "STRING", ""},
+    {Date, "DATE", ""},
+    {Email, "EMAIL", ""},
+  )
+
   struct ResourceNotFoundExceptionPayload
     include ::JSON::Serializable
     include ::AWS::Core::ShapeDSL::Lazy
@@ -2885,6 +2921,25 @@ module AWS::ConnectCampaignsV2
     member end_time : ::Time, "endTime", converter: AWS::JSON::DateTimeStringConverter, required: true
 
     member refresh_frequency : ::String, "refreshFrequency"
+
+    define_shape_methods
+  end
+
+  # A segment attribute value. valueMap enables nested values such as
+  # ContactExpiry.ExpiryDuration.
+  class SegmentAttributeValue
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # A string value.
+    member value_string : ::String, "valueString"
+
+    # An integer value, e.g. ContactExpiry.ExpiryDuration in minutes.
+    member value_integer : ::Int32, "valueInteger"
+
+    # A nested map of segment attribute values.
+    member value_map : ::Hash(::String, AWS::ConnectCampaignsV2::SegmentAttributeValue), "valueMap"
 
     define_shape_methods
   end
@@ -3339,6 +3394,239 @@ module AWS::ConnectCampaignsV2
 
     # **Required.**
     member tags : ::Hash(::String, ::String), "tags", required: true
+
+    define_shape_methods
+  end
+
+  # Task Channel Subtype config
+  class TaskChannelSubtypeConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    member outbound_mode : AWS::ConnectCampaignsV2::TaskOutboundMode::Type, "outboundMode", converter: AWS::ConnectCampaignsV2::TaskOutboundMode, required: true
+
+    # **Required.**
+    member default_outbound_config : AWS::ConnectCampaignsV2::TaskOutboundConfig, "defaultOutboundConfig", required: true
+
+    member capacity : ::Float64, "capacity", converter: AWS::JSON::Float64Converter
+
+    member connect_queue_id : ::String, "connectQueueId"
+
+    define_shape_methods
+  end
+
+  # Parameters for the Task Channel Subtype
+  class TaskChannelSubtypeParameters
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    member task_name : ::String, "taskName", required: true
+
+    member task_description : ::String, "taskDescription"
+
+    member contact_flow_id : ::String, "contactFlowId"
+
+    member quick_connect_id : ::String, "quickConnectId"
+
+    member task_template_id : ::String, "taskTemplateId"
+
+    member attributes : ::Hash(::String, ::String), "attributes"
+
+    member references : ::Hash(::String, AWS::ConnectCampaignsV2::TaskReference), "references"
+
+    member scheduled_time : ::Time, "scheduledTime", converter: AWS::JSON::DateTimeStringConverter
+
+    member previous_contact_id : ::String, "previousContactId"
+
+    member related_contact_id : ::String, "relatedContactId"
+
+    member segment_attributes : ::Hash(::String, AWS::ConnectCampaignsV2::SegmentAttributeValue), "segmentAttributes"
+
+    define_shape_methods
+
+    def inspect(io : ::IO) : ::Nil
+      io << "#<" << self.class.name
+      io << " task_name="
+      @task_name.inspect(io)
+      io << ", task_description="
+      @task_description.inspect(io)
+      io << ", contact_flow_id="
+      @contact_flow_id.inspect(io)
+      io << ", quick_connect_id="
+      @quick_connect_id.inspect(io)
+      io << ", task_template_id="
+      @task_template_id.inspect(io)
+      io << ", attributes="
+      io << "[REDACTED]"
+      io << ", references="
+      @references.inspect(io)
+      io << ", scheduled_time="
+      @scheduled_time.inspect(io)
+      io << ", previous_contact_id="
+      @previous_contact_id.inspect(io)
+      io << ", related_contact_id="
+      @related_contact_id.inspect(io)
+      io << ", segment_attributes="
+      @segment_attributes.inspect(io)
+      io << ">"
+    end
+  end
+
+  # Default Task Outbound config. At least one of contactFlowId or
+  # taskTemplateId must be provided at task creation time; a contact flow is
+  # not required when a task template is supplied.
+  class TaskOutboundConfig
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    member contact_flow_id : ::String, "contactFlowId"
+
+    member task_template_id : ::String, "taskTemplateId"
+
+    define_shape_methods
+  end
+
+  # Task Outbound Mode
+  module TaskOutboundMode
+    module Readers
+      define_variant_readers(
+        {as_agentless, Variants::Agentless, AWS::ConnectCampaignsV2::AgentlessConfig},
+      )
+    end
+
+    class Unknown
+      include Core::TaggedUnion::UnknownMember
+      include Readers
+    end
+
+    module Variants
+      class Agentless
+        getter value : AWS::ConnectCampaignsV2::AgentlessConfig
+
+        def initialize(@value : AWS::ConnectCampaignsV2::AgentlessConfig)
+        end
+
+        include Readers
+        override_variant_reader(as_agentless, AWS::ConnectCampaignsV2::AgentlessConfig)
+
+        def self.new(pull : ::JSON::PullParser)
+          new(AWS::ConnectCampaignsV2::AgentlessConfig.new(pull))
+        end
+
+        def to_json(json : ::JSON::Builder)
+          value.to_json(json)
+        end
+      end
+    end
+
+    alias Type = Variants::Agentless | Unknown
+
+    define_variant_factories(
+      {agentless, Agentless, AWS::ConnectCampaignsV2::AgentlessConfig},
+    )
+
+    def self.from_json(pull : ::JSON::PullParser) : Type
+      # Exactly one member must be set (Smithy unions). Null members and
+      # awsJson's `__type` key don't count.
+      value : Type? = nil
+      pull.read_object do |union_tag|
+        if pull.kind.null?
+          pull.read_null
+          next
+        end
+        if union_tag == "__type"
+          pull.skip
+          next
+        end
+        parsed = case union_tag
+                 when "agentless" then Variants::Agentless.new(pull)
+                 else                  Unknown.new(pull)
+                 end
+        unless value.nil?
+          raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+            "TaskOutboundMode",
+            "multiple non-null members on the wire (second key: #{union_tag.inspect})",
+          )
+        end
+        value = parsed
+      end
+      if value.nil?
+        raise ::AWS::Core::TaggedUnion::MalformedUnionPayloadError.new(
+          "TaskOutboundMode",
+          "no non-null member on the wire (Smithy requires exactly one)",
+        )
+      end
+      value.not_nil!
+    end
+
+    def self.from_json(string_or_io : String | IO) : Type
+      from_json(::JSON::PullParser.new(string_or_io))
+    end
+
+    def self.to_json(value : Type, json : ::JSON::Builder)
+      json.object do
+        tag = case value
+              in Variants::Agentless then "agentless"
+              in Unknown
+                # The hook runs before the raise.
+                ::AWS::Core::ForwardCompat.on_unknown_union_serialize.try(&.call("ConnectCampaignsV2::TaskOutboundMode::Unknown"))
+                raise Core::TaggedUnion::UnknownMemberSerializationAttemptException.new
+              end
+        json.field(tag, value)
+      end
+    end
+
+    def self.to_json(value : Type) : String
+      ::JSON.build { |json| to_json(value, json) }
+    end
+
+    module JSONArrayConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Array(Type)
+        arr = [] of Type
+        pull.read_array { arr << ::AWS::ConnectCampaignsV2::TaskOutboundMode.from_json(pull) }
+        arr
+      end
+
+      def self.to_json(value : ::Array(Type), json : ::JSON::Builder)
+        json.array do
+          value.each { |__v| ::AWS::ConnectCampaignsV2::TaskOutboundMode.to_json(__v, json) }
+        end
+      end
+    end
+
+    module JSONHashValueConverter
+      def self.from_json(pull : ::JSON::PullParser) : ::Hash(::String, Type)
+        h = {} of ::String => Type
+        pull.read_object do |__k|
+          h[__k] = ::AWS::ConnectCampaignsV2::TaskOutboundMode.from_json(pull)
+        end
+        h
+      end
+
+      def self.to_json(value : ::Hash(::String, Type), json : ::JSON::Builder)
+        json.object do
+          value.each { |__k, __v| json.field(__k) { ::AWS::ConnectCampaignsV2::TaskOutboundMode.to_json(__v, json) } }
+        end
+      end
+    end
+  end
+
+  # A reference attached to a task
+  class TaskReference
+    include ::JSON::Serializable
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::Http
+
+    # **Required.**
+    member value : ::String, "value", required: true
+
+    # **Required.**
+    member type_ : (AWS::ConnectCampaignsV2::ReferenceType | ::String), "type", converter: AWS::ConnectCampaignsV2::Converters::ReferenceType, required: true
 
     define_shape_methods
   end

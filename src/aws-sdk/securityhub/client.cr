@@ -378,6 +378,37 @@ module AWS::SecurityHub
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalException, InvalidAccessException, InvalidInputException, LimitExceededException, ResourceConflictException]
 
+    # Creates a provider deployment. A provider deployment is a
+    # configuration that you can deploy to the accounts in your
+    # organization. It deploys one capability of an Extended plan product.
+    #
+    # Only the Security Hub delegated administrator account can call this
+    # operation. For more information, see [Deploying Extended plan products
+    # with auto
+    # deployment](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html)
+    # in the *Security Hub User Guide*.
+    rest_operation create_provider_deployment, "CreateProviderDeployment", ::AWS::SecurityHub::CreateProviderDeploymentRequest, ::AWS::SecurityHub::CreateProviderDeploymentResponse, "POST", "/providerdeployments",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
+      idempotency_token: true
+
+    # Creates a provider tenant for an Extended plan product. A provider
+    # tenant registers your organization with the provider of the product.
+    # Security Hub sends the tenant data to the provider, and the provider
+    # provisions your tenant.
+    #
+    # Only the Security Hub delegated administrator account can call this
+    # operation. Your organization can have only one tenant for each
+    # product. For more information, see [Deploying Extended plan products
+    # with auto
+    # deployment](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html)
+    # in the *Security Hub User Guide*.
+    rest_operation create_provider_tenant, "CreateProviderTenant", ::AWS::SecurityHub::CreateProviderTenantRequest, ::AWS::SecurityHub::CreateProviderTenantResponse, "POST", "/providertenants",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException],
+      traits: {response_contains_sensitive: true},
+      idempotency_token: true
+
     # Grants permission to create a ticket in the chosen ITSM based on
     # finding information for the provided finding metadata UID.
     rest_operation create_ticket_v2, "CreateTicketV2", ::AWS::SecurityHub::CreateTicketV2Request, ::AWS::SecurityHub::CreateTicketV2Response, "POST", "/ticketsv2",
@@ -486,6 +517,35 @@ module AWS::SecurityHub
     rest_operation delete_members, "DeleteMembers", ::AWS::SecurityHub::DeleteMembersRequest, ::AWS::SecurityHub::DeleteMembersResponse, "POST", "/members/delete",
       body: input.to_json, content_type: "application/json",
       errors: [InternalException, InvalidAccessException, InvalidInputException, LimitExceededException, ResourceNotFoundException]
+
+    # Deletes a provider deployment and the resources that it deployed to
+    # the accounts in your organization. The deletion runs asynchronously.
+    # To check the progress, call `GetProviderDeployment`.
+    #
+    # Only the Security Hub delegated administrator account can call this
+    # operation. You can't delete a deployment if its status is `DEPLOYING`
+    # or `DELETING`. If you started the deployment before, you also can't
+    # delete it if its status is `CAPABILITY_PROVISIONING_IN_PROGRESS`. For
+    # more information, see [Deleting a
+    # deployment](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-delete.html#securityhub-v2-extended-plan-deployment-delete-deployment)
+    # in the *Security Hub User Guide*.
+    rest_operation delete_provider_deployment, "DeleteProviderDeployment", ::AWS::SecurityHub::DeleteProviderDeploymentRequest, ::AWS::SecurityHub::DeleteProviderDeploymentResponse, "DELETE", "/providerdeployments/{DeploymentId}", path_shape: "DeleteProviderDeploymentRequest",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
+      idempotency_token: true
+
+    # Deletes a provider tenant. Security Hub tells the provider to remove
+    # your sign-up. Delete all provider deployments of the tenant before you
+    # delete the tenant.
+    #
+    # Only the Security Hub delegated administrator account can call this
+    # operation. You can't delete a tenant if its status is
+    # `PROVIDER_PROVISIONING_IN_PROGRESS`. For more information, see
+    # [Deleting a
+    # tenant](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-delete.html#securityhub-v2-extended-plan-deployment-delete-tenant)
+    # in the *Security Hub User Guide*.
+    rest_operation delete_provider_tenant, "DeleteProviderTenant", ::AWS::SecurityHub::DeleteProviderTenantRequest, ::AWS::SecurityHub::DeleteProviderTenantResponse, "DELETE", "/providertenants/{TenantId}", path_shape: "DeleteProviderTenantRequest",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
+      idempotency_token: true
 
     # Returns a list of the custom action targets in Security Hub CSPM in
     # your account.
@@ -897,6 +957,33 @@ module AWS::SecurityHub
       body: input.to_json, content_type: "application/json",
       errors: [InternalException, InvalidAccessException, InvalidInputException, LimitExceededException, ResourceNotFoundException]
 
+    # Returns the details of a provider deployment, including its status.
+    # Only the Security Hub delegated administrator account that owns the
+    # deployment can call this operation. For the meaning of each status,
+    # see [Deployment
+    # statuses](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-monitor.html#securityhub-v2-extended-plan-deployment-status)
+    # in the *Security Hub User Guide*.
+    rest_operation get_provider_deployment, "GetProviderDeployment", ::AWS::SecurityHub::GetProviderDeploymentRequest, ::AWS::SecurityHub::GetProviderDeploymentResponse, "GET", "/providerdeployments/{DeploymentId}", path_shape: "GetProviderDeploymentRequest",
+      errors: [AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException]
+
+    # Returns the details of a provider tenant, including the tenant data.
+    #
+    # The Security Hub delegated administrator account that owns the tenant
+    # can call this operation. The provider of the product can also call it
+    # through the tenant access role. For more information, see
+    # [Prerequisites for auto deployment of Extended plan
+    # products](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-prereqs.html)
+    # in the *Security Hub User Guide*.
+    #
+    # If the customer managed key that encrypts the tenant data is disabled,
+    # scheduled for deletion, or deleted, this operation returns a
+    # `ConflictException`. For how to restore access, see [Key
+    # availability](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html#securityhub-v2-extended-plan-deployment-key-policy-availability)
+    # in the *Security Hub User Guide*.
+    rest_operation get_provider_tenant, "GetProviderTenant", ::AWS::SecurityHub::GetProviderTenantRequest, ::AWS::SecurityHub::GetProviderTenantResponse, "GET", "/providertenants/{TenantId}", path_shape: "GetProviderTenantRequest",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
+      traits: {response_contains_sensitive: true}
+
     # Retrieves the recommended policy to remediate a Security Hub finding.
     # `GetRecommendedPolicyV2` only supports findings for unused
     # permissions.
@@ -1203,6 +1290,18 @@ module AWS::SecurityHub
     rest_operation list_organization_admin_accounts, "ListOrganizationAdminAccounts", ::AWS::SecurityHub::ListOrganizationAdminAccountsRequest, ::AWS::SecurityHub::ListOrganizationAdminAccountsResponse, "GET", "/organization/admin",
       errors: [InternalException, InvalidAccessException, InvalidInputException, LimitExceededException]
 
+    # Returns a list of the provider deployments in your account. The
+    # results don't include deleted deployments. Only the Security Hub
+    # delegated administrator account can call this operation.
+    rest_operation list_provider_deployments, "ListProviderDeployments", ::AWS::SecurityHub::ListProviderDeploymentsRequest, ::AWS::SecurityHub::ListProviderDeploymentsResponse, "GET", "/providerdeployments",
+      errors: [AccessDeniedException, InternalServerException, ThrottlingException, ValidationException]
+
+    # Returns a list of the provider tenants in your account. The results
+    # don't include deleted tenants. Only the Security Hub delegated
+    # administrator account can call this operation.
+    rest_operation list_provider_tenants, "ListProviderTenants", ::AWS::SecurityHub::ListProviderTenantsRequest, ::AWS::SecurityHub::ListProviderTenantsResponse, "GET", "/providertenants",
+      errors: [AccessDeniedException, InternalServerException, ThrottlingException, ValidationException]
+
     # Lists all of the security controls that apply to a specified standard.
     rest_operation list_security_control_definitions, "ListSecurityControlDefinitions", ::AWS::SecurityHub::ListSecurityControlDefinitionsRequest, ::AWS::SecurityHub::ListSecurityControlDefinitionsResponse, "GET", "/securityControls/definitions",
       errors: [InternalException, InvalidAccessException, InvalidInputException, LimitExceededException]
@@ -1219,6 +1318,18 @@ module AWS::SecurityHub
     # Returns a list of tags associated with a resource.
     rest_operation list_tags_for_resource, "ListTagsForResource", ::AWS::SecurityHub::ListTagsForResourceRequest, ::AWS::SecurityHub::ListTagsForResourceResponse, "GET", "/tags/{ResourceArn}", path_shape: "ListTagsForResourceRequest",
       errors: [InternalException, InvalidInputException, ResourceNotFoundException]
+
+    # Reports the status of a provisioning request to Security Hub, and
+    # sends the provider parameters. Security Hub sends a provisioning
+    # request to the provider for a provider tenant or a provider
+    # deployment. Call this operation to respond to it.
+    #
+    # Only the provider of an Extended plan product can call this operation,
+    # from its registered Amazon Web Services account.
+    rest_operation put_provider_parameters, "PutProviderParameters", ::AWS::SecurityHub::PutProviderParametersRequest, ::AWS::SecurityHub::PutProviderParametersResponse, "POST", "/providerparameters/{MessageId}", path_shape: "PutProviderParametersRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ThrottlingException, ValidationException],
+      idempotency_token: true
 
     # Grants permission to complete the authorization based on input
     # parameters.
@@ -1288,6 +1399,24 @@ module AWS::SecurityHub
     rest_operation start_export_job_v2, "StartExportJobV2", ::AWS::SecurityHub::StartExportJobV2Request, ::AWS::SecurityHub::StartExportJobV2Response, "POST", "/exportjobsv2",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, ConflictException, InternalServerException, OrganizationalUnitNotFoundException, OrganizationNotFoundException, ServiceQuotaExceededException, ThrottlingException, ValidationException],
+      idempotency_token: true
+
+    # Starts a provider deployment. Security Hub assumes the deployment
+    # invoker role, and then creates or updates an CloudFormation stack from
+    # the template of the provider. The deployment runs asynchronously. Use
+    # `GetProviderDeployment` to monitor the status.
+    #
+    # Only the Security Hub delegated administrator account can call this
+    # operation. You can start a deployment if its status is
+    # `PENDING_DEPLOYMENT`, `DEPLOYED`, or `DEPLOY_FAILED`. Start a
+    # deployment that is `DEPLOYED` to run it again with the current
+    # provider parameters. For more information, see [Deploying Extended
+    # plan products with auto
+    # deployment](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment.html)
+    # in the *Security Hub User Guide*.
+    rest_operation start_provider_deployment, "StartProviderDeployment", ::AWS::SecurityHub::StartProviderDeploymentRequest, ::AWS::SecurityHub::StartProviderDeploymentResponse, "POST", "/providerdeployments/{DeploymentId}/start", path_shape: "StartProviderDeploymentRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
       idempotency_token: true
 
     # Adds one or more tags to a resource.
@@ -1380,6 +1509,46 @@ module AWS::SecurityHub
     rest_operation update_organization_configuration, "UpdateOrganizationConfiguration", ::AWS::SecurityHub::UpdateOrganizationConfigurationRequest, ::AWS::SecurityHub::UpdateOrganizationConfigurationResponse, "POST", "/organization/configuration",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalException, InvalidAccessException, InvalidInputException, LimitExceededException, ResourceConflictException, ResourceNotFoundException]
+
+    # Updates a provider deployment. Specify only the parameters that you
+    # want to change. The update doesn't change the resources in your
+    # accounts. The changes apply the next time the deployment starts, when
+    # you call `StartProviderDeployment` or when Security Hub starts it
+    # automatically.
+    #
+    # Only the Security Hub delegated administrator account can call this
+    # operation. You can't update a deployment if its status is
+    # `CAPABILITY_PROVISIONING_IN_PROGRESS`, `DEPLOYING`, `DELETING`, or
+    # `DELETE_FAILED`. For more information, see [Updating a
+    # deployment](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-update.html#securityhub-v2-extended-plan-deployment-setup-update)
+    # in the *Security Hub User Guide*.
+    rest_operation update_provider_deployment, "UpdateProviderDeployment", ::AWS::SecurityHub::UpdateProviderDeploymentRequest, ::AWS::SecurityHub::UpdateProviderDeploymentResponse, "PATCH", "/providerdeployments/{DeploymentId}", path_shape: "UpdateProviderDeploymentRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
+      idempotency_token: true
+
+    # Updates a provider tenant. Use this operation to change the key that
+    # Security Hub uses to encrypt your tenant data, or to try again after
+    # the tenant status is `PROVIDER_PROVISIONING_FAILED`. You can't change
+    # the tenant data.
+    #
+    # Only the Security Hub delegated administrator account can call this
+    # operation. You can update a tenant only if its status is
+    # `PROVIDER_PROVISIONING_COMPLETED` or `PROVIDER_PROVISIONING_FAILED`.
+    # For more information, see [Encryption at rest for Extended plan tenant
+    # data](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html)
+    # in the *Security Hub User Guide*.
+    #
+    # If the customer managed key that currently encrypts the tenant data is
+    # disabled, scheduled for deletion, or deleted, this operation returns a
+    # `ConflictException`. For how to restore access, see [Key
+    # availability](https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-v2-extended-plan-deployment-key-policy.html#securityhub-v2-extended-plan-deployment-key-policy-availability)
+    # in the *Security Hub User Guide*.
+    rest_operation update_provider_tenant, "UpdateProviderTenant", ::AWS::SecurityHub::UpdateProviderTenantRequest, ::AWS::SecurityHub::UpdateProviderTenantResponse, "PATCH", "/providertenants/{TenantId}", path_shape: "UpdateProviderTenantRequest",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, ThrottlingException, ValidationException],
+      traits: {response_contains_sensitive: true},
+      idempotency_token: true
 
     # Updates the properties of a security control.
     rest_operation update_security_control, "UpdateSecurityControl", ::AWS::SecurityHub::UpdateSecurityControlRequest, ::AWS::SecurityHub::UpdateSecurityControlResponse, "PATCH", "/securityControl/update",
@@ -1818,6 +1987,34 @@ module AWS::SecurityHub
 
     define_kwargs_overload(:list_organization_admin_accounts_each_item, ListOrganizationAdminAccountsRequest, ::Iterator(AdminAccount))
 
+    def list_provider_deployments_pages(input : ListProviderDeploymentsRequest) : ::Iterator(ListProviderDeploymentsResponse)
+      Paginators::ListProviderDeployments.new(self, input)
+    end
+
+    define_kwargs_overload(:list_provider_deployments_pages, ListProviderDeploymentsRequest, ::Iterator(ListProviderDeploymentsResponse))
+
+    def list_provider_deployments_each_item(input : ListProviderDeploymentsRequest) : ::Iterator(ProviderDeploymentSummary)
+      list_provider_deployments_pages(input).flat_map do |page|
+        page.provider_deployments || ::Array(ProviderDeploymentSummary?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_provider_deployments_each_item, ListProviderDeploymentsRequest, ::Iterator(ProviderDeploymentSummary))
+
+    def list_provider_tenants_pages(input : ListProviderTenantsRequest) : ::Iterator(ListProviderTenantsResponse)
+      Paginators::ListProviderTenants.new(self, input)
+    end
+
+    define_kwargs_overload(:list_provider_tenants_pages, ListProviderTenantsRequest, ::Iterator(ListProviderTenantsResponse))
+
+    def list_provider_tenants_each_item(input : ListProviderTenantsRequest) : ::Iterator(ProviderTenantSummary)
+      list_provider_tenants_pages(input).flat_map do |page|
+        page.provider_tenants || ::Array(ProviderTenantSummary?).new
+      end.compact_map(&.itself)
+    end
+
+    define_kwargs_overload(:list_provider_tenants_each_item, ListProviderTenantsRequest, ::Iterator(ProviderTenantSummary))
+
     def list_security_control_definitions_pages(input : ListSecurityControlDefinitionsRequest) : ::Iterator(ListSecurityControlDefinitionsResponse)
       Paginators::ListSecurityControlDefinitions.new(self, input)
     end
@@ -1871,6 +2068,8 @@ module AWS::SecurityHub
       {name: :create_finding_aggregator, input: CreateFindingAggregatorRequest, output: CreateFindingAggregatorResponse, kind: :request},
       {name: :create_insight, input: CreateInsightRequest, output: CreateInsightResponse, kind: :request},
       {name: :create_members, input: CreateMembersRequest, output: CreateMembersResponse, kind: :request},
+      {name: :create_provider_deployment, input: CreateProviderDeploymentRequest, output: CreateProviderDeploymentResponse, kind: :request},
+      {name: :create_provider_tenant, input: CreateProviderTenantRequest, output: CreateProviderTenantResponse, kind: :request},
       {name: :create_ticket_v2, input: CreateTicketV2Request, output: CreateTicketV2Response, kind: :request},
       {name: :decline_invitations, input: DeclineInvitationsRequest, output: DeclineInvitationsResponse, kind: :request},
       {name: :delete_action_target, input: DeleteActionTargetRequest, output: DeleteActionTargetResponse, kind: :request},
@@ -1883,6 +2082,8 @@ module AWS::SecurityHub
       {name: :delete_insight, input: DeleteInsightRequest, output: DeleteInsightResponse, kind: :request},
       {name: :delete_invitations, input: DeleteInvitationsRequest, output: DeleteInvitationsResponse, kind: :request},
       {name: :delete_members, input: DeleteMembersRequest, output: DeleteMembersResponse, kind: :request},
+      {name: :delete_provider_deployment, input: DeleteProviderDeploymentRequest, output: DeleteProviderDeploymentResponse, kind: :request},
+      {name: :delete_provider_tenant, input: DeleteProviderTenantRequest, output: DeleteProviderTenantResponse, kind: :request},
       {name: :describe_action_targets, input: DescribeActionTargetsRequest, output: DescribeActionTargetsResponse, kind: :request},
       {name: :describe_hub, input: DescribeHubRequest, output: DescribeHubResponse, kind: :request},
       {name: :describe_organization_configuration, input: DescribeOrganizationConfigurationRequest, output: DescribeOrganizationConfigurationResponse, kind: :request},
@@ -1925,6 +2126,8 @@ module AWS::SecurityHub
       {name: :get_invitations_count, input: GetInvitationsCountRequest, output: GetInvitationsCountResponse, kind: :request},
       {name: :get_master_account, input: GetMasterAccountRequest, output: GetMasterAccountResponse, kind: :request},
       {name: :get_members, input: GetMembersRequest, output: GetMembersResponse, kind: :request},
+      {name: :get_provider_deployment, input: GetProviderDeploymentRequest, output: GetProviderDeploymentResponse, kind: :request},
+      {name: :get_provider_tenant, input: GetProviderTenantRequest, output: GetProviderTenantResponse, kind: :request},
       {name: :get_recommended_policy_v2, input: GetRecommendedPolicyV2Request, output: GetRecommendedPolicyV2Response, kind: :request},
       {name: :get_remediations_v2, input: GetRemediationsV2Request, output: GetRemediationsV2Response, kind: :request},
       {name: :get_resources_statistics_v2, input: GetResourcesStatisticsV2Request, output: GetResourcesStatisticsV2Response, kind: :request},
@@ -1950,13 +2153,17 @@ module AWS::SecurityHub
       {name: :list_invitations, input: ListInvitationsRequest, output: ListInvitationsResponse, kind: :request},
       {name: :list_members, input: ListMembersRequest, output: ListMembersResponse, kind: :request},
       {name: :list_organization_admin_accounts, input: ListOrganizationAdminAccountsRequest, output: ListOrganizationAdminAccountsResponse, kind: :request},
+      {name: :list_provider_deployments, input: ListProviderDeploymentsRequest, output: ListProviderDeploymentsResponse, kind: :request},
+      {name: :list_provider_tenants, input: ListProviderTenantsRequest, output: ListProviderTenantsResponse, kind: :request},
       {name: :list_security_control_definitions, input: ListSecurityControlDefinitionsRequest, output: ListSecurityControlDefinitionsResponse, kind: :request},
       {name: :list_standards_control_associations, input: ListStandardsControlAssociationsRequest, output: ListStandardsControlAssociationsResponse, kind: :request},
       {name: :list_tags_for_resource, input: ListTagsForResourceRequest, output: ListTagsForResourceResponse, kind: :request},
+      {name: :put_provider_parameters, input: PutProviderParametersRequest, output: PutProviderParametersResponse, kind: :request},
       {name: :register_connector_v2, input: RegisterConnectorV2Request, output: RegisterConnectorV2Response, kind: :request},
       {name: :start_configuration_policy_association, input: StartConfigurationPolicyAssociationRequest, output: StartConfigurationPolicyAssociationResponse, kind: :request},
       {name: :start_configuration_policy_disassociation, input: StartConfigurationPolicyDisassociationRequest, output: StartConfigurationPolicyDisassociationResponse, kind: :request},
       {name: :start_export_job_v2, input: StartExportJobV2Request, output: StartExportJobV2Response, kind: :request},
+      {name: :start_provider_deployment, input: StartProviderDeploymentRequest, output: StartProviderDeploymentResponse, kind: :request},
       {name: :tag_resource, input: TagResourceRequest, output: TagResourceResponse, kind: :request},
       {name: :untag_resource, input: UntagResourceRequest, output: UntagResourceResponse, kind: :request},
       {name: :update_action_target, input: UpdateActionTargetRequest, output: UpdateActionTargetResponse, kind: :request},
@@ -1969,6 +2176,8 @@ module AWS::SecurityHub
       {name: :update_findings, input: UpdateFindingsRequest, output: UpdateFindingsResponse, kind: :request},
       {name: :update_insight, input: UpdateInsightRequest, output: UpdateInsightResponse, kind: :request},
       {name: :update_organization_configuration, input: UpdateOrganizationConfigurationRequest, output: UpdateOrganizationConfigurationResponse, kind: :request},
+      {name: :update_provider_deployment, input: UpdateProviderDeploymentRequest, output: UpdateProviderDeploymentResponse, kind: :request},
+      {name: :update_provider_tenant, input: UpdateProviderTenantRequest, output: UpdateProviderTenantResponse, kind: :request},
       {name: :update_security_control, input: UpdateSecurityControlRequest, output: UpdateSecurityControlResponse, kind: :request},
       {name: :update_security_hub_configuration, input: UpdateSecurityHubConfigurationRequest, output: UpdateSecurityHubConfigurationResponse, kind: :request},
       {name: :update_security_hub_v2, input: UpdateSecurityHubV2Request, output: UpdateSecurityHubV2Response, kind: :request},

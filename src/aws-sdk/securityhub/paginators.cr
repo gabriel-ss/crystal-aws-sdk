@@ -727,6 +727,58 @@ module AWS::SecurityHub::Paginators
     end
   end
 
+  class ListProviderDeployments
+    include ::Iterator(::AWS::SecurityHub::ListProviderDeploymentsResponse)
+
+    @input : ::AWS::SecurityHub::ListProviderDeploymentsRequest
+
+    def initialize(@client : ::AWS::SecurityHub::Client, input : ::AWS::SecurityHub::ListProviderDeploymentsRequest)
+      @input = input.dup
+      @done = false
+    end
+
+    def next
+      return stop if @done
+      previous_token = @input.next_token
+      output = @client.list_provider_deployments(@input)
+      next_token = output.next_token
+      if output.responds_to?(:is_truncated) && output.is_truncated == false
+        @done = true
+      elsif next_token.nil? || (next_token.responds_to?(:empty?) && next_token.empty?) || next_token == previous_token
+        @done = true
+      else
+        @input.next_token = next_token
+      end
+      output
+    end
+  end
+
+  class ListProviderTenants
+    include ::Iterator(::AWS::SecurityHub::ListProviderTenantsResponse)
+
+    @input : ::AWS::SecurityHub::ListProviderTenantsRequest
+
+    def initialize(@client : ::AWS::SecurityHub::Client, input : ::AWS::SecurityHub::ListProviderTenantsRequest)
+      @input = input.dup
+      @done = false
+    end
+
+    def next
+      return stop if @done
+      previous_token = @input.next_token
+      output = @client.list_provider_tenants(@input)
+      next_token = output.next_token
+      if output.responds_to?(:is_truncated) && output.is_truncated == false
+        @done = true
+      elsif next_token.nil? || (next_token.responds_to?(:empty?) && next_token.empty?) || next_token == previous_token
+        @done = true
+      else
+        @input.next_token = next_token
+      end
+      output
+    end
+  end
+
   class ListSecurityControlDefinitions
     include ::Iterator(::AWS::SecurityHub::ListSecurityControlDefinitionsResponse)
 
@@ -970,6 +1022,20 @@ class AWS::SecurityHub::ListMembersRequest
 end
 
 class AWS::SecurityHub::ListOrganizationAdminAccountsRequest
+  # Paginator-only setter for the `inputToken` field.
+  def next_token=(value : ::String?)
+    @next_token = value
+  end
+end
+
+class AWS::SecurityHub::ListProviderDeploymentsRequest
+  # Paginator-only setter for the `inputToken` field.
+  def next_token=(value : ::String?)
+    @next_token = value
+  end
+end
+
+class AWS::SecurityHub::ListProviderTenantsRequest
   # Paginator-only setter for the `inputToken` field.
   def next_token=(value : ::String?)
     @next_token = value

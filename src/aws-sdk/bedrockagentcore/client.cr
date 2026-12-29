@@ -1169,9 +1169,14 @@ module AWS::BedrockAgentCore
       traits: {response_contains_sensitive: true},
       idempotency_token: true
 
+    # **Deprecated since 2026-10-30.** Legacy Amazon Bedrock AgentCore
+    # Registry reached end of support on 2026-10-30. Use AWS Agent Registry
+    # instead.
+    #
     # Searches for registry records using semantic, lexical, or hybrid
     # queries. Returns metadata for matching records ordered by relevance
     # within the specified registry.
+    @[Deprecated("Legacy Amazon Bedrock AgentCore Registry reached end of support on 2026-10-30. Use AWS Agent Registry instead. (since 2026-10-30)")]
     rest_operation search_registry_records, "SearchRegistryRecords", ::AWS::BedrockAgentCore::SearchRegistryRecordsRequest, ::AWS::BedrockAgentCore::SearchRegistryRecordsResponse, "POST", "/registry-records/search",
       body: input.to_json, content_type: "application/json",
       errors: [AccessDeniedException, InternalServerException, ResourceNotFoundException, ThrottlingException, UnauthorizedException, ValidationException],

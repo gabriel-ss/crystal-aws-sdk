@@ -61,9 +61,9 @@ module AWS::DSQL
 
     # The CreateCluster API allows you to create both single-Region clusters
     # and multi-Region clusters. Use the *multiRegionProperties* parameter
-    # to create a cluster that is part of a multi-Region cluster. A
-    # multi-Region cluster has either two peer Regions and a witness Region,
-    # or three peer Regions and no witness Region.
+    # to create a multi-Region cluster. A multi-Region cluster has either
+    # two peer Regions and a witness Region, or three peer Regions and no
+    # witness Region.
     #
     # **Note:**
     #

@@ -9433,8 +9433,8 @@ module AWS::BedrockAgentCoreControl
     member on_behalf_of_token_exchange_config : AWS::BedrockAgentCoreControl::OnBehalfOfTokenExchangeConfigType, "onBehalfOfTokenExchangeConfig"
 
     # The configuration for access token refresh. This controls how long
-    # before an access token expires AgentCore Identity will attempt to
-    # obtain a new access token.
+    # before an access token expires, AgentCore Identity attempts to obtain
+    # a new access token.
     member token_refresh_config : AWS::BedrockAgentCoreControl::TokenRefreshConfigType, "tokenRefreshConfig"
 
     # The client authentication method to use when authenticating with the
@@ -9511,8 +9511,8 @@ module AWS::BedrockAgentCoreControl
     member on_behalf_of_token_exchange_config : AWS::BedrockAgentCoreControl::OnBehalfOfTokenExchangeConfigType, "onBehalfOfTokenExchangeConfig"
 
     # The configuration for access token refresh. This controls how long
-    # before an access token expires AgentCore Identity will attempt to
-    # obtain a new access token.
+    # before an access token expires, AgentCore Identity attempts to obtain
+    # a new access token.
     member token_refresh_config : AWS::BedrockAgentCoreControl::TokenRefreshConfigType, "tokenRefreshConfig"
 
     # The client authentication method used when authenticating with the
@@ -33845,7 +33845,7 @@ module AWS::BedrockAgentCoreControl
     # AgentCore Identity attempts to obtain a new access token. When the
     # remaining lifetime of a stored access token is at or below this value,
     # AgentCore Identity no longer returns the stored access token from the
-    # token vault. Instead, AgentCore Identity will attempt to obtain a new
+    # token vault. Instead, AgentCore Identity attempts to obtain a new
     # access token. Valid values are 0 to 3600.
     member refresh_before_expiry_seconds : ::Int32, "refreshBeforeExpirySeconds", required: true
 

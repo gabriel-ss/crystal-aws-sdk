@@ -842,6 +842,31 @@ module AWS::WorkSpaces
     cbor_operation modify_workspace_creation_properties, "ModifyWorkspaceCreationProperties", ::AWS::WorkSpaces::ModifyWorkspaceCreationPropertiesRequest, ::AWS::WorkSpaces::ModifyWorkspaceCreationPropertiesResponse,
       errors: [AccessDeniedException, InvalidParameterValuesException, OperationNotSupportedException, ResourceNotFoundException]
 
+    # Modifies the IAM role associated with a WorkSpace or with a WorkSpace
+    # directory.
+    #
+    # Specify the identifier of a WorkSpace to set the role for that
+    # WorkSpace, or the identifier of a directory to set the default role
+    # for the WorkSpaces in that directory. WorkSpaces that have a role of
+    # their own keep it; a WorkSpace that has no role of its own uses the
+    # default role of its directory.
+    #
+    # To remove a role instead of replacing it, specify
+    # `WORKSPACE_IAM_ROLE_ARN` in `PropertiesToDelete`.
+    #
+    # **Note:**
+    #
+    # Removing or replacing a role does not revoke credentials that a
+    # WorkSpace already obtained for it. Those credentials remain valid
+    # until they expire. To end them sooner, revoke the active sessions for
+    # the role in IAM.
+    #
+    # Revoking sessions affects every use of the role, not only the
+    # WorkSpaces that you changed. A WorkSpace that still uses the role
+    # obtains new credentials the next time it requests them.
+    cbor_operation modify_workspace_iam_properties, "ModifyWorkspaceIamProperties", ::AWS::WorkSpaces::ModifyWorkspaceIamPropertiesRequest, ::AWS::WorkSpaces::ModifyWorkspaceIamPropertiesResponse,
+      errors: [AccessDeniedException, InvalidParameterValuesException, OperationNotSupportedException, ResourceLimitExceededException, ResourceNotFoundException]
+
     # Modifies the specified WorkSpace properties. For important information
     # about how to modify the size of the root and user volumes, see [Modify
     # a
@@ -890,7 +915,7 @@ module AWS::WorkSpaces
     # This operation is asynchronous and returns before the WorkSpaces have
     # been completely rebuilt.
     cbor_operation rebuild_workspaces, "RebuildWorkspaces", ::AWS::WorkSpaces::RebuildWorkspacesRequest, ::AWS::WorkSpaces::RebuildWorkspacesResponse,
-      errors: [OperationNotSupportedException]
+      errors: [AccessDeniedException, OperationNotSupportedException]
 
     # Registers the specified directory. This operation is asynchronous and
     # returns before the WorkSpace directory is registered. If this is the
@@ -1427,6 +1452,7 @@ module AWS::WorkSpaces
       {name: :modify_streaming_properties, input: ModifyStreamingPropertiesRequest, output: ModifyStreamingPropertiesResponse, kind: :request},
       {name: :modify_workspace_access_properties, input: ModifyWorkspaceAccessPropertiesRequest, output: ModifyWorkspaceAccessPropertiesResponse, kind: :request},
       {name: :modify_workspace_creation_properties, input: ModifyWorkspaceCreationPropertiesRequest, output: ModifyWorkspaceCreationPropertiesResponse, kind: :request},
+      {name: :modify_workspace_iam_properties, input: ModifyWorkspaceIamPropertiesRequest, output: ModifyWorkspaceIamPropertiesResponse, kind: :request},
       {name: :modify_workspace_properties, input: ModifyWorkspacePropertiesRequest, output: ModifyWorkspacePropertiesResponse, kind: :request},
       {name: :modify_workspace_state, input: ModifyWorkspaceStateRequest, output: ModifyWorkspaceStateResponse, kind: :request},
       {name: :reboot_workspaces, input: RebootWorkspacesRequest, output: RebootWorkspacesResponse, kind: :request},

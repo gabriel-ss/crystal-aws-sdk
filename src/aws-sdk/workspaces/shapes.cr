@@ -2885,6 +2885,10 @@ module AWS::WorkSpaces
     {CertificateBasedAuthPropertiesCertificateAuthorityArn, "CERTIFICATE_BASED_AUTH_PROPERTIES_CERTIFICATE_AUTHORITY_ARN", ""},
   )
 
+  ::AWS::Core.define_aws_enum(::AWS::WorkSpaces::DeletableIamProperty, DeletableIamProperty,
+    {WorkspaceIamRoleArn, "WORKSPACE_IAM_ROLE_ARN", ""},
+  )
+
   ::AWS::Core.define_aws_enum(::AWS::WorkSpaces::DeletableSamlProperty, DeletableSamlProperty,
     {SamlPropertiesUserAccessUrl, "SAML_PROPERTIES_USER_ACCESS_URL", ""},
     {SamlPropertiesRelayStateParameterName, "SAML_PROPERTIES_RELAY_STATE_PARAMETER_NAME", ""},
@@ -4408,6 +4412,19 @@ module AWS::WorkSpaces
     define_shape_methods
   end
 
+  # Describes the IAM role that a WorkSpace uses to obtain short-lived
+  # credentials.
+  class IamProperties
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    # The ARN of the IAM role that the WorkSpace assumes to obtain
+    # short-lived credentials.
+    member workspace_iam_role_arn : ::String, "WorkspaceIamRoleArn"
+
+    define_shape_methods
+  end
+
   ::AWS::Core.define_aws_enum(::AWS::WorkSpaces::ImageAssociatedResourceType, ImageAssociatedResourceType,
     {Application, "APPLICATION", ""},
   )
@@ -4772,6 +4789,22 @@ module AWS::WorkSpaces
   # The specified application is not compatible with the resource.
   class IncompatibleApplicationsException < ServiceError
     cbor_error IncompatibleApplicationsExceptionPayload
+  end
+
+  # Describes the applications that differ between a snapshot and the
+  # WorkSpace as it is now.
+  class InstalledApplicationsDifference
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    # The applications that were installed when the snapshot was taken and
+    # aren't installed on the WorkSpace now. Restoring the snapshot restores
+    # the files of these applications, but it doesn't update the WorkSpaces
+    # application metadata. Associate and deploy each application again
+    # before you use it.
+    member removed_applications : ::Array(AWS::WorkSpaces::WorkSpaceApplicationSummary), "RemovedApplications"
+
+    define_shape_methods
   end
 
   struct InternalServerExceptionPayload
@@ -5643,6 +5676,31 @@ module AWS::WorkSpaces
     define_shape_methods
   end
 
+  class ModifyWorkspaceIamPropertiesRequest
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    # **Required.**
+    # The identifier of the WorkSpace or of the WorkSpace directory.
+    member resource_id : ::String, "ResourceId", required: true
+
+    # The ARN of the IAM role to associate. Omit this member when you are
+    # removing the role with `PropertiesToDelete`.
+    member workspace_iam_role_arn : ::String, "WorkspaceIamRoleArn"
+
+    # The IAM properties to remove.
+    member properties_to_delete : ::Array((AWS::WorkSpaces::DeletableIamProperty | ::String)), "PropertiesToDelete", converter: ::JSON::ArrayConverter(AWS::WorkSpaces::Converters::DeletableIamProperty)
+
+    define_shape_methods
+  end
+
+  class ModifyWorkspaceIamPropertiesResponse
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    define_shape_methods
+  end
+
   class ModifyWorkspacePropertiesRequest
     include ::AWS::Core::ShapeDSL::Lazy
     include ::AWS::Core::ShapeDSL::CborCoding
@@ -5896,6 +5954,12 @@ module AWS::WorkSpaces
     # **Required.**
     # The identifier of the WorkSpace.
     member workspace_id : ::String, "WorkspaceId", required: true
+
+    # The time of the snapshot to rebuild the WorkSpace from. Use a
+    # `SnapshotTime` value from `RebuildSnapshots` in the
+    # `DescribeWorkspaceSnapshots` response. If you don't specify a time,
+    # WorkSpaces rebuilds the WorkSpace from its most recent snapshot.
+    member selected_snapshot_timestamp : ::Time, "SelectedSnapshotTimestamp", converter: AWS::JSON::EpochSecondsConverter
 
     define_shape_methods
   end
@@ -6176,6 +6240,12 @@ module AWS::WorkSpaces
     # The identifier of the WorkSpace.
     member workspace_id : ::String, "WorkspaceId", required: true
 
+    # The time of the snapshot to restore the WorkSpace from. Use a
+    # `SnapshotTime` value from `RestoreSnapshots` in the
+    # `DescribeWorkspaceSnapshots` response. If you don't specify a time,
+    # WorkSpaces restores the WorkSpace to its last known healthy state.
+    member selected_snapshot_timestamp : ::Time, "SelectedSnapshotTimestamp", converter: AWS::JSON::EpochSecondsConverter
+
     define_shape_methods
   end
 
@@ -6363,8 +6433,71 @@ module AWS::WorkSpaces
     # The time when the snapshot was created.
     member snapshot_time : ::Time, "SnapshotTime", converter: AWS::JSON::EpochSecondsConverter
 
+    # The time when the snapshot expires. After this time, you can't use the
+    # snapshot to restore or rebuild the WorkSpace.
+    member expiration_time : ::Time, "ExpirationTime", converter: AWS::JSON::EpochSecondsConverter
+
+    # The properties of the snapshot, including how it differs from the
+    # WorkSpace as it is now.
+    member snapshot_properties : AWS::WorkSpaces::SnapshotProperties, "SnapshotProperties"
+
     define_shape_methods
   end
+
+  # Describes the properties of a snapshot.
+  class SnapshotProperties
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    # The differences between the snapshot and the WorkSpace as it is now.
+    member property_differences : ::Array(AWS::WorkSpaces::SnapshotPropertyDifference), "PropertyDifferences"
+
+    define_shape_methods
+  end
+
+  # Describes a difference between a snapshot and the WorkSpace as it is
+  # now.
+  class SnapshotPropertyDifference
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    # The property that differs. The possible values are:
+    #
+    # - `INSTALLED_APPLICATIONS` means that applications installed when the
+    #   snapshot was taken aren't installed on the WorkSpace now.
+    # - `PROTOCOL_COMPATIBILITY` means that the streaming protocol of the
+    #   WorkSpace changed after the snapshot was taken. You can use the
+    #   snapshot only to rebuild the WorkSpace.
+    # - `FIRMWARE_COMPATIBILITY` means that the firmware of the WorkSpace
+    #   changed after the snapshot was taken. You can use the snapshot only
+    #   to rebuild the WorkSpace.
+    member property_name : (AWS::WorkSpaces::SnapshotPropertyName | ::String), "PropertyName", converter: AWS::WorkSpaces::Converters::SnapshotPropertyName
+
+    # The details of the difference that `PropertyName` names. This member
+    # is absent when the property has no details to report.
+    member details : AWS::WorkSpaces::SnapshotPropertyDifferenceDetails, "Details"
+
+    define_shape_methods
+  end
+
+  # Describes the details of a snapshot property difference. At most one
+  # member is set, and it matches `PropertyName`. No member exists for
+  # `PROTOCOL_COMPATIBILITY` or `FIRMWARE_COMPATIBILITY`.
+  class SnapshotPropertyDifferenceDetails
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    # The details of an `INSTALLED_APPLICATIONS` difference.
+    member installed_applications : AWS::WorkSpaces::InstalledApplicationsDifference, "InstalledApplications"
+
+    define_shape_methods
+  end
+
+  ::AWS::Core.define_aws_enum(::AWS::WorkSpaces::SnapshotPropertyName, SnapshotPropertyName,
+    {InstalledApplications, "INSTALLED_APPLICATIONS", ""},
+    {ProtocolCompatibility, "PROTOCOL_COMPATIBILITY", ""},
+    {FirmwareCompatibility, "FIRMWARE_COMPATIBILITY", ""},
+  )
 
   # Describes a standby WorkSpace.
   class StandbyWorkspace
@@ -7109,6 +7242,25 @@ module AWS::WorkSpaces
     {UninstallOnly, "UNINSTALL_ONLY", ""},
   )
 
+  # Describes a WorkSpaces application that a snapshot property difference
+  # refers to.
+  class WorkSpaceApplicationSummary
+    include ::AWS::Core::ShapeDSL::Lazy
+    include ::AWS::Core::ShapeDSL::CborCoding
+
+    # **Required.**
+    # The identifier of the WorkSpaces application. Use it to associate and
+    # deploy the application again after a restore.
+    member application_id : ::String, "ApplicationId", required: true
+
+    # The display name of the application. Use `ApplicationId` to identify
+    # or compare applications. This member is absent when WorkSpaces can't
+    # resolve the name.
+    member display_name : ::String, "DisplayName"
+
+    define_shape_methods
+  end
+
   ::AWS::Core.define_aws_enum(::AWS::WorkSpaces::WorkSpaceAssociatedResourceType, WorkSpaceAssociatedResourceType,
     {Application, "APPLICATION", ""},
   )
@@ -7200,6 +7352,11 @@ module AWS::WorkSpaces
 
     # The name of the user-decoupled WorkSpace.
     member workspace_name : ::String, "WorkspaceName"
+
+    # The IAM role that is associated with the WorkSpace. This member is
+    # absent when the WorkSpace has no role of its own, in which case it
+    # uses the default role of its directory.
+    member iam_properties : AWS::WorkSpaces::IamProperties, "IamProperties"
 
     # The properties of the WorkSpace.
     member workspace_properties : AWS::WorkSpaces::WorkspaceProperties, "WorkspaceProperties"
@@ -7569,6 +7726,12 @@ module AWS::WorkSpaces
 
     # Indicates how users are set up on the WorkSpace operating system.
     member workspace_os_user_mode : (AWS::WorkSpaces::WorkspaceOSUserMode | ::String), "WorkspaceOsUserMode", converter: AWS::WorkSpaces::Converters::WorkspaceOSUserMode
+
+    # The default IAM role for the WorkSpaces in the directory. A WorkSpace
+    # that has a role of its own uses that role instead. This is not the
+    # role that Amazon WorkSpaces itself assumes to call other services on
+    # your behalf, which is reported by `IamRoleId`.
+    member iam_properties : AWS::WorkSpaces::IamProperties, "IamProperties"
 
     # The error message returned.
     member error_message : ::String, "ErrorMessage"
@@ -8047,6 +8210,10 @@ module AWS::WorkSpaces
     # WorkSpace is provisioned, the WorkSpace goes to the `ERROR` state with
     # the error code `AgenticConfiguration.PersonaNotFound`.
     member agentic_persona_configuration_id : ::String, "AgenticPersonaConfigurationId"
+
+    # The IAM role to associate with the WorkSpace. Omit this member to have
+    # the WorkSpace use the default role of its directory.
+    member iam_properties : AWS::WorkSpaces::IamProperties, "IamProperties"
 
     define_shape_methods
   end

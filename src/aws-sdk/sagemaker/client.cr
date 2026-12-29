@@ -179,13 +179,10 @@ module AWS::SageMaker
       errors: [ResourceNotFound]
 
     # Replaces specific nodes within a SageMaker HyperPod cluster with new
-    # hardware. `BatchReplaceClusterNodes` terminates the specified
+    # instances. `BatchReplaceClusterNodes` terminates the specified
     # instances and provisions new replacement instances with the same
-    # configuration but fresh hardware. The Amazon Machine Image (AMI) and
+    # configuration but freshly booted. The Amazon Machine Image (AMI) and
     # instance configuration remain the same.
-    #
-    # This operation is useful for recovering from hardware failures or
-    # persistent issues that cannot be resolved through a reboot.
     #
     # **Important:**
     #

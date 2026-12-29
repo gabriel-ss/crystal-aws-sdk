@@ -1286,7 +1286,12 @@ module AWS::AgentRegistryControl
     # The version of the registry record
     member record_version : ::String, "recordVersion"
 
-    # Client token for idempotency
+    # A unique, case-sensitive identifier that you provide to ensure that
+    # the operation completes no more than one time. The Amazon Web Services
+    # SDKs and the Amazon Web Services CLI generate one for you. If you call
+    # the API directly, you must provide one. If you retry a request with
+    # the same client token and the same parameters, the service returns the
+    # original record instead of creating a new one.
     member client_token : ::String, "clientToken"
 
     # The provenance lineage entries for the registry record. This field is
@@ -1400,10 +1405,12 @@ module AWS::AgentRegistryControl
     # Discovery configuration for the registry
     member discovery_configuration : AWS::AgentRegistryControl::DiscoveryConfiguration, "discoveryConfiguration"
 
-    # A unique, case-sensitive identifier to ensure that the operation
-    # completes no more than one time. If this token matches a previous
-    # request, the service ignores the request, but does not return an
-    # error.
+    # A unique, case-sensitive identifier that you provide to ensure that
+    # the operation completes no more than one time. The Amazon Web Services
+    # SDKs and the Amazon Web Services CLI generate one for you. If you call
+    # the API directly, you must provide one. If you retry a request with
+    # the same client token and the same parameters, the service returns the
+    # original registry instead of creating a new one.
     member client_token : ::String, "clientToken"
 
     # Tags to associate with the registry

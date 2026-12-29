@@ -187,612 +187,648 @@ module AWS::CognitoIdentityProvider
     __kw_op31_user_pool_id = uninitialized ::String
     __kw_op31_username = uninitialized ::String
     __client.admin_user_global_sign_out(user_pool_id: __kw_op31_user_pool_id, username: __kw_op31_username)
+    __in_associate_managed_login_branding = uninitialized AssociateManagedLoginBrandingRequest
+    __ret_associate_managed_login_branding : AssociateManagedLoginBrandingResponse = __client.associate_managed_login_branding(__in_associate_managed_login_branding)
+    __kw_op32_user_pool_id = uninitialized ::String
+    __kw_op32_managed_login_branding_id = uninitialized ::String
+    __kw_op32_client_id = uninitialized ::String
+    __client.associate_managed_login_branding(user_pool_id: __kw_op32_user_pool_id, managed_login_branding_id: __kw_op32_managed_login_branding_id, client_id: __kw_op32_client_id)
     __in_associate_software_token = uninitialized AssociateSoftwareTokenRequest
     __ret_associate_software_token : AssociateSoftwareTokenResponse = __client.associate_software_token(__in_associate_software_token)
     __client.associate_software_token
+    __in_associate_terms = uninitialized AssociateTermsRequest
+    __ret_associate_terms : AssociateTermsResponse = __client.associate_terms(__in_associate_terms)
+    __kw_op34_user_pool_id = uninitialized ::String
+    __kw_op34_terms_id = uninitialized ::String
+    __kw_op34_client_id = uninitialized ::String
+    __client.associate_terms(user_pool_id: __kw_op34_user_pool_id, terms_id: __kw_op34_terms_id, client_id: __kw_op34_client_id)
     __in_cancel_point_in_time_recovery = uninitialized CancelPointInTimeRecoveryRequest
     __ret_cancel_point_in_time_recovery : CancelPointInTimeRecoveryResponse = __client.cancel_point_in_time_recovery(__in_cancel_point_in_time_recovery)
-    __kw_op33_user_pool_id = uninitialized ::String
-    __kw_op33_restore_id = uninitialized ::String
-    __client.cancel_point_in_time_recovery(user_pool_id: __kw_op33_user_pool_id, restore_id: __kw_op33_restore_id)
+    __kw_op35_user_pool_id = uninitialized ::String
+    __kw_op35_restore_id = uninitialized ::String
+    __client.cancel_point_in_time_recovery(user_pool_id: __kw_op35_user_pool_id, restore_id: __kw_op35_restore_id)
     __in_change_password = uninitialized ChangePasswordRequest
     __ret_change_password : ChangePasswordResponse = __client.change_password(__in_change_password)
-    __kw_op34_proposed_password = uninitialized ::String
-    __kw_op34_access_token = uninitialized ::String
-    __client.change_password(proposed_password: __kw_op34_proposed_password, access_token: __kw_op34_access_token)
+    __kw_op36_proposed_password = uninitialized ::String
+    __kw_op36_access_token = uninitialized ::String
+    __client.change_password(proposed_password: __kw_op36_proposed_password, access_token: __kw_op36_access_token)
     __in_complete_web_authn_registration = uninitialized CompleteWebAuthnRegistrationRequest
     __ret_complete_web_authn_registration : CompleteWebAuthnRegistrationResponse = __client.complete_web_authn_registration(__in_complete_web_authn_registration)
-    __kw_op35_access_token = uninitialized ::String
-    __kw_op35_credential = uninitialized ::AWS::Document
-    __client.complete_web_authn_registration(access_token: __kw_op35_access_token, credential: __kw_op35_credential)
+    __kw_op37_access_token = uninitialized ::String
+    __kw_op37_credential = uninitialized ::AWS::Document
+    __client.complete_web_authn_registration(access_token: __kw_op37_access_token, credential: __kw_op37_credential)
     __in_confirm_device = uninitialized ConfirmDeviceRequest
     __ret_confirm_device : ConfirmDeviceResponse = __client.confirm_device(__in_confirm_device)
-    __kw_op36_access_token = uninitialized ::String
-    __kw_op36_device_key = uninitialized ::String
-    __client.confirm_device(access_token: __kw_op36_access_token, device_key: __kw_op36_device_key)
+    __kw_op38_access_token = uninitialized ::String
+    __kw_op38_device_key = uninitialized ::String
+    __client.confirm_device(access_token: __kw_op38_access_token, device_key: __kw_op38_device_key)
     __in_confirm_forgot_password = uninitialized ConfirmForgotPasswordRequest
     __ret_confirm_forgot_password : ConfirmForgotPasswordResponse = __client.confirm_forgot_password(__in_confirm_forgot_password)
-    __kw_op37_client_id = uninitialized ::String
-    __kw_op37_username = uninitialized ::String
-    __kw_op37_confirmation_code = uninitialized ::String
-    __kw_op37_password = uninitialized ::String
-    __client.confirm_forgot_password(client_id: __kw_op37_client_id, username: __kw_op37_username, confirmation_code: __kw_op37_confirmation_code, password: __kw_op37_password)
+    __kw_op39_client_id = uninitialized ::String
+    __kw_op39_username = uninitialized ::String
+    __kw_op39_confirmation_code = uninitialized ::String
+    __kw_op39_password = uninitialized ::String
+    __client.confirm_forgot_password(client_id: __kw_op39_client_id, username: __kw_op39_username, confirmation_code: __kw_op39_confirmation_code, password: __kw_op39_password)
     __in_confirm_sign_up = uninitialized ConfirmSignUpRequest
     __ret_confirm_sign_up : ConfirmSignUpResponse = __client.confirm_sign_up(__in_confirm_sign_up)
-    __kw_op38_client_id = uninitialized ::String
-    __kw_op38_username = uninitialized ::String
-    __kw_op38_confirmation_code = uninitialized ::String
-    __client.confirm_sign_up(client_id: __kw_op38_client_id, username: __kw_op38_username, confirmation_code: __kw_op38_confirmation_code)
+    __kw_op40_client_id = uninitialized ::String
+    __kw_op40_username = uninitialized ::String
+    __kw_op40_confirmation_code = uninitialized ::String
+    __client.confirm_sign_up(client_id: __kw_op40_client_id, username: __kw_op40_username, confirmation_code: __kw_op40_confirmation_code)
     __in_create_cimd_policy = uninitialized CreateCIMDPolicyRequest
     __ret_create_cimd_policy : CreateCIMDPolicyResponse = __client.create_cimd_policy(__in_create_cimd_policy)
-    __kw_op39_user_pool_id = uninitialized ::String
-    __kw_op39_client_id = uninitialized ::String
-    __kw_op39_policy_name = uninitialized ::String
-    __kw_op39_url_patterns = uninitialized ::Array(::String)
-    __client.create_cimd_policy(user_pool_id: __kw_op39_user_pool_id, client_id: __kw_op39_client_id, policy_name: __kw_op39_policy_name, url_patterns: __kw_op39_url_patterns)
+    __kw_op41_user_pool_id = uninitialized ::String
+    __kw_op41_client_id = uninitialized ::String
+    __kw_op41_policy_name = uninitialized ::String
+    __kw_op41_url_patterns = uninitialized ::Array(::String)
+    __client.create_cimd_policy(user_pool_id: __kw_op41_user_pool_id, client_id: __kw_op41_client_id, policy_name: __kw_op41_policy_name, url_patterns: __kw_op41_url_patterns)
     __in_create_group = uninitialized CreateGroupRequest
     __ret_create_group : CreateGroupResponse = __client.create_group(__in_create_group)
-    __kw_op40_group_name = uninitialized ::String
-    __kw_op40_user_pool_id = uninitialized ::String
-    __client.create_group(group_name: __kw_op40_group_name, user_pool_id: __kw_op40_user_pool_id)
+    __kw_op42_group_name = uninitialized ::String
+    __kw_op42_user_pool_id = uninitialized ::String
+    __client.create_group(group_name: __kw_op42_group_name, user_pool_id: __kw_op42_user_pool_id)
     __in_create_identity_provider = uninitialized CreateIdentityProviderRequest
     __ret_create_identity_provider : CreateIdentityProviderResponse = __client.create_identity_provider(__in_create_identity_provider)
-    __kw_op41_user_pool_id = uninitialized ::String
-    __kw_op41_provider_name = uninitialized ::String
-    __kw_op41_provider_type = uninitialized (IdentityProviderTypeType | ::String)
-    __kw_op41_provider_details = uninitialized ::Hash(::String, ::String)
-    __client.create_identity_provider(user_pool_id: __kw_op41_user_pool_id, provider_name: __kw_op41_provider_name, provider_type: __kw_op41_provider_type, provider_details: __kw_op41_provider_details)
+    __kw_op43_user_pool_id = uninitialized ::String
+    __kw_op43_provider_name = uninitialized ::String
+    __kw_op43_provider_type = uninitialized (IdentityProviderTypeType | ::String)
+    __kw_op43_provider_details = uninitialized ::Hash(::String, ::String)
+    __client.create_identity_provider(user_pool_id: __kw_op43_user_pool_id, provider_name: __kw_op43_provider_name, provider_type: __kw_op43_provider_type, provider_details: __kw_op43_provider_details)
     __in_create_managed_login_branding = uninitialized CreateManagedLoginBrandingRequest
     __ret_create_managed_login_branding : CreateManagedLoginBrandingResponse = __client.create_managed_login_branding(__in_create_managed_login_branding)
-    __kw_op42_user_pool_id = uninitialized ::String
-    __kw_op42_client_id = uninitialized ::String
-    __client.create_managed_login_branding(user_pool_id: __kw_op42_user_pool_id, client_id: __kw_op42_client_id)
+    __kw_op44_user_pool_id = uninitialized ::String
+    __client.create_managed_login_branding(user_pool_id: __kw_op44_user_pool_id)
     __in_create_resource_server = uninitialized CreateResourceServerRequest
     __ret_create_resource_server : CreateResourceServerResponse = __client.create_resource_server(__in_create_resource_server)
-    __kw_op43_user_pool_id = uninitialized ::String
-    __kw_op43_identifier = uninitialized ::String
-    __kw_op43_name = uninitialized ::String
-    __client.create_resource_server(user_pool_id: __kw_op43_user_pool_id, identifier: __kw_op43_identifier, name: __kw_op43_name)
+    __kw_op45_user_pool_id = uninitialized ::String
+    __kw_op45_identifier = uninitialized ::String
+    __kw_op45_name = uninitialized ::String
+    __client.create_resource_server(user_pool_id: __kw_op45_user_pool_id, identifier: __kw_op45_identifier, name: __kw_op45_name)
     __in_create_terms = uninitialized CreateTermsRequest
     __ret_create_terms : CreateTermsResponse = __client.create_terms(__in_create_terms)
-    __kw_op44_user_pool_id = uninitialized ::String
-    __kw_op44_client_id = uninitialized ::String
-    __kw_op44_terms_name = uninitialized ::String
-    __kw_op44_terms_source = uninitialized (TermsSourceType | ::String)
-    __kw_op44_enforcement = uninitialized (TermsEnforcementType | ::String)
-    __client.create_terms(user_pool_id: __kw_op44_user_pool_id, client_id: __kw_op44_client_id, terms_name: __kw_op44_terms_name, terms_source: __kw_op44_terms_source, enforcement: __kw_op44_enforcement)
+    __kw_op46_user_pool_id = uninitialized ::String
+    __kw_op46_terms_name = uninitialized ::String
+    __kw_op46_terms_source = uninitialized (TermsSourceType | ::String)
+    __kw_op46_enforcement = uninitialized (TermsEnforcementType | ::String)
+    __client.create_terms(user_pool_id: __kw_op46_user_pool_id, terms_name: __kw_op46_terms_name, terms_source: __kw_op46_terms_source, enforcement: __kw_op46_enforcement)
     __in_create_user_import_job = uninitialized CreateUserImportJobRequest
     __ret_create_user_import_job : CreateUserImportJobResponse = __client.create_user_import_job(__in_create_user_import_job)
-    __kw_op45_job_name = uninitialized ::String
-    __kw_op45_user_pool_id = uninitialized ::String
-    __kw_op45_cloud_watch_logs_role_arn = uninitialized ::String
-    __client.create_user_import_job(job_name: __kw_op45_job_name, user_pool_id: __kw_op45_user_pool_id, cloud_watch_logs_role_arn: __kw_op45_cloud_watch_logs_role_arn)
+    __kw_op47_job_name = uninitialized ::String
+    __kw_op47_user_pool_id = uninitialized ::String
+    __kw_op47_cloud_watch_logs_role_arn = uninitialized ::String
+    __client.create_user_import_job(job_name: __kw_op47_job_name, user_pool_id: __kw_op47_user_pool_id, cloud_watch_logs_role_arn: __kw_op47_cloud_watch_logs_role_arn)
     __in_create_user_pool = uninitialized CreateUserPoolRequest
     __ret_create_user_pool : CreateUserPoolResponse = __client.create_user_pool(__in_create_user_pool)
-    __kw_op46_pool_name = uninitialized ::String
-    __client.create_user_pool(pool_name: __kw_op46_pool_name)
+    __kw_op48_pool_name = uninitialized ::String
+    __client.create_user_pool(pool_name: __kw_op48_pool_name)
     __in_create_user_pool_client = uninitialized CreateUserPoolClientRequest
     __ret_create_user_pool_client : CreateUserPoolClientResponse = __client.create_user_pool_client(__in_create_user_pool_client)
-    __kw_op47_user_pool_id = uninitialized ::String
-    __kw_op47_client_name = uninitialized ::String
-    __client.create_user_pool_client(user_pool_id: __kw_op47_user_pool_id, client_name: __kw_op47_client_name)
+    __kw_op49_user_pool_id = uninitialized ::String
+    __kw_op49_client_name = uninitialized ::String
+    __client.create_user_pool_client(user_pool_id: __kw_op49_user_pool_id, client_name: __kw_op49_client_name)
     __in_create_user_pool_domain = uninitialized CreateUserPoolDomainRequest
     __ret_create_user_pool_domain : CreateUserPoolDomainResponse = __client.create_user_pool_domain(__in_create_user_pool_domain)
-    __kw_op48_domain = uninitialized ::String
-    __kw_op48_user_pool_id = uninitialized ::String
-    __client.create_user_pool_domain(domain: __kw_op48_domain, user_pool_id: __kw_op48_user_pool_id)
+    __kw_op50_domain = uninitialized ::String
+    __kw_op50_user_pool_id = uninitialized ::String
+    __client.create_user_pool_domain(domain: __kw_op50_domain, user_pool_id: __kw_op50_user_pool_id)
     __in_create_user_pool_replica = uninitialized CreateUserPoolReplicaRequest
     __ret_create_user_pool_replica : CreateUserPoolReplicaResponse = __client.create_user_pool_replica(__in_create_user_pool_replica)
-    __kw_op49_user_pool_id = uninitialized ::String
-    __kw_op49_region_name = uninitialized ::String
-    __client.create_user_pool_replica(user_pool_id: __kw_op49_user_pool_id, region_name: __kw_op49_region_name)
+    __kw_op51_user_pool_id = uninitialized ::String
+    __kw_op51_region_name = uninitialized ::String
+    __client.create_user_pool_replica(user_pool_id: __kw_op51_user_pool_id, region_name: __kw_op51_region_name)
     __in_delete_cimd_policy = uninitialized DeleteCIMDPolicyRequest
     __ret_delete_cimd_policy : DeleteCIMDPolicyResponse = __client.delete_cimd_policy(__in_delete_cimd_policy)
-    __kw_op50_user_pool_id = uninitialized ::String
-    __kw_op50_cimd_policy_id = uninitialized ::String
-    __client.delete_cimd_policy(user_pool_id: __kw_op50_user_pool_id, cimd_policy_id: __kw_op50_cimd_policy_id)
+    __kw_op52_user_pool_id = uninitialized ::String
+    __kw_op52_cimd_policy_id = uninitialized ::String
+    __client.delete_cimd_policy(user_pool_id: __kw_op52_user_pool_id, cimd_policy_id: __kw_op52_cimd_policy_id)
     __in_delete_group = uninitialized DeleteGroupRequest
     __ret_delete_group : Nil = __client.delete_group(__in_delete_group)
-    __kw_op51_group_name = uninitialized ::String
-    __kw_op51_user_pool_id = uninitialized ::String
-    __client.delete_group(group_name: __kw_op51_group_name, user_pool_id: __kw_op51_user_pool_id)
+    __kw_op53_group_name = uninitialized ::String
+    __kw_op53_user_pool_id = uninitialized ::String
+    __client.delete_group(group_name: __kw_op53_group_name, user_pool_id: __kw_op53_user_pool_id)
     __in_delete_identity_provider = uninitialized DeleteIdentityProviderRequest
     __ret_delete_identity_provider : Nil = __client.delete_identity_provider(__in_delete_identity_provider)
-    __kw_op52_user_pool_id = uninitialized ::String
-    __kw_op52_provider_name = uninitialized ::String
-    __client.delete_identity_provider(user_pool_id: __kw_op52_user_pool_id, provider_name: __kw_op52_provider_name)
+    __kw_op54_user_pool_id = uninitialized ::String
+    __kw_op54_provider_name = uninitialized ::String
+    __client.delete_identity_provider(user_pool_id: __kw_op54_user_pool_id, provider_name: __kw_op54_provider_name)
     __in_delete_managed_login_branding = uninitialized DeleteManagedLoginBrandingRequest
     __ret_delete_managed_login_branding : Nil = __client.delete_managed_login_branding(__in_delete_managed_login_branding)
-    __kw_op53_managed_login_branding_id = uninitialized ::String
-    __kw_op53_user_pool_id = uninitialized ::String
-    __client.delete_managed_login_branding(managed_login_branding_id: __kw_op53_managed_login_branding_id, user_pool_id: __kw_op53_user_pool_id)
+    __kw_op55_managed_login_branding_id = uninitialized ::String
+    __kw_op55_user_pool_id = uninitialized ::String
+    __client.delete_managed_login_branding(managed_login_branding_id: __kw_op55_managed_login_branding_id, user_pool_id: __kw_op55_user_pool_id)
     __in_delete_resource_server = uninitialized DeleteResourceServerRequest
     __ret_delete_resource_server : Nil = __client.delete_resource_server(__in_delete_resource_server)
-    __kw_op54_user_pool_id = uninitialized ::String
-    __kw_op54_identifier = uninitialized ::String
-    __client.delete_resource_server(user_pool_id: __kw_op54_user_pool_id, identifier: __kw_op54_identifier)
+    __kw_op56_user_pool_id = uninitialized ::String
+    __kw_op56_identifier = uninitialized ::String
+    __client.delete_resource_server(user_pool_id: __kw_op56_user_pool_id, identifier: __kw_op56_identifier)
     __in_delete_terms = uninitialized DeleteTermsRequest
     __ret_delete_terms : Nil = __client.delete_terms(__in_delete_terms)
-    __kw_op55_terms_id = uninitialized ::String
-    __kw_op55_user_pool_id = uninitialized ::String
-    __client.delete_terms(terms_id: __kw_op55_terms_id, user_pool_id: __kw_op55_user_pool_id)
+    __kw_op57_terms_id = uninitialized ::String
+    __kw_op57_user_pool_id = uninitialized ::String
+    __client.delete_terms(terms_id: __kw_op57_terms_id, user_pool_id: __kw_op57_user_pool_id)
     __in_delete_user = uninitialized DeleteUserRequest
     __ret_delete_user : Nil = __client.delete_user(__in_delete_user)
-    __kw_op56_access_token = uninitialized ::String
-    __client.delete_user(access_token: __kw_op56_access_token)
+    __kw_op58_access_token = uninitialized ::String
+    __client.delete_user(access_token: __kw_op58_access_token)
     __in_delete_user_attributes = uninitialized DeleteUserAttributesRequest
     __ret_delete_user_attributes : DeleteUserAttributesResponse = __client.delete_user_attributes(__in_delete_user_attributes)
-    __kw_op57_user_attribute_names = uninitialized ::Array(::String)
-    __kw_op57_access_token = uninitialized ::String
-    __client.delete_user_attributes(user_attribute_names: __kw_op57_user_attribute_names, access_token: __kw_op57_access_token)
+    __kw_op59_user_attribute_names = uninitialized ::Array(::String)
+    __kw_op59_access_token = uninitialized ::String
+    __client.delete_user_attributes(user_attribute_names: __kw_op59_user_attribute_names, access_token: __kw_op59_access_token)
     __in_delete_user_pool = uninitialized DeleteUserPoolRequest
     __ret_delete_user_pool : Nil = __client.delete_user_pool(__in_delete_user_pool)
-    __kw_op58_user_pool_id = uninitialized ::String
-    __client.delete_user_pool(user_pool_id: __kw_op58_user_pool_id)
+    __kw_op60_user_pool_id = uninitialized ::String
+    __client.delete_user_pool(user_pool_id: __kw_op60_user_pool_id)
     __in_delete_user_pool_client = uninitialized DeleteUserPoolClientRequest
     __ret_delete_user_pool_client : Nil = __client.delete_user_pool_client(__in_delete_user_pool_client)
-    __kw_op59_user_pool_id = uninitialized ::String
-    __kw_op59_client_id = uninitialized ::String
-    __client.delete_user_pool_client(user_pool_id: __kw_op59_user_pool_id, client_id: __kw_op59_client_id)
+    __kw_op61_user_pool_id = uninitialized ::String
+    __kw_op61_client_id = uninitialized ::String
+    __client.delete_user_pool_client(user_pool_id: __kw_op61_user_pool_id, client_id: __kw_op61_client_id)
     __in_delete_user_pool_client_secret = uninitialized DeleteUserPoolClientSecretRequest
     __ret_delete_user_pool_client_secret : DeleteUserPoolClientSecretResponse = __client.delete_user_pool_client_secret(__in_delete_user_pool_client_secret)
-    __kw_op60_user_pool_id = uninitialized ::String
-    __kw_op60_client_id = uninitialized ::String
-    __kw_op60_client_secret_id = uninitialized ::String
-    __client.delete_user_pool_client_secret(user_pool_id: __kw_op60_user_pool_id, client_id: __kw_op60_client_id, client_secret_id: __kw_op60_client_secret_id)
+    __kw_op62_user_pool_id = uninitialized ::String
+    __kw_op62_client_id = uninitialized ::String
+    __kw_op62_client_secret_id = uninitialized ::String
+    __client.delete_user_pool_client_secret(user_pool_id: __kw_op62_user_pool_id, client_id: __kw_op62_client_id, client_secret_id: __kw_op62_client_secret_id)
     __in_delete_user_pool_domain = uninitialized DeleteUserPoolDomainRequest
     __ret_delete_user_pool_domain : DeleteUserPoolDomainResponse = __client.delete_user_pool_domain(__in_delete_user_pool_domain)
-    __kw_op61_domain = uninitialized ::String
-    __kw_op61_user_pool_id = uninitialized ::String
-    __client.delete_user_pool_domain(domain: __kw_op61_domain, user_pool_id: __kw_op61_user_pool_id)
+    __kw_op63_domain = uninitialized ::String
+    __kw_op63_user_pool_id = uninitialized ::String
+    __client.delete_user_pool_domain(domain: __kw_op63_domain, user_pool_id: __kw_op63_user_pool_id)
     __in_delete_user_pool_replica = uninitialized DeleteUserPoolReplicaRequest
     __ret_delete_user_pool_replica : DeleteUserPoolReplicaResponse = __client.delete_user_pool_replica(__in_delete_user_pool_replica)
-    __kw_op62_user_pool_id = uninitialized ::String
-    __kw_op62_region_name = uninitialized ::String
-    __client.delete_user_pool_replica(user_pool_id: __kw_op62_user_pool_id, region_name: __kw_op62_region_name)
+    __kw_op64_user_pool_id = uninitialized ::String
+    __kw_op64_region_name = uninitialized ::String
+    __client.delete_user_pool_replica(user_pool_id: __kw_op64_user_pool_id, region_name: __kw_op64_region_name)
     __in_delete_web_authn_credential = uninitialized DeleteWebAuthnCredentialRequest
     __ret_delete_web_authn_credential : DeleteWebAuthnCredentialResponse = __client.delete_web_authn_credential(__in_delete_web_authn_credential)
-    __kw_op63_access_token = uninitialized ::String
-    __kw_op63_credential_id = uninitialized ::String
-    __client.delete_web_authn_credential(access_token: __kw_op63_access_token, credential_id: __kw_op63_credential_id)
+    __kw_op65_access_token = uninitialized ::String
+    __kw_op65_credential_id = uninitialized ::String
+    __client.delete_web_authn_credential(access_token: __kw_op65_access_token, credential_id: __kw_op65_credential_id)
     __in_describe_cimd_policy = uninitialized DescribeCIMDPolicyRequest
     __ret_describe_cimd_policy : DescribeCIMDPolicyResponse = __client.describe_cimd_policy(__in_describe_cimd_policy)
-    __kw_op64_user_pool_id = uninitialized ::String
-    __kw_op64_cimd_policy_id = uninitialized ::String
-    __client.describe_cimd_policy(user_pool_id: __kw_op64_user_pool_id, cimd_policy_id: __kw_op64_cimd_policy_id)
+    __kw_op66_user_pool_id = uninitialized ::String
+    __kw_op66_cimd_policy_id = uninitialized ::String
+    __client.describe_cimd_policy(user_pool_id: __kw_op66_user_pool_id, cimd_policy_id: __kw_op66_cimd_policy_id)
     __in_describe_identity_provider = uninitialized DescribeIdentityProviderRequest
     __ret_describe_identity_provider : DescribeIdentityProviderResponse = __client.describe_identity_provider(__in_describe_identity_provider)
-    __kw_op65_user_pool_id = uninitialized ::String
-    __kw_op65_provider_name = uninitialized ::String
-    __client.describe_identity_provider(user_pool_id: __kw_op65_user_pool_id, provider_name: __kw_op65_provider_name)
+    __kw_op67_user_pool_id = uninitialized ::String
+    __kw_op67_provider_name = uninitialized ::String
+    __client.describe_identity_provider(user_pool_id: __kw_op67_user_pool_id, provider_name: __kw_op67_provider_name)
     __in_describe_managed_login_branding = uninitialized DescribeManagedLoginBrandingRequest
     __ret_describe_managed_login_branding : DescribeManagedLoginBrandingResponse = __client.describe_managed_login_branding(__in_describe_managed_login_branding)
-    __kw_op66_user_pool_id = uninitialized ::String
-    __kw_op66_managed_login_branding_id = uninitialized ::String
-    __client.describe_managed_login_branding(user_pool_id: __kw_op66_user_pool_id, managed_login_branding_id: __kw_op66_managed_login_branding_id)
+    __kw_op68_user_pool_id = uninitialized ::String
+    __kw_op68_managed_login_branding_id = uninitialized ::String
+    __client.describe_managed_login_branding(user_pool_id: __kw_op68_user_pool_id, managed_login_branding_id: __kw_op68_managed_login_branding_id)
     __in_describe_managed_login_branding_by_client = uninitialized DescribeManagedLoginBrandingByClientRequest
     __ret_describe_managed_login_branding_by_client : DescribeManagedLoginBrandingByClientResponse = __client.describe_managed_login_branding_by_client(__in_describe_managed_login_branding_by_client)
-    __kw_op67_user_pool_id = uninitialized ::String
-    __kw_op67_client_id = uninitialized ::String
-    __client.describe_managed_login_branding_by_client(user_pool_id: __kw_op67_user_pool_id, client_id: __kw_op67_client_id)
+    __kw_op69_user_pool_id = uninitialized ::String
+    __kw_op69_client_id = uninitialized ::String
+    __client.describe_managed_login_branding_by_client(user_pool_id: __kw_op69_user_pool_id, client_id: __kw_op69_client_id)
     __in_describe_point_in_time_recovery = uninitialized DescribePointInTimeRecoveryRequest
     __ret_describe_point_in_time_recovery : DescribePointInTimeRecoveryResponse = __client.describe_point_in_time_recovery(__in_describe_point_in_time_recovery)
-    __kw_op68_user_pool_id = uninitialized ::String
-    __kw_op68_restore_id = uninitialized ::String
-    __client.describe_point_in_time_recovery(user_pool_id: __kw_op68_user_pool_id, restore_id: __kw_op68_restore_id)
+    __kw_op70_user_pool_id = uninitialized ::String
+    __kw_op70_restore_id = uninitialized ::String
+    __client.describe_point_in_time_recovery(user_pool_id: __kw_op70_user_pool_id, restore_id: __kw_op70_restore_id)
     __in_describe_resource_server = uninitialized DescribeResourceServerRequest
     __ret_describe_resource_server : DescribeResourceServerResponse = __client.describe_resource_server(__in_describe_resource_server)
-    __kw_op69_user_pool_id = uninitialized ::String
-    __kw_op69_identifier = uninitialized ::String
-    __client.describe_resource_server(user_pool_id: __kw_op69_user_pool_id, identifier: __kw_op69_identifier)
+    __kw_op71_user_pool_id = uninitialized ::String
+    __kw_op71_identifier = uninitialized ::String
+    __client.describe_resource_server(user_pool_id: __kw_op71_user_pool_id, identifier: __kw_op71_identifier)
     __in_describe_risk_configuration = uninitialized DescribeRiskConfigurationRequest
     __ret_describe_risk_configuration : DescribeRiskConfigurationResponse = __client.describe_risk_configuration(__in_describe_risk_configuration)
-    __kw_op70_user_pool_id = uninitialized ::String
-    __client.describe_risk_configuration(user_pool_id: __kw_op70_user_pool_id)
+    __kw_op72_user_pool_id = uninitialized ::String
+    __client.describe_risk_configuration(user_pool_id: __kw_op72_user_pool_id)
     __in_describe_terms = uninitialized DescribeTermsRequest
     __ret_describe_terms : DescribeTermsResponse = __client.describe_terms(__in_describe_terms)
-    __kw_op71_terms_id = uninitialized ::String
-    __kw_op71_user_pool_id = uninitialized ::String
-    __client.describe_terms(terms_id: __kw_op71_terms_id, user_pool_id: __kw_op71_user_pool_id)
+    __kw_op73_terms_id = uninitialized ::String
+    __kw_op73_user_pool_id = uninitialized ::String
+    __client.describe_terms(terms_id: __kw_op73_terms_id, user_pool_id: __kw_op73_user_pool_id)
     __in_describe_terms_by_client = uninitialized DescribeTermsByClientRequest
     __ret_describe_terms_by_client : DescribeTermsByClientResponse = __client.describe_terms_by_client(__in_describe_terms_by_client)
-    __kw_op72_client_id = uninitialized ::String
-    __kw_op72_user_pool_id = uninitialized ::String
-    __kw_op72_terms_name = uninitialized ::String
-    __client.describe_terms_by_client(client_id: __kw_op72_client_id, user_pool_id: __kw_op72_user_pool_id, terms_name: __kw_op72_terms_name)
+    __kw_op74_client_id = uninitialized ::String
+    __kw_op74_user_pool_id = uninitialized ::String
+    __kw_op74_terms_name = uninitialized ::String
+    __client.describe_terms_by_client(client_id: __kw_op74_client_id, user_pool_id: __kw_op74_user_pool_id, terms_name: __kw_op74_terms_name)
     __in_describe_user_import_job = uninitialized DescribeUserImportJobRequest
     __ret_describe_user_import_job : DescribeUserImportJobResponse = __client.describe_user_import_job(__in_describe_user_import_job)
-    __kw_op73_user_pool_id = uninitialized ::String
-    __kw_op73_job_id = uninitialized ::String
-    __client.describe_user_import_job(user_pool_id: __kw_op73_user_pool_id, job_id: __kw_op73_job_id)
+    __kw_op75_user_pool_id = uninitialized ::String
+    __kw_op75_job_id = uninitialized ::String
+    __client.describe_user_import_job(user_pool_id: __kw_op75_user_pool_id, job_id: __kw_op75_job_id)
     __in_describe_user_pool = uninitialized DescribeUserPoolRequest
     __ret_describe_user_pool : DescribeUserPoolResponse = __client.describe_user_pool(__in_describe_user_pool)
-    __kw_op74_user_pool_id = uninitialized ::String
-    __client.describe_user_pool(user_pool_id: __kw_op74_user_pool_id)
+    __kw_op76_user_pool_id = uninitialized ::String
+    __client.describe_user_pool(user_pool_id: __kw_op76_user_pool_id)
     __in_describe_user_pool_client = uninitialized DescribeUserPoolClientRequest
     __ret_describe_user_pool_client : DescribeUserPoolClientResponse = __client.describe_user_pool_client(__in_describe_user_pool_client)
-    __kw_op75_user_pool_id = uninitialized ::String
-    __kw_op75_client_id = uninitialized ::String
-    __client.describe_user_pool_client(user_pool_id: __kw_op75_user_pool_id, client_id: __kw_op75_client_id)
+    __kw_op77_user_pool_id = uninitialized ::String
+    __kw_op77_client_id = uninitialized ::String
+    __client.describe_user_pool_client(user_pool_id: __kw_op77_user_pool_id, client_id: __kw_op77_client_id)
     __in_describe_user_pool_domain = uninitialized DescribeUserPoolDomainRequest
     __ret_describe_user_pool_domain : DescribeUserPoolDomainResponse = __client.describe_user_pool_domain(__in_describe_user_pool_domain)
-    __kw_op76_domain = uninitialized ::String
-    __client.describe_user_pool_domain(domain: __kw_op76_domain)
+    __kw_op78_domain = uninitialized ::String
+    __client.describe_user_pool_domain(domain: __kw_op78_domain)
+    __in_disassociate_managed_login_branding = uninitialized DisassociateManagedLoginBrandingRequest
+    __ret_disassociate_managed_login_branding : DisassociateManagedLoginBrandingResponse = __client.disassociate_managed_login_branding(__in_disassociate_managed_login_branding)
+    __kw_op79_user_pool_id = uninitialized ::String
+    __kw_op79_managed_login_branding_id = uninitialized ::String
+    __kw_op79_client_id = uninitialized ::String
+    __client.disassociate_managed_login_branding(user_pool_id: __kw_op79_user_pool_id, managed_login_branding_id: __kw_op79_managed_login_branding_id, client_id: __kw_op79_client_id)
+    __in_disassociate_terms = uninitialized DisassociateTermsRequest
+    __ret_disassociate_terms : DisassociateTermsResponse = __client.disassociate_terms(__in_disassociate_terms)
+    __kw_op80_user_pool_id = uninitialized ::String
+    __kw_op80_terms_id = uninitialized ::String
+    __kw_op80_client_id = uninitialized ::String
+    __client.disassociate_terms(user_pool_id: __kw_op80_user_pool_id, terms_id: __kw_op80_terms_id, client_id: __kw_op80_client_id)
     __in_forget_device = uninitialized ForgetDeviceRequest
     __ret_forget_device : Nil = __client.forget_device(__in_forget_device)
-    __kw_op77_device_key = uninitialized ::String
-    __client.forget_device(device_key: __kw_op77_device_key)
+    __kw_op81_device_key = uninitialized ::String
+    __client.forget_device(device_key: __kw_op81_device_key)
     __in_forgot_password = uninitialized ForgotPasswordRequest
     __ret_forgot_password : ForgotPasswordResponse = __client.forgot_password(__in_forgot_password)
-    __kw_op78_client_id = uninitialized ::String
-    __kw_op78_username = uninitialized ::String
-    __client.forgot_password(client_id: __kw_op78_client_id, username: __kw_op78_username)
+    __kw_op82_client_id = uninitialized ::String
+    __kw_op82_username = uninitialized ::String
+    __client.forgot_password(client_id: __kw_op82_client_id, username: __kw_op82_username)
     __in_get_client_token = uninitialized GetClientTokenRequest
     __ret_get_client_token : GetClientTokenResponse = __client.get_client_token(__in_get_client_token)
-    __kw_op79_client_id = uninitialized ::String
-    __kw_op79_secret = uninitialized ::String
-    __client.get_client_token(client_id: __kw_op79_client_id, secret: __kw_op79_secret)
+    __kw_op83_client_id = uninitialized ::String
+    __kw_op83_secret = uninitialized ::String
+    __client.get_client_token(client_id: __kw_op83_client_id, secret: __kw_op83_secret)
     __in_get_csv_header = uninitialized GetCSVHeaderRequest
     __ret_get_csv_header : GetCSVHeaderResponse = __client.get_csv_header(__in_get_csv_header)
-    __kw_op80_user_pool_id = uninitialized ::String
-    __client.get_csv_header(user_pool_id: __kw_op80_user_pool_id)
+    __kw_op84_user_pool_id = uninitialized ::String
+    __client.get_csv_header(user_pool_id: __kw_op84_user_pool_id)
     __in_get_derived_token = uninitialized GetDerivedTokenRequest
     __ret_get_derived_token : GetDerivedTokenResponse = __client.get_derived_token(__in_get_derived_token)
-    __kw_op81_client_id = uninitialized ::String
-    __kw_op81_subject_token = uninitialized ::String
-    __kw_op81_subject_token_type = uninitialized (TokenTypeIdentifierType | ::String)
-    __client.get_derived_token(client_id: __kw_op81_client_id, subject_token: __kw_op81_subject_token, subject_token_type: __kw_op81_subject_token_type)
+    __kw_op85_client_id = uninitialized ::String
+    __kw_op85_subject_token = uninitialized ::String
+    __kw_op85_subject_token_type = uninitialized (TokenTypeIdentifierType | ::String)
+    __client.get_derived_token(client_id: __kw_op85_client_id, subject_token: __kw_op85_subject_token, subject_token_type: __kw_op85_subject_token_type)
     __in_get_device = uninitialized GetDeviceRequest
     __ret_get_device : GetDeviceResponse = __client.get_device(__in_get_device)
-    __kw_op82_device_key = uninitialized ::String
-    __client.get_device(device_key: __kw_op82_device_key)
+    __kw_op86_device_key = uninitialized ::String
+    __client.get_device(device_key: __kw_op86_device_key)
     __in_get_group = uninitialized GetGroupRequest
     __ret_get_group : GetGroupResponse = __client.get_group(__in_get_group)
-    __kw_op83_group_name = uninitialized ::String
-    __kw_op83_user_pool_id = uninitialized ::String
-    __client.get_group(group_name: __kw_op83_group_name, user_pool_id: __kw_op83_user_pool_id)
+    __kw_op87_group_name = uninitialized ::String
+    __kw_op87_user_pool_id = uninitialized ::String
+    __client.get_group(group_name: __kw_op87_group_name, user_pool_id: __kw_op87_user_pool_id)
     __in_get_identity_provider_by_identifier = uninitialized GetIdentityProviderByIdentifierRequest
     __ret_get_identity_provider_by_identifier : GetIdentityProviderByIdentifierResponse = __client.get_identity_provider_by_identifier(__in_get_identity_provider_by_identifier)
-    __kw_op84_user_pool_id = uninitialized ::String
-    __kw_op84_idp_identifier = uninitialized ::String
-    __client.get_identity_provider_by_identifier(user_pool_id: __kw_op84_user_pool_id, idp_identifier: __kw_op84_idp_identifier)
+    __kw_op88_user_pool_id = uninitialized ::String
+    __kw_op88_idp_identifier = uninitialized ::String
+    __client.get_identity_provider_by_identifier(user_pool_id: __kw_op88_user_pool_id, idp_identifier: __kw_op88_idp_identifier)
     __in_get_log_delivery_configuration = uninitialized GetLogDeliveryConfigurationRequest
     __ret_get_log_delivery_configuration : GetLogDeliveryConfigurationResponse = __client.get_log_delivery_configuration(__in_get_log_delivery_configuration)
-    __kw_op85_user_pool_id = uninitialized ::String
-    __client.get_log_delivery_configuration(user_pool_id: __kw_op85_user_pool_id)
+    __kw_op89_user_pool_id = uninitialized ::String
+    __client.get_log_delivery_configuration(user_pool_id: __kw_op89_user_pool_id)
     __in_get_provisioned_limit = uninitialized GetProvisionedLimitRequest
     __ret_get_provisioned_limit : GetProvisionedLimitResponse = __client.get_provisioned_limit(__in_get_provisioned_limit)
-    __kw_op86_limit_definition = uninitialized LimitDefinitionType
-    __client.get_provisioned_limit(limit_definition: __kw_op86_limit_definition)
+    __kw_op90_limit_definition = uninitialized LimitDefinitionType
+    __client.get_provisioned_limit(limit_definition: __kw_op90_limit_definition)
     __in_get_signing_certificate = uninitialized GetSigningCertificateRequest
     __ret_get_signing_certificate : GetSigningCertificateResponse = __client.get_signing_certificate(__in_get_signing_certificate)
-    __kw_op87_user_pool_id = uninitialized ::String
-    __client.get_signing_certificate(user_pool_id: __kw_op87_user_pool_id)
+    __kw_op91_user_pool_id = uninitialized ::String
+    __client.get_signing_certificate(user_pool_id: __kw_op91_user_pool_id)
     __in_get_tokens_from_refresh_token = uninitialized GetTokensFromRefreshTokenRequest
     __ret_get_tokens_from_refresh_token : GetTokensFromRefreshTokenResponse = __client.get_tokens_from_refresh_token(__in_get_tokens_from_refresh_token)
-    __kw_op88_refresh_token = uninitialized ::String
-    __kw_op88_client_id = uninitialized ::String
-    __client.get_tokens_from_refresh_token(refresh_token: __kw_op88_refresh_token, client_id: __kw_op88_client_id)
+    __kw_op92_refresh_token = uninitialized ::String
+    __kw_op92_client_id = uninitialized ::String
+    __client.get_tokens_from_refresh_token(refresh_token: __kw_op92_refresh_token, client_id: __kw_op92_client_id)
     __in_get_ui_customization = uninitialized GetUICustomizationRequest
     __ret_get_ui_customization : GetUICustomizationResponse = __client.get_ui_customization(__in_get_ui_customization)
-    __kw_op89_user_pool_id = uninitialized ::String
-    __client.get_ui_customization(user_pool_id: __kw_op89_user_pool_id)
+    __kw_op93_user_pool_id = uninitialized ::String
+    __client.get_ui_customization(user_pool_id: __kw_op93_user_pool_id)
     __in_get_user = uninitialized GetUserRequest
     __ret_get_user : GetUserResponse = __client.get_user(__in_get_user)
-    __kw_op90_access_token = uninitialized ::String
-    __client.get_user(access_token: __kw_op90_access_token)
+    __kw_op94_access_token = uninitialized ::String
+    __client.get_user(access_token: __kw_op94_access_token)
     __in_get_user_attribute_verification_code = uninitialized GetUserAttributeVerificationCodeRequest
     __ret_get_user_attribute_verification_code : GetUserAttributeVerificationCodeResponse = __client.get_user_attribute_verification_code(__in_get_user_attribute_verification_code)
-    __kw_op91_access_token = uninitialized ::String
-    __kw_op91_attribute_name = uninitialized ::String
-    __client.get_user_attribute_verification_code(access_token: __kw_op91_access_token, attribute_name: __kw_op91_attribute_name)
+    __kw_op95_access_token = uninitialized ::String
+    __kw_op95_attribute_name = uninitialized ::String
+    __client.get_user_attribute_verification_code(access_token: __kw_op95_access_token, attribute_name: __kw_op95_attribute_name)
     __in_get_user_auth_factors = uninitialized GetUserAuthFactorsRequest
     __ret_get_user_auth_factors : GetUserAuthFactorsResponse = __client.get_user_auth_factors(__in_get_user_auth_factors)
-    __kw_op92_access_token = uninitialized ::String
-    __client.get_user_auth_factors(access_token: __kw_op92_access_token)
+    __kw_op96_access_token = uninitialized ::String
+    __client.get_user_auth_factors(access_token: __kw_op96_access_token)
     __in_get_user_pool_client_session_configuration = uninitialized GetUserPoolClientSessionConfigurationRequest
     __ret_get_user_pool_client_session_configuration : GetUserPoolClientSessionConfigurationResponse = __client.get_user_pool_client_session_configuration(__in_get_user_pool_client_session_configuration)
-    __kw_op93_user_pool_id = uninitialized ::String
-    __kw_op93_client_id = uninitialized ::String
-    __client.get_user_pool_client_session_configuration(user_pool_id: __kw_op93_user_pool_id, client_id: __kw_op93_client_id)
+    __kw_op97_user_pool_id = uninitialized ::String
+    __kw_op97_client_id = uninitialized ::String
+    __client.get_user_pool_client_session_configuration(user_pool_id: __kw_op97_user_pool_id, client_id: __kw_op97_client_id)
     __in_get_user_pool_mfa_config = uninitialized GetUserPoolMfaConfigRequest
     __ret_get_user_pool_mfa_config : GetUserPoolMfaConfigResponse = __client.get_user_pool_mfa_config(__in_get_user_pool_mfa_config)
-    __kw_op94_user_pool_id = uninitialized ::String
-    __client.get_user_pool_mfa_config(user_pool_id: __kw_op94_user_pool_id)
+    __kw_op98_user_pool_id = uninitialized ::String
+    __client.get_user_pool_mfa_config(user_pool_id: __kw_op98_user_pool_id)
     __in_get_user_pool_session_configuration = uninitialized GetUserPoolSessionConfigurationRequest
     __ret_get_user_pool_session_configuration : GetUserPoolSessionConfigurationResponse = __client.get_user_pool_session_configuration(__in_get_user_pool_session_configuration)
-    __kw_op95_user_pool_id = uninitialized ::String
-    __client.get_user_pool_session_configuration(user_pool_id: __kw_op95_user_pool_id)
+    __kw_op99_user_pool_id = uninitialized ::String
+    __client.get_user_pool_session_configuration(user_pool_id: __kw_op99_user_pool_id)
     __in_global_sign_out = uninitialized GlobalSignOutRequest
     __ret_global_sign_out : GlobalSignOutResponse = __client.global_sign_out(__in_global_sign_out)
-    __kw_op96_access_token = uninitialized ::String
-    __client.global_sign_out(access_token: __kw_op96_access_token)
+    __kw_op100_access_token = uninitialized ::String
+    __client.global_sign_out(access_token: __kw_op100_access_token)
     __in_initiate_auth = uninitialized InitiateAuthRequest
     __ret_initiate_auth : InitiateAuthResponse = __client.initiate_auth(__in_initiate_auth)
-    __kw_op97_auth_flow = uninitialized (AuthFlowType | ::String)
-    __kw_op97_client_id = uninitialized ::String
-    __client.initiate_auth(auth_flow: __kw_op97_auth_flow, client_id: __kw_op97_client_id)
+    __kw_op101_auth_flow = uninitialized (AuthFlowType | ::String)
+    __kw_op101_client_id = uninitialized ::String
+    __client.initiate_auth(auth_flow: __kw_op101_auth_flow, client_id: __kw_op101_client_id)
     __in_initiate_point_in_time_recovery = uninitialized InitiatePointInTimeRecoveryRequest
     __ret_initiate_point_in_time_recovery : InitiatePointInTimeRecoveryResponse = __client.initiate_point_in_time_recovery(__in_initiate_point_in_time_recovery)
-    __kw_op98_user_pool_id = uninitialized ::String
-    __kw_op98_restore_timestamp = uninitialized ::Time
-    __client.initiate_point_in_time_recovery(user_pool_id: __kw_op98_user_pool_id, restore_timestamp: __kw_op98_restore_timestamp)
+    __kw_op102_user_pool_id = uninitialized ::String
+    __kw_op102_restore_timestamp = uninitialized ::Time
+    __client.initiate_point_in_time_recovery(user_pool_id: __kw_op102_user_pool_id, restore_timestamp: __kw_op102_restore_timestamp)
     __in_list_cimd_policies = uninitialized ListCIMDPoliciesRequest
     __ret_list_cimd_policies : ListCIMDPoliciesResponse = __client.list_cimd_policies(__in_list_cimd_policies)
-    __kw_op99_user_pool_id = uninitialized ::String
-    __client.list_cimd_policies(user_pool_id: __kw_op99_user_pool_id)
+    __kw_op103_user_pool_id = uninitialized ::String
+    __client.list_cimd_policies(user_pool_id: __kw_op103_user_pool_id)
     __client.list_cimd_policies_pages(__in_list_cimd_policies).each { |__page| }
     __client.list_cimd_policies_each_item(__in_list_cimd_policies).each { |__item| }
     __in_list_client_metadata_ur_ls = uninitialized ListClientMetadataURLsRequest
     __ret_list_client_metadata_ur_ls : ListClientMetadataURLsResponse = __client.list_client_metadata_ur_ls(__in_list_client_metadata_ur_ls)
-    __kw_op100_user_pool_id = uninitialized ::String
-    __kw_op100_cimd_policy_id = uninitialized ::String
-    __client.list_client_metadata_ur_ls(user_pool_id: __kw_op100_user_pool_id, cimd_policy_id: __kw_op100_cimd_policy_id)
+    __kw_op104_user_pool_id = uninitialized ::String
+    __kw_op104_cimd_policy_id = uninitialized ::String
+    __client.list_client_metadata_ur_ls(user_pool_id: __kw_op104_user_pool_id, cimd_policy_id: __kw_op104_cimd_policy_id)
     __client.list_client_metadata_ur_ls_pages(__in_list_client_metadata_ur_ls).each { |__page| }
     __client.list_client_metadata_ur_ls_each_item(__in_list_client_metadata_ur_ls).each { |__item| }
     __in_list_devices = uninitialized ListDevicesRequest
     __ret_list_devices : ListDevicesResponse = __client.list_devices(__in_list_devices)
-    __kw_op101_access_token = uninitialized ::String
-    __client.list_devices(access_token: __kw_op101_access_token)
+    __kw_op105_access_token = uninitialized ::String
+    __client.list_devices(access_token: __kw_op105_access_token)
     __in_list_groups = uninitialized ListGroupsRequest
     __ret_list_groups : ListGroupsResponse = __client.list_groups(__in_list_groups)
-    __kw_op102_user_pool_id = uninitialized ::String
-    __client.list_groups(user_pool_id: __kw_op102_user_pool_id)
+    __kw_op106_user_pool_id = uninitialized ::String
+    __client.list_groups(user_pool_id: __kw_op106_user_pool_id)
     __client.list_groups_pages(__in_list_groups).each { |__page| }
     __client.list_groups_each_item(__in_list_groups).each { |__item| }
     __in_list_identity_providers = uninitialized ListIdentityProvidersRequest
     __ret_list_identity_providers : ListIdentityProvidersResponse = __client.list_identity_providers(__in_list_identity_providers)
-    __kw_op103_user_pool_id = uninitialized ::String
-    __client.list_identity_providers(user_pool_id: __kw_op103_user_pool_id)
+    __kw_op107_user_pool_id = uninitialized ::String
+    __client.list_identity_providers(user_pool_id: __kw_op107_user_pool_id)
     __client.list_identity_providers_pages(__in_list_identity_providers).each { |__page| }
     __client.list_identity_providers_each_item(__in_list_identity_providers).each { |__item| }
+    __in_list_managed_login_branding_associations = uninitialized ListManagedLoginBrandingAssociationsRequest
+    __ret_list_managed_login_branding_associations : ListManagedLoginBrandingAssociationsResponse = __client.list_managed_login_branding_associations(__in_list_managed_login_branding_associations)
+    __kw_op108_user_pool_id = uninitialized ::String
+    __kw_op108_managed_login_branding_id = uninitialized ::String
+    __client.list_managed_login_branding_associations(user_pool_id: __kw_op108_user_pool_id, managed_login_branding_id: __kw_op108_managed_login_branding_id)
+    __in_list_managed_login_brandings = uninitialized ListManagedLoginBrandingsRequest
+    __ret_list_managed_login_brandings : ListManagedLoginBrandingsResponse = __client.list_managed_login_brandings(__in_list_managed_login_brandings)
+    __kw_op109_user_pool_id = uninitialized ::String
+    __client.list_managed_login_brandings(user_pool_id: __kw_op109_user_pool_id)
     __in_list_point_in_time_recoveries = uninitialized ListPointInTimeRecoveriesRequest
     __ret_list_point_in_time_recoveries : ListPointInTimeRecoveriesResponse = __client.list_point_in_time_recoveries(__in_list_point_in_time_recoveries)
-    __kw_op104_user_pool_id = uninitialized ::String
-    __client.list_point_in_time_recoveries(user_pool_id: __kw_op104_user_pool_id)
+    __kw_op110_user_pool_id = uninitialized ::String
+    __client.list_point_in_time_recoveries(user_pool_id: __kw_op110_user_pool_id)
     __in_list_resource_servers = uninitialized ListResourceServersRequest
     __ret_list_resource_servers : ListResourceServersResponse = __client.list_resource_servers(__in_list_resource_servers)
-    __kw_op105_user_pool_id = uninitialized ::String
-    __client.list_resource_servers(user_pool_id: __kw_op105_user_pool_id)
+    __kw_op111_user_pool_id = uninitialized ::String
+    __client.list_resource_servers(user_pool_id: __kw_op111_user_pool_id)
     __client.list_resource_servers_pages(__in_list_resource_servers).each { |__page| }
     __client.list_resource_servers_each_item(__in_list_resource_servers).each { |__item| }
     __in_list_tags_for_resource = uninitialized ListTagsForResourceRequest
     __ret_list_tags_for_resource : ListTagsForResourceResponse = __client.list_tags_for_resource(__in_list_tags_for_resource)
-    __kw_op106_resource_arn = uninitialized ::String
-    __client.list_tags_for_resource(resource_arn: __kw_op106_resource_arn)
+    __kw_op112_resource_arn = uninitialized ::String
+    __client.list_tags_for_resource(resource_arn: __kw_op112_resource_arn)
     __in_list_terms = uninitialized ListTermsRequest
     __ret_list_terms : ListTermsResponse = __client.list_terms(__in_list_terms)
-    __kw_op107_user_pool_id = uninitialized ::String
-    __client.list_terms(user_pool_id: __kw_op107_user_pool_id)
+    __kw_op113_user_pool_id = uninitialized ::String
+    __client.list_terms(user_pool_id: __kw_op113_user_pool_id)
+    __in_list_terms_associations = uninitialized ListTermsAssociationsRequest
+    __ret_list_terms_associations : ListTermsAssociationsResponse = __client.list_terms_associations(__in_list_terms_associations)
+    __kw_op114_user_pool_id = uninitialized ::String
+    __kw_op114_terms_id = uninitialized ::String
+    __client.list_terms_associations(user_pool_id: __kw_op114_user_pool_id, terms_id: __kw_op114_terms_id)
     __in_list_user_import_jobs = uninitialized ListUserImportJobsRequest
     __ret_list_user_import_jobs : ListUserImportJobsResponse = __client.list_user_import_jobs(__in_list_user_import_jobs)
-    __kw_op108_user_pool_id = uninitialized ::String
-    __kw_op108_max_results = uninitialized ::Int32
-    __client.list_user_import_jobs(user_pool_id: __kw_op108_user_pool_id, max_results: __kw_op108_max_results)
+    __kw_op115_user_pool_id = uninitialized ::String
+    __kw_op115_max_results = uninitialized ::Int32
+    __client.list_user_import_jobs(user_pool_id: __kw_op115_user_pool_id, max_results: __kw_op115_max_results)
     __in_list_user_pool_clients = uninitialized ListUserPoolClientsRequest
     __ret_list_user_pool_clients : ListUserPoolClientsResponse = __client.list_user_pool_clients(__in_list_user_pool_clients)
-    __kw_op109_user_pool_id = uninitialized ::String
-    __client.list_user_pool_clients(user_pool_id: __kw_op109_user_pool_id)
+    __kw_op116_user_pool_id = uninitialized ::String
+    __client.list_user_pool_clients(user_pool_id: __kw_op116_user_pool_id)
     __client.list_user_pool_clients_pages(__in_list_user_pool_clients).each { |__page| }
     __client.list_user_pool_clients_each_item(__in_list_user_pool_clients).each { |__item| }
     __in_list_user_pool_client_secrets = uninitialized ListUserPoolClientSecretsRequest
     __ret_list_user_pool_client_secrets : ListUserPoolClientSecretsResponse = __client.list_user_pool_client_secrets(__in_list_user_pool_client_secrets)
-    __kw_op110_user_pool_id = uninitialized ::String
-    __kw_op110_client_id = uninitialized ::String
-    __client.list_user_pool_client_secrets(user_pool_id: __kw_op110_user_pool_id, client_id: __kw_op110_client_id)
+    __kw_op117_user_pool_id = uninitialized ::String
+    __kw_op117_client_id = uninitialized ::String
+    __client.list_user_pool_client_secrets(user_pool_id: __kw_op117_user_pool_id, client_id: __kw_op117_client_id)
     __in_list_user_pool_replicas = uninitialized ListUserPoolReplicasRequest
     __ret_list_user_pool_replicas : ListUserPoolReplicasResponse = __client.list_user_pool_replicas(__in_list_user_pool_replicas)
-    __kw_op111_user_pool_id = uninitialized ::String
-    __client.list_user_pool_replicas(user_pool_id: __kw_op111_user_pool_id)
+    __kw_op118_user_pool_id = uninitialized ::String
+    __client.list_user_pool_replicas(user_pool_id: __kw_op118_user_pool_id)
     __in_list_user_pools = uninitialized ListUserPoolsRequest
     __ret_list_user_pools : ListUserPoolsResponse = __client.list_user_pools(__in_list_user_pools)
-    __kw_op112_max_results = uninitialized ::Int32
-    __client.list_user_pools(max_results: __kw_op112_max_results)
+    __kw_op119_max_results = uninitialized ::Int32
+    __client.list_user_pools(max_results: __kw_op119_max_results)
     __client.list_user_pools_pages(__in_list_user_pools).each { |__page| }
     __client.list_user_pools_each_item(__in_list_user_pools).each { |__item| }
     __in_list_users = uninitialized ListUsersRequest
     __ret_list_users : ListUsersResponse = __client.list_users(__in_list_users)
-    __kw_op113_user_pool_id = uninitialized ::String
-    __client.list_users(user_pool_id: __kw_op113_user_pool_id)
+    __kw_op120_user_pool_id = uninitialized ::String
+    __client.list_users(user_pool_id: __kw_op120_user_pool_id)
     __client.list_users_pages(__in_list_users).each { |__page| }
     __client.list_users_each_item(__in_list_users).each { |__item| }
     __in_list_user_sessions = uninitialized ListUserSessionsRequest
     __ret_list_user_sessions : ListUserSessionsResponse = __client.list_user_sessions(__in_list_user_sessions)
-    __kw_op114_access_token = uninitialized ::String
-    __client.list_user_sessions(access_token: __kw_op114_access_token)
+    __kw_op121_access_token = uninitialized ::String
+    __client.list_user_sessions(access_token: __kw_op121_access_token)
     __in_list_users_in_group = uninitialized ListUsersInGroupRequest
     __ret_list_users_in_group : ListUsersInGroupResponse = __client.list_users_in_group(__in_list_users_in_group)
-    __kw_op115_user_pool_id = uninitialized ::String
-    __kw_op115_group_name = uninitialized ::String
-    __client.list_users_in_group(user_pool_id: __kw_op115_user_pool_id, group_name: __kw_op115_group_name)
+    __kw_op122_user_pool_id = uninitialized ::String
+    __kw_op122_group_name = uninitialized ::String
+    __client.list_users_in_group(user_pool_id: __kw_op122_user_pool_id, group_name: __kw_op122_group_name)
     __client.list_users_in_group_pages(__in_list_users_in_group).each { |__page| }
     __client.list_users_in_group_each_item(__in_list_users_in_group).each { |__item| }
     __in_list_web_authn_credentials = uninitialized ListWebAuthnCredentialsRequest
     __ret_list_web_authn_credentials : ListWebAuthnCredentialsResponse = __client.list_web_authn_credentials(__in_list_web_authn_credentials)
-    __kw_op116_access_token = uninitialized ::String
-    __client.list_web_authn_credentials(access_token: __kw_op116_access_token)
+    __kw_op123_access_token = uninitialized ::String
+    __client.list_web_authn_credentials(access_token: __kw_op123_access_token)
     __in_resend_confirmation_code = uninitialized ResendConfirmationCodeRequest
     __ret_resend_confirmation_code : ResendConfirmationCodeResponse = __client.resend_confirmation_code(__in_resend_confirmation_code)
-    __kw_op117_client_id = uninitialized ::String
-    __kw_op117_username = uninitialized ::String
-    __client.resend_confirmation_code(client_id: __kw_op117_client_id, username: __kw_op117_username)
+    __kw_op124_client_id = uninitialized ::String
+    __kw_op124_username = uninitialized ::String
+    __client.resend_confirmation_code(client_id: __kw_op124_client_id, username: __kw_op124_username)
     __in_respond_to_auth_challenge = uninitialized RespondToAuthChallengeRequest
     __ret_respond_to_auth_challenge : RespondToAuthChallengeResponse = __client.respond_to_auth_challenge(__in_respond_to_auth_challenge)
-    __kw_op118_client_id = uninitialized ::String
-    __kw_op118_challenge_name = uninitialized (ChallengeNameType | ::String)
-    __client.respond_to_auth_challenge(client_id: __kw_op118_client_id, challenge_name: __kw_op118_challenge_name)
+    __kw_op125_client_id = uninitialized ::String
+    __kw_op125_challenge_name = uninitialized (ChallengeNameType | ::String)
+    __client.respond_to_auth_challenge(client_id: __kw_op125_client_id, challenge_name: __kw_op125_challenge_name)
     __in_revoke_token = uninitialized RevokeTokenRequest
     __ret_revoke_token : RevokeTokenResponse = __client.revoke_token(__in_revoke_token)
-    __kw_op119_token = uninitialized ::String
-    __kw_op119_client_id = uninitialized ::String
-    __client.revoke_token(token: __kw_op119_token, client_id: __kw_op119_client_id)
+    __kw_op126_token = uninitialized ::String
+    __kw_op126_client_id = uninitialized ::String
+    __client.revoke_token(token: __kw_op126_token, client_id: __kw_op126_client_id)
     __in_revoke_user_session = uninitialized RevokeUserSessionRequest
     __ret_revoke_user_session : RevokeUserSessionResponse = __client.revoke_user_session(__in_revoke_user_session)
-    __kw_op120_access_token = uninitialized ::String
-    __kw_op120_session_id = uninitialized ::String
-    __client.revoke_user_session(access_token: __kw_op120_access_token, session_id: __kw_op120_session_id)
+    __kw_op127_access_token = uninitialized ::String
+    __kw_op127_session_id = uninitialized ::String
+    __client.revoke_user_session(access_token: __kw_op127_access_token, session_id: __kw_op127_session_id)
     __in_set_log_delivery_configuration = uninitialized SetLogDeliveryConfigurationRequest
     __ret_set_log_delivery_configuration : SetLogDeliveryConfigurationResponse = __client.set_log_delivery_configuration(__in_set_log_delivery_configuration)
-    __kw_op121_user_pool_id = uninitialized ::String
-    __kw_op121_log_configurations = uninitialized ::Array(LogConfigurationType)
-    __client.set_log_delivery_configuration(user_pool_id: __kw_op121_user_pool_id, log_configurations: __kw_op121_log_configurations)
+    __kw_op128_user_pool_id = uninitialized ::String
+    __kw_op128_log_configurations = uninitialized ::Array(LogConfigurationType)
+    __client.set_log_delivery_configuration(user_pool_id: __kw_op128_user_pool_id, log_configurations: __kw_op128_log_configurations)
     __in_set_risk_configuration = uninitialized SetRiskConfigurationRequest
     __ret_set_risk_configuration : SetRiskConfigurationResponse = __client.set_risk_configuration(__in_set_risk_configuration)
-    __kw_op122_user_pool_id = uninitialized ::String
-    __client.set_risk_configuration(user_pool_id: __kw_op122_user_pool_id)
+    __kw_op129_user_pool_id = uninitialized ::String
+    __client.set_risk_configuration(user_pool_id: __kw_op129_user_pool_id)
     __in_set_ui_customization = uninitialized SetUICustomizationRequest
     __ret_set_ui_customization : SetUICustomizationResponse = __client.set_ui_customization(__in_set_ui_customization)
-    __kw_op123_user_pool_id = uninitialized ::String
-    __client.set_ui_customization(user_pool_id: __kw_op123_user_pool_id)
+    __kw_op130_user_pool_id = uninitialized ::String
+    __client.set_ui_customization(user_pool_id: __kw_op130_user_pool_id)
     __in_set_user_mfa_preference = uninitialized SetUserMFAPreferenceRequest
     __ret_set_user_mfa_preference : SetUserMFAPreferenceResponse = __client.set_user_mfa_preference(__in_set_user_mfa_preference)
-    __kw_op124_access_token = uninitialized ::String
-    __client.set_user_mfa_preference(access_token: __kw_op124_access_token)
+    __kw_op131_access_token = uninitialized ::String
+    __client.set_user_mfa_preference(access_token: __kw_op131_access_token)
     __in_set_user_pool_client_session_configuration = uninitialized SetUserPoolClientSessionConfigurationRequest
     __ret_set_user_pool_client_session_configuration : SetUserPoolClientSessionConfigurationResponse = __client.set_user_pool_client_session_configuration(__in_set_user_pool_client_session_configuration)
-    __kw_op125_user_pool_id = uninitialized ::String
-    __kw_op125_client_id = uninitialized ::String
-    __kw_op125_sso_session = uninitialized ClientSSOSessionConfigType
-    __client.set_user_pool_client_session_configuration(user_pool_id: __kw_op125_user_pool_id, client_id: __kw_op125_client_id, sso_session: __kw_op125_sso_session)
+    __kw_op132_user_pool_id = uninitialized ::String
+    __kw_op132_client_id = uninitialized ::String
+    __kw_op132_sso_session = uninitialized ClientSSOSessionConfigType
+    __client.set_user_pool_client_session_configuration(user_pool_id: __kw_op132_user_pool_id, client_id: __kw_op132_client_id, sso_session: __kw_op132_sso_session)
     __in_set_user_pool_mfa_config = uninitialized SetUserPoolMfaConfigRequest
     __ret_set_user_pool_mfa_config : SetUserPoolMfaConfigResponse = __client.set_user_pool_mfa_config(__in_set_user_pool_mfa_config)
-    __kw_op126_user_pool_id = uninitialized ::String
-    __client.set_user_pool_mfa_config(user_pool_id: __kw_op126_user_pool_id)
+    __kw_op133_user_pool_id = uninitialized ::String
+    __client.set_user_pool_mfa_config(user_pool_id: __kw_op133_user_pool_id)
     __in_set_user_pool_session_configuration = uninitialized SetUserPoolSessionConfigurationRequest
     __ret_set_user_pool_session_configuration : SetUserPoolSessionConfigurationResponse = __client.set_user_pool_session_configuration(__in_set_user_pool_session_configuration)
-    __kw_op127_user_pool_id = uninitialized ::String
-    __kw_op127_user_session_tracking = uninitialized (UserSessionTrackingType | ::String)
-    __kw_op127_token_session = uninitialized UserPoolTokenSessionConfigType
-    __client.set_user_pool_session_configuration(user_pool_id: __kw_op127_user_pool_id, user_session_tracking: __kw_op127_user_session_tracking, token_session: __kw_op127_token_session)
+    __kw_op134_user_pool_id = uninitialized ::String
+    __kw_op134_user_session_tracking = uninitialized (UserSessionTrackingType | ::String)
+    __kw_op134_token_session = uninitialized UserPoolTokenSessionConfigType
+    __client.set_user_pool_session_configuration(user_pool_id: __kw_op134_user_pool_id, user_session_tracking: __kw_op134_user_session_tracking, token_session: __kw_op134_token_session)
     __in_set_user_settings = uninitialized SetUserSettingsRequest
     __ret_set_user_settings : SetUserSettingsResponse = __client.set_user_settings(__in_set_user_settings)
-    __kw_op128_access_token = uninitialized ::String
-    __kw_op128_mfa_options = uninitialized ::Array(MFAOptionType)
-    __client.set_user_settings(access_token: __kw_op128_access_token, mfa_options: __kw_op128_mfa_options)
+    __kw_op135_access_token = uninitialized ::String
+    __kw_op135_mfa_options = uninitialized ::Array(MFAOptionType)
+    __client.set_user_settings(access_token: __kw_op135_access_token, mfa_options: __kw_op135_mfa_options)
     __in_sign_up = uninitialized SignUpRequest
     __ret_sign_up : SignUpResponse = __client.sign_up(__in_sign_up)
-    __kw_op129_client_id = uninitialized ::String
-    __kw_op129_username = uninitialized ::String
-    __client.sign_up(client_id: __kw_op129_client_id, username: __kw_op129_username)
+    __kw_op136_client_id = uninitialized ::String
+    __kw_op136_username = uninitialized ::String
+    __client.sign_up(client_id: __kw_op136_client_id, username: __kw_op136_username)
     __in_start_point_in_time_recovery = uninitialized StartPointInTimeRecoveryRequest
     __ret_start_point_in_time_recovery : StartPointInTimeRecoveryResponse = __client.start_point_in_time_recovery(__in_start_point_in_time_recovery)
-    __kw_op130_user_pool_id = uninitialized ::String
-    __kw_op130_restore_id = uninitialized ::String
-    __client.start_point_in_time_recovery(user_pool_id: __kw_op130_user_pool_id, restore_id: __kw_op130_restore_id)
+    __kw_op137_user_pool_id = uninitialized ::String
+    __kw_op137_restore_id = uninitialized ::String
+    __client.start_point_in_time_recovery(user_pool_id: __kw_op137_user_pool_id, restore_id: __kw_op137_restore_id)
     __in_start_user_import_job = uninitialized StartUserImportJobRequest
     __ret_start_user_import_job : StartUserImportJobResponse = __client.start_user_import_job(__in_start_user_import_job)
-    __kw_op131_user_pool_id = uninitialized ::String
-    __kw_op131_job_id = uninitialized ::String
-    __client.start_user_import_job(user_pool_id: __kw_op131_user_pool_id, job_id: __kw_op131_job_id)
+    __kw_op138_user_pool_id = uninitialized ::String
+    __kw_op138_job_id = uninitialized ::String
+    __client.start_user_import_job(user_pool_id: __kw_op138_user_pool_id, job_id: __kw_op138_job_id)
     __in_start_web_authn_registration = uninitialized StartWebAuthnRegistrationRequest
     __ret_start_web_authn_registration : StartWebAuthnRegistrationResponse = __client.start_web_authn_registration(__in_start_web_authn_registration)
-    __kw_op132_access_token = uninitialized ::String
-    __client.start_web_authn_registration(access_token: __kw_op132_access_token)
+    __kw_op139_access_token = uninitialized ::String
+    __client.start_web_authn_registration(access_token: __kw_op139_access_token)
     __in_stop_user_import_job = uninitialized StopUserImportJobRequest
     __ret_stop_user_import_job : StopUserImportJobResponse = __client.stop_user_import_job(__in_stop_user_import_job)
-    __kw_op133_user_pool_id = uninitialized ::String
-    __kw_op133_job_id = uninitialized ::String
-    __client.stop_user_import_job(user_pool_id: __kw_op133_user_pool_id, job_id: __kw_op133_job_id)
+    __kw_op140_user_pool_id = uninitialized ::String
+    __kw_op140_job_id = uninitialized ::String
+    __client.stop_user_import_job(user_pool_id: __kw_op140_user_pool_id, job_id: __kw_op140_job_id)
     __in_tag_resource = uninitialized TagResourceRequest
     __ret_tag_resource : TagResourceResponse = __client.tag_resource(__in_tag_resource)
-    __kw_op134_resource_arn = uninitialized ::String
-    __kw_op134_tags = uninitialized ::Hash(::String, ::String)
-    __client.tag_resource(resource_arn: __kw_op134_resource_arn, tags: __kw_op134_tags)
+    __kw_op141_resource_arn = uninitialized ::String
+    __kw_op141_tags = uninitialized ::Hash(::String, ::String)
+    __client.tag_resource(resource_arn: __kw_op141_resource_arn, tags: __kw_op141_tags)
     __in_untag_resource = uninitialized UntagResourceRequest
     __ret_untag_resource : UntagResourceResponse = __client.untag_resource(__in_untag_resource)
-    __kw_op135_resource_arn = uninitialized ::String
-    __kw_op135_tag_keys = uninitialized ::Array(::String)
-    __client.untag_resource(resource_arn: __kw_op135_resource_arn, tag_keys: __kw_op135_tag_keys)
+    __kw_op142_resource_arn = uninitialized ::String
+    __kw_op142_tag_keys = uninitialized ::Array(::String)
+    __client.untag_resource(resource_arn: __kw_op142_resource_arn, tag_keys: __kw_op142_tag_keys)
     __in_update_auth_event_feedback = uninitialized UpdateAuthEventFeedbackRequest
     __ret_update_auth_event_feedback : UpdateAuthEventFeedbackResponse = __client.update_auth_event_feedback(__in_update_auth_event_feedback)
-    __kw_op136_user_pool_id = uninitialized ::String
-    __kw_op136_username = uninitialized ::String
-    __kw_op136_event_id = uninitialized ::String
-    __kw_op136_feedback_token = uninitialized ::String
-    __kw_op136_feedback_value = uninitialized (FeedbackValueType | ::String)
-    __client.update_auth_event_feedback(user_pool_id: __kw_op136_user_pool_id, username: __kw_op136_username, event_id: __kw_op136_event_id, feedback_token: __kw_op136_feedback_token, feedback_value: __kw_op136_feedback_value)
+    __kw_op143_user_pool_id = uninitialized ::String
+    __kw_op143_username = uninitialized ::String
+    __kw_op143_event_id = uninitialized ::String
+    __kw_op143_feedback_token = uninitialized ::String
+    __kw_op143_feedback_value = uninitialized (FeedbackValueType | ::String)
+    __client.update_auth_event_feedback(user_pool_id: __kw_op143_user_pool_id, username: __kw_op143_username, event_id: __kw_op143_event_id, feedback_token: __kw_op143_feedback_token, feedback_value: __kw_op143_feedback_value)
     __in_update_cimd_policy = uninitialized UpdateCIMDPolicyRequest
     __ret_update_cimd_policy : UpdateCIMDPolicyResponse = __client.update_cimd_policy(__in_update_cimd_policy)
-    __kw_op137_user_pool_id = uninitialized ::String
-    __kw_op137_cimd_policy_id = uninitialized ::String
-    __kw_op137_client_id = uninitialized ::String
-    __kw_op137_url_patterns = uninitialized ::Array(::String)
-    __client.update_cimd_policy(user_pool_id: __kw_op137_user_pool_id, cimd_policy_id: __kw_op137_cimd_policy_id, client_id: __kw_op137_client_id, url_patterns: __kw_op137_url_patterns)
+    __kw_op144_user_pool_id = uninitialized ::String
+    __kw_op144_cimd_policy_id = uninitialized ::String
+    __kw_op144_client_id = uninitialized ::String
+    __kw_op144_url_patterns = uninitialized ::Array(::String)
+    __client.update_cimd_policy(user_pool_id: __kw_op144_user_pool_id, cimd_policy_id: __kw_op144_cimd_policy_id, client_id: __kw_op144_client_id, url_patterns: __kw_op144_url_patterns)
     __in_update_client_metadata_url_state = uninitialized UpdateClientMetadataURLStateRequest
     __ret_update_client_metadata_url_state : UpdateClientMetadataURLStateResponse = __client.update_client_metadata_url_state(__in_update_client_metadata_url_state)
-    __kw_op138_user_pool_id = uninitialized ::String
-    __kw_op138_cimd_policy_id = uninitialized ::String
-    __kw_op138_url = uninitialized ::String
-    __kw_op138_action = uninitialized (CIMDCacheActionType | ::String)
-    __client.update_client_metadata_url_state(user_pool_id: __kw_op138_user_pool_id, cimd_policy_id: __kw_op138_cimd_policy_id, url: __kw_op138_url, action: __kw_op138_action)
+    __kw_op145_user_pool_id = uninitialized ::String
+    __kw_op145_cimd_policy_id = uninitialized ::String
+    __kw_op145_url = uninitialized ::String
+    __kw_op145_action = uninitialized (CIMDCacheActionType | ::String)
+    __client.update_client_metadata_url_state(user_pool_id: __kw_op145_user_pool_id, cimd_policy_id: __kw_op145_cimd_policy_id, url: __kw_op145_url, action: __kw_op145_action)
     __in_update_device_status = uninitialized UpdateDeviceStatusRequest
     __ret_update_device_status : UpdateDeviceStatusResponse = __client.update_device_status(__in_update_device_status)
-    __kw_op139_access_token = uninitialized ::String
-    __kw_op139_device_key = uninitialized ::String
-    __client.update_device_status(access_token: __kw_op139_access_token, device_key: __kw_op139_device_key)
+    __kw_op146_access_token = uninitialized ::String
+    __kw_op146_device_key = uninitialized ::String
+    __client.update_device_status(access_token: __kw_op146_access_token, device_key: __kw_op146_device_key)
     __in_update_group = uninitialized UpdateGroupRequest
     __ret_update_group : UpdateGroupResponse = __client.update_group(__in_update_group)
-    __kw_op140_group_name = uninitialized ::String
-    __kw_op140_user_pool_id = uninitialized ::String
-    __client.update_group(group_name: __kw_op140_group_name, user_pool_id: __kw_op140_user_pool_id)
+    __kw_op147_group_name = uninitialized ::String
+    __kw_op147_user_pool_id = uninitialized ::String
+    __client.update_group(group_name: __kw_op147_group_name, user_pool_id: __kw_op147_user_pool_id)
     __in_update_identity_provider = uninitialized UpdateIdentityProviderRequest
     __ret_update_identity_provider : UpdateIdentityProviderResponse = __client.update_identity_provider(__in_update_identity_provider)
-    __kw_op141_user_pool_id = uninitialized ::String
-    __kw_op141_provider_name = uninitialized ::String
-    __client.update_identity_provider(user_pool_id: __kw_op141_user_pool_id, provider_name: __kw_op141_provider_name)
+    __kw_op148_user_pool_id = uninitialized ::String
+    __kw_op148_provider_name = uninitialized ::String
+    __client.update_identity_provider(user_pool_id: __kw_op148_user_pool_id, provider_name: __kw_op148_provider_name)
     __in_update_managed_login_branding = uninitialized UpdateManagedLoginBrandingRequest
     __ret_update_managed_login_branding : UpdateManagedLoginBrandingResponse = __client.update_managed_login_branding(__in_update_managed_login_branding)
     __client.update_managed_login_branding
     __in_update_provisioned_limit = uninitialized UpdateProvisionedLimitRequest
     __ret_update_provisioned_limit : UpdateProvisionedLimitResponse = __client.update_provisioned_limit(__in_update_provisioned_limit)
-    __kw_op143_limit_definition = uninitialized LimitDefinitionType
-    __kw_op143_requested_limit_value = uninitialized ::Int32
-    __client.update_provisioned_limit(limit_definition: __kw_op143_limit_definition, requested_limit_value: __kw_op143_requested_limit_value)
+    __kw_op150_limit_definition = uninitialized LimitDefinitionType
+    __kw_op150_requested_limit_value = uninitialized ::Int32
+    __client.update_provisioned_limit(limit_definition: __kw_op150_limit_definition, requested_limit_value: __kw_op150_requested_limit_value)
     __in_update_resource_server = uninitialized UpdateResourceServerRequest
     __ret_update_resource_server : UpdateResourceServerResponse = __client.update_resource_server(__in_update_resource_server)
-    __kw_op144_user_pool_id = uninitialized ::String
-    __kw_op144_identifier = uninitialized ::String
-    __kw_op144_name = uninitialized ::String
-    __client.update_resource_server(user_pool_id: __kw_op144_user_pool_id, identifier: __kw_op144_identifier, name: __kw_op144_name)
+    __kw_op151_user_pool_id = uninitialized ::String
+    __kw_op151_identifier = uninitialized ::String
+    __kw_op151_name = uninitialized ::String
+    __client.update_resource_server(user_pool_id: __kw_op151_user_pool_id, identifier: __kw_op151_identifier, name: __kw_op151_name)
     __in_update_terms = uninitialized UpdateTermsRequest
     __ret_update_terms : UpdateTermsResponse = __client.update_terms(__in_update_terms)
-    __kw_op145_terms_id = uninitialized ::String
-    __kw_op145_user_pool_id = uninitialized ::String
-    __client.update_terms(terms_id: __kw_op145_terms_id, user_pool_id: __kw_op145_user_pool_id)
+    __kw_op152_terms_id = uninitialized ::String
+    __kw_op152_user_pool_id = uninitialized ::String
+    __client.update_terms(terms_id: __kw_op152_terms_id, user_pool_id: __kw_op152_user_pool_id)
     __in_update_user_attributes = uninitialized UpdateUserAttributesRequest
     __ret_update_user_attributes : UpdateUserAttributesResponse = __client.update_user_attributes(__in_update_user_attributes)
-    __kw_op146_user_attributes = uninitialized ::Array(AttributeType)
-    __kw_op146_access_token = uninitialized ::String
-    __client.update_user_attributes(user_attributes: __kw_op146_user_attributes, access_token: __kw_op146_access_token)
+    __kw_op153_user_attributes = uninitialized ::Array(AttributeType)
+    __kw_op153_access_token = uninitialized ::String
+    __client.update_user_attributes(user_attributes: __kw_op153_user_attributes, access_token: __kw_op153_access_token)
     __in_update_user_pool = uninitialized UpdateUserPoolRequest
     __ret_update_user_pool : UpdateUserPoolResponse = __client.update_user_pool(__in_update_user_pool)
-    __kw_op147_user_pool_id = uninitialized ::String
-    __client.update_user_pool(user_pool_id: __kw_op147_user_pool_id)
+    __kw_op154_user_pool_id = uninitialized ::String
+    __client.update_user_pool(user_pool_id: __kw_op154_user_pool_id)
     __in_update_user_pool_client = uninitialized UpdateUserPoolClientRequest
     __ret_update_user_pool_client : UpdateUserPoolClientResponse = __client.update_user_pool_client(__in_update_user_pool_client)
-    __kw_op148_user_pool_id = uninitialized ::String
-    __kw_op148_client_id = uninitialized ::String
-    __client.update_user_pool_client(user_pool_id: __kw_op148_user_pool_id, client_id: __kw_op148_client_id)
+    __kw_op155_user_pool_id = uninitialized ::String
+    __kw_op155_client_id = uninitialized ::String
+    __client.update_user_pool_client(user_pool_id: __kw_op155_user_pool_id, client_id: __kw_op155_client_id)
     __in_update_user_pool_domain = uninitialized UpdateUserPoolDomainRequest
     __ret_update_user_pool_domain : UpdateUserPoolDomainResponse = __client.update_user_pool_domain(__in_update_user_pool_domain)
-    __kw_op149_domain = uninitialized ::String
-    __kw_op149_user_pool_id = uninitialized ::String
-    __client.update_user_pool_domain(domain: __kw_op149_domain, user_pool_id: __kw_op149_user_pool_id)
+    __kw_op156_domain = uninitialized ::String
+    __kw_op156_user_pool_id = uninitialized ::String
+    __client.update_user_pool_domain(domain: __kw_op156_domain, user_pool_id: __kw_op156_user_pool_id)
     __in_update_user_pool_replica = uninitialized UpdateUserPoolReplicaRequest
     __ret_update_user_pool_replica : UpdateUserPoolReplicaResponse = __client.update_user_pool_replica(__in_update_user_pool_replica)
-    __kw_op150_user_pool_id = uninitialized ::String
-    __kw_op150_region_name = uninitialized ::String
-    __kw_op150_status = uninitialized (UpdateReplicaStatusType | ::String)
-    __client.update_user_pool_replica(user_pool_id: __kw_op150_user_pool_id, region_name: __kw_op150_region_name, status: __kw_op150_status)
+    __kw_op157_user_pool_id = uninitialized ::String
+    __kw_op157_region_name = uninitialized ::String
+    __kw_op157_status = uninitialized (UpdateReplicaStatusType | ::String)
+    __client.update_user_pool_replica(user_pool_id: __kw_op157_user_pool_id, region_name: __kw_op157_region_name, status: __kw_op157_status)
     __in_verify_software_token = uninitialized VerifySoftwareTokenRequest
     __ret_verify_software_token : VerifySoftwareTokenResponse = __client.verify_software_token(__in_verify_software_token)
-    __kw_op151_user_code = uninitialized ::String
-    __client.verify_software_token(user_code: __kw_op151_user_code)
+    __kw_op158_user_code = uninitialized ::String
+    __client.verify_software_token(user_code: __kw_op158_user_code)
     __in_verify_user_attribute = uninitialized VerifyUserAttributeRequest
     __ret_verify_user_attribute : VerifyUserAttributeResponse = __client.verify_user_attribute(__in_verify_user_attribute)
-    __kw_op152_access_token = uninitialized ::String
-    __kw_op152_attribute_name = uninitialized ::String
-    __kw_op152_code = uninitialized ::String
-    __client.verify_user_attribute(access_token: __kw_op152_access_token, attribute_name: __kw_op152_attribute_name, code: __kw_op152_code)
+    __kw_op159_access_token = uninitialized ::String
+    __kw_op159_attribute_name = uninitialized ::String
+    __kw_op159_code = uninitialized ::String
+    __client.verify_user_attribute(access_token: __kw_op159_access_token, attribute_name: __kw_op159_attribute_name, code: __kw_op159_code)
   end
 end

@@ -27,6 +27,12 @@ module AWS::Account
     private THROTTLING_ERRORS_GETCONTACTINFORMATION         = ::Set(::String){"TooManyRequestsException"}
     private RETRYABLE_ERRORS_PUTCONTACTINFORMATION          = ::Set(::String){"InternalServerException", "TooManyRequestsException"}
     private THROTTLING_ERRORS_PUTCONTACTINFORMATION         = ::Set(::String){"TooManyRequestsException"}
+    private RETRYABLE_ERRORS_DELETEMPACONFIGURATION         = ::Set(::String){"InternalServerException", "TooManyRequestsException"}
+    private THROTTLING_ERRORS_DELETEMPACONFIGURATION        = ::Set(::String){"TooManyRequestsException"}
+    private RETRYABLE_ERRORS_GETMPACONFIGURATION            = ::Set(::String){"InternalServerException", "TooManyRequestsException"}
+    private THROTTLING_ERRORS_GETMPACONFIGURATION           = ::Set(::String){"TooManyRequestsException"}
+    private RETRYABLE_ERRORS_PUTMPACONFIGURATION            = ::Set(::String){"InternalServerException", "TooManyRequestsException"}
+    private THROTTLING_ERRORS_PUTMPACONFIGURATION           = ::Set(::String){"TooManyRequestsException"}
     private RETRYABLE_ERRORS_SENDPHONENUMBERVERIFICATION    = ::Set(::String){"InternalServerException", "TooManyRequestsException"}
     private THROTTLING_ERRORS_SENDPHONENUMBERVERIFICATION   = ::Set(::String){"TooManyRequestsException"}
     private RETRYABLE_ERRORS_VERIFYPHONENUMBER              = ::Set(::String){"InternalServerException", "TooManyRequestsException"}
@@ -149,6 +155,9 @@ module AWS::Account
     # Updates the primary contact information of an Amazon Web Services
     # account.
     #
+    # Changing the phone number doesn't send a verification code. To verify
+    # the new phone number, call SendPhoneNumberVerification.
+    #
     # For complete details about how to use the primary contact operations,
     # see [Update the primary contact for your Amazon Web Services
     # account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-contact-primary.html).
@@ -157,9 +166,52 @@ module AWS::Account
       errors: [AccessDeniedException, InternalServerException, TooManyRequestsException, ValidationException],
       traits: {response_contains_sensitive: true, retryable_error_codes: RETRYABLE_ERRORS_PUTCONTACTINFORMATION, throttling_error_codes: THROTTLING_ERRORS_PUTCONTACTINFORMATION}
 
-    # Sends a one-time passcode to the phone number in the primary contact
-    # information of an Amazon Web Services account. Use VerifyPhoneNumber
-    # to submit the passcode and complete the verification.
+    # Removes multi-party approval from the calling management account. This
+    # operation starts an approval session for the currently associated team
+    # and returns an HTTP 202 response. Multi-party approval stays in effect
+    # for your account until the team approves the session.
+    rest_operation delete_mpa_configuration, "DeleteMpaConfiguration", ::AWS::Account::DeleteMpaConfigurationRequest, ::AWS::Account::DeleteMpaConfigurationResponse, "POST", "/deleteMpaConfiguration",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, TooManyRequestsException, ValidationException],
+      traits: {response_contains_sensitive: true, retryable_error_codes: RETRYABLE_ERRORS_DELETEMPACONFIGURATION, throttling_error_codes: THROTTLING_ERRORS_DELETEMPACONFIGURATION},
+      idempotency_token: true
+
+    # Returns the multi-party approval configuration of the calling account,
+    # which must be the management account of an organization. A call from
+    # any other account returns an `AccessDeniedException`.
+    rest_operation get_mpa_configuration, "GetMpaConfiguration", ::AWS::Account::GetMpaConfigurationRequest, ::AWS::Account::GetMpaConfigurationResponse, "POST", "/getMpaConfiguration",
+      errors: [AccessDeniedException, InternalServerException, TooManyRequestsException],
+      traits: {retryable_error_codes: RETRYABLE_ERRORS_GETMPACONFIGURATION, throttling_error_codes: THROTTLING_ERRORS_GETMPACONFIGURATION}
+
+    # Enables multi-party approval for the calling management account, or
+    # changes its approval team. The operation starts the required approval
+    # sessions and returns an HTTP 202 response. The change takes effect
+    # only after every session is approved.
+    #
+    # To enable multi-party approval, the new team must approve. To change
+    # the team, both the new team and the currently associated team must
+    # approve.
+    #
+    # Each approval session lasts 24 hours. If a session is rejected or
+    # expires, the configuration doesn't change. The account can have only
+    # one pending configuration request at a time.
+    #
+    # When multi-party approval isn't yet enabled, the request must come
+    # from the root user of the management account.
+    rest_operation put_mpa_configuration, "PutMpaConfiguration", ::AWS::Account::PutMpaConfigurationRequest, ::AWS::Account::PutMpaConfigurationResponse, "POST", "/putMpaConfiguration",
+      body: input.to_json, content_type: "application/json",
+      errors: [AccessDeniedException, ConflictException, InternalServerException, TooManyRequestsException, ValidationException],
+      traits: {response_contains_sensitive: true, retryable_error_codes: RETRYABLE_ERRORS_PUTMPACONFIGURATION, throttling_error_codes: THROTTLING_ERRORS_PUTMPACONFIGURATION},
+      idempotency_token: true
+
+    # Sends a one-time passcode (OTP) by SMS to the primary contact phone
+    # number that is currently associated with the specified Amazon Web
+    # Services account, to begin verifying that phone number. You do not
+    # supply a phone number in the request; the operation uses the number
+    # currently on file for the account. To use this operation, you must
+    # have the `account:SendPhoneNumberVerification` IAM permission. After
+    # the code is delivered, call VerifyPhoneNumber with that code to
+    # complete verification.
     #
     # For complete details about how to use the primary contact operations,
     # see [Update the primary contact for your Amazon Web Services
@@ -169,9 +221,18 @@ module AWS::Account
       errors: [AccessDeniedException, ConflictException, InternalServerException, ResourceNotFoundException, TooManyRequestsException, ValidationException],
       traits: {response_contains_sensitive: true, retryable_error_codes: RETRYABLE_ERRORS_SENDPHONENUMBERVERIFICATION, throttling_error_codes: THROTTLING_ERRORS_SENDPHONENUMBERVERIFICATION}
 
-    # Verifies the phone number in the primary contact information of an
-    # Amazon Web Services account by submitting the one-time passcode that
-    # SendPhoneNumberVerification sent to that phone number.
+    # Completes verification of the primary contact phone number for the
+    # specified Amazon Web Services account by submitting the one-time
+    # passcode (OTP) that was delivered by SendPhoneNumberVerification. You
+    # do not supply a phone number in the request; the operation verifies
+    # the number that the code was sent to. To use this operation, you must
+    # have the `account:VerifyPhoneNumber` IAM permission.
+    #
+    # If the primary contact phone number changes after you call
+    # SendPhoneNumberVerification, this operation returns a
+    # `ConflictException`. Call SendPhoneNumberVerification again to send a
+    # code to the current phone number. If the code is incorrect or has
+    # expired, request a new code and try again.
     #
     # For complete details about how to use the primary contact operations,
     # see [Update the primary contact for your Amazon Web Services
@@ -196,9 +257,8 @@ module AWS::Account
       traits: {response_contains_sensitive: true, retryable_error_codes: RETRYABLE_ERRORS_GETPRIMARYEMAIL, throttling_error_codes: THROTTLING_ERRORS_GETPRIMARYEMAIL}
 
     # Retrieves the status of the most recent primary email update for the
-    # specified account. For complete details about how to update the
-    # primary email address, see [Update the primary email address for your
-    # AWS
+    # specified account. For more information about updating the primary
+    # email address, see [Update the primary email address for your AWS
     # account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-update-root-user-email.html).
     rest_operation get_primary_email_update_status, "GetPrimaryEmailUpdateStatus", ::AWS::Account::GetPrimaryEmailUpdateStatusRequest, ::AWS::Account::GetPrimaryEmailUpdateStatusResponse, "POST", "/getPrimaryEmailUpdateStatus",
       body: input.to_json, content_type: "application/json",
@@ -265,6 +325,9 @@ module AWS::Account
       {name: :get_gov_cloud_account_information, input: GetGovCloudAccountInformationRequest, output: GetGovCloudAccountInformationResponse, kind: :request},
       {name: :get_contact_information, input: GetContactInformationRequest, output: GetContactInformationResponse, kind: :request},
       {name: :put_contact_information, input: PutContactInformationRequest, output: Nil, kind: :request},
+      {name: :delete_mpa_configuration, input: DeleteMpaConfigurationRequest, output: DeleteMpaConfigurationResponse, kind: :request},
+      {name: :get_mpa_configuration, input: GetMpaConfigurationRequest, output: GetMpaConfigurationResponse, kind: :request},
+      {name: :put_mpa_configuration, input: PutMpaConfigurationRequest, output: PutMpaConfigurationResponse, kind: :request},
       {name: :send_phone_number_verification, input: SendPhoneNumberVerificationRequest, output: SendPhoneNumberVerificationResponse, kind: :request},
       {name: :verify_phone_number, input: VerifyPhoneNumberRequest, output: VerifyPhoneNumberResponse, kind: :request},
       {name: :accept_primary_email_update, input: AcceptPrimaryEmailUpdateRequest, output: AcceptPrimaryEmailUpdateResponse, kind: :request},

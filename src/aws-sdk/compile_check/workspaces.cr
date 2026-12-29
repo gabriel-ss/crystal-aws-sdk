@@ -491,102 +491,106 @@ module AWS::WorkSpaces
     __kw_op104_resource_id = uninitialized ::String
     __kw_op104_workspace_creation_properties = uninitialized WorkspaceCreationProperties
     __client.modify_workspace_creation_properties(resource_id: __kw_op104_resource_id, workspace_creation_properties: __kw_op104_workspace_creation_properties)
+    __in_modify_workspace_iam_properties = uninitialized ModifyWorkspaceIamPropertiesRequest
+    __ret_modify_workspace_iam_properties : ModifyWorkspaceIamPropertiesResponse = __client.modify_workspace_iam_properties(__in_modify_workspace_iam_properties)
+    __kw_op105_resource_id = uninitialized ::String
+    __client.modify_workspace_iam_properties(resource_id: __kw_op105_resource_id)
     __in_modify_workspace_properties = uninitialized ModifyWorkspacePropertiesRequest
     __ret_modify_workspace_properties : ModifyWorkspacePropertiesResponse = __client.modify_workspace_properties(__in_modify_workspace_properties)
-    __kw_op105_workspace_id = uninitialized ::String
-    __client.modify_workspace_properties(workspace_id: __kw_op105_workspace_id)
+    __kw_op106_workspace_id = uninitialized ::String
+    __client.modify_workspace_properties(workspace_id: __kw_op106_workspace_id)
     __in_modify_workspace_state = uninitialized ModifyWorkspaceStateRequest
     __ret_modify_workspace_state : ModifyWorkspaceStateResponse = __client.modify_workspace_state(__in_modify_workspace_state)
-    __kw_op106_workspace_id = uninitialized ::String
-    __kw_op106_workspace_state = uninitialized (TargetWorkspaceState | ::String)
-    __client.modify_workspace_state(workspace_id: __kw_op106_workspace_id, workspace_state: __kw_op106_workspace_state)
+    __kw_op107_workspace_id = uninitialized ::String
+    __kw_op107_workspace_state = uninitialized (TargetWorkspaceState | ::String)
+    __client.modify_workspace_state(workspace_id: __kw_op107_workspace_id, workspace_state: __kw_op107_workspace_state)
     __in_reboot_workspaces = uninitialized RebootWorkspacesRequest
     __ret_reboot_workspaces : RebootWorkspacesResponse = __client.reboot_workspaces(__in_reboot_workspaces)
-    __kw_op107_reboot_workspace_requests = uninitialized ::Array(RebootRequest)
-    __client.reboot_workspaces(reboot_workspace_requests: __kw_op107_reboot_workspace_requests)
+    __kw_op108_reboot_workspace_requests = uninitialized ::Array(RebootRequest)
+    __client.reboot_workspaces(reboot_workspace_requests: __kw_op108_reboot_workspace_requests)
     __in_rebuild_workspaces = uninitialized RebuildWorkspacesRequest
     __ret_rebuild_workspaces : RebuildWorkspacesResponse = __client.rebuild_workspaces(__in_rebuild_workspaces)
-    __kw_op108_rebuild_workspace_requests = uninitialized ::Array(RebuildRequest)
-    __client.rebuild_workspaces(rebuild_workspace_requests: __kw_op108_rebuild_workspace_requests)
+    __kw_op109_rebuild_workspace_requests = uninitialized ::Array(RebuildRequest)
+    __client.rebuild_workspaces(rebuild_workspace_requests: __kw_op109_rebuild_workspace_requests)
     __in_register_workspace_directory = uninitialized RegisterWorkspaceDirectoryRequest
     __ret_register_workspace_directory : RegisterWorkspaceDirectoryResponse = __client.register_workspace_directory(__in_register_workspace_directory)
     __client.register_workspace_directory
     __in_reject_account_link_invitation = uninitialized RejectAccountLinkInvitationRequest
     __ret_reject_account_link_invitation : RejectAccountLinkInvitationResponse = __client.reject_account_link_invitation(__in_reject_account_link_invitation)
-    __kw_op110_link_id = uninitialized ::String
-    __client.reject_account_link_invitation(link_id: __kw_op110_link_id)
+    __kw_op111_link_id = uninitialized ::String
+    __client.reject_account_link_invitation(link_id: __kw_op111_link_id)
     __in_restore_workspace = uninitialized RestoreWorkspaceRequest
     __ret_restore_workspace : RestoreWorkspaceResponse = __client.restore_workspace(__in_restore_workspace)
-    __kw_op111_workspace_id = uninitialized ::String
-    __client.restore_workspace(workspace_id: __kw_op111_workspace_id)
+    __kw_op112_workspace_id = uninitialized ::String
+    __client.restore_workspace(workspace_id: __kw_op112_workspace_id)
     __in_revoke_ip_rules = uninitialized RevokeIpRulesRequest
     __ret_revoke_ip_rules : RevokeIpRulesResponse = __client.revoke_ip_rules(__in_revoke_ip_rules)
-    __kw_op112_group_id = uninitialized ::String
-    __kw_op112_user_rules = uninitialized ::Array(::String)
-    __client.revoke_ip_rules(group_id: __kw_op112_group_id, user_rules: __kw_op112_user_rules)
+    __kw_op113_group_id = uninitialized ::String
+    __kw_op113_user_rules = uninitialized ::Array(::String)
+    __client.revoke_ip_rules(group_id: __kw_op113_group_id, user_rules: __kw_op113_user_rules)
     __in_start_agentic_account_setup = uninitialized StartAgenticAccountSetupRequest
     __ret_start_agentic_account_setup : StartAgenticAccountSetupResponse = __client.start_agentic_account_setup(__in_start_agentic_account_setup)
     __client.start_agentic_account_setup
     __in_start_workspaces = uninitialized StartWorkspacesRequest
     __ret_start_workspaces : StartWorkspacesResponse = __client.start_workspaces(__in_start_workspaces)
-    __kw_op114_start_workspace_requests = uninitialized ::Array(StartRequest)
-    __client.start_workspaces(start_workspace_requests: __kw_op114_start_workspace_requests)
+    __kw_op115_start_workspace_requests = uninitialized ::Array(StartRequest)
+    __client.start_workspaces(start_workspace_requests: __kw_op115_start_workspace_requests)
     __in_start_workspaces_pool = uninitialized StartWorkspacesPoolRequest
     __ret_start_workspaces_pool : StartWorkspacesPoolResponse = __client.start_workspaces_pool(__in_start_workspaces_pool)
-    __kw_op115_pool_id = uninitialized ::String
-    __client.start_workspaces_pool(pool_id: __kw_op115_pool_id)
+    __kw_op116_pool_id = uninitialized ::String
+    __client.start_workspaces_pool(pool_id: __kw_op116_pool_id)
     __in_stop_workspaces = uninitialized StopWorkspacesRequest
     __ret_stop_workspaces : StopWorkspacesResponse = __client.stop_workspaces(__in_stop_workspaces)
-    __kw_op116_stop_workspace_requests = uninitialized ::Array(StopRequest)
-    __client.stop_workspaces(stop_workspace_requests: __kw_op116_stop_workspace_requests)
+    __kw_op117_stop_workspace_requests = uninitialized ::Array(StopRequest)
+    __client.stop_workspaces(stop_workspace_requests: __kw_op117_stop_workspace_requests)
     __in_stop_workspaces_pool = uninitialized StopWorkspacesPoolRequest
     __ret_stop_workspaces_pool : StopWorkspacesPoolResponse = __client.stop_workspaces_pool(__in_stop_workspaces_pool)
-    __kw_op117_pool_id = uninitialized ::String
-    __client.stop_workspaces_pool(pool_id: __kw_op117_pool_id)
+    __kw_op118_pool_id = uninitialized ::String
+    __client.stop_workspaces_pool(pool_id: __kw_op118_pool_id)
     __in_terminate_workspaces = uninitialized TerminateWorkspacesRequest
     __ret_terminate_workspaces : TerminateWorkspacesResponse = __client.terminate_workspaces(__in_terminate_workspaces)
-    __kw_op118_terminate_workspace_requests = uninitialized ::Array(TerminateRequest)
-    __client.terminate_workspaces(terminate_workspace_requests: __kw_op118_terminate_workspace_requests)
+    __kw_op119_terminate_workspace_requests = uninitialized ::Array(TerminateRequest)
+    __client.terminate_workspaces(terminate_workspace_requests: __kw_op119_terminate_workspace_requests)
     __in_terminate_workspaces_pool = uninitialized TerminateWorkspacesPoolRequest
     __ret_terminate_workspaces_pool : TerminateWorkspacesPoolResponse = __client.terminate_workspaces_pool(__in_terminate_workspaces_pool)
-    __kw_op119_pool_id = uninitialized ::String
-    __client.terminate_workspaces_pool(pool_id: __kw_op119_pool_id)
+    __kw_op120_pool_id = uninitialized ::String
+    __client.terminate_workspaces_pool(pool_id: __kw_op120_pool_id)
     __in_terminate_workspaces_pool_session = uninitialized TerminateWorkspacesPoolSessionRequest
     __ret_terminate_workspaces_pool_session : TerminateWorkspacesPoolSessionResponse = __client.terminate_workspaces_pool_session(__in_terminate_workspaces_pool_session)
-    __kw_op120_session_id = uninitialized ::String
-    __client.terminate_workspaces_pool_session(session_id: __kw_op120_session_id)
+    __kw_op121_session_id = uninitialized ::String
+    __client.terminate_workspaces_pool_session(session_id: __kw_op121_session_id)
     __in_update_agentic_connector_activation_status = uninitialized UpdateAgenticConnectorActivationStatusRequest
     __ret_update_agentic_connector_activation_status : UpdateAgenticConnectorActivationStatusResponse = __client.update_agentic_connector_activation_status(__in_update_agentic_connector_activation_status)
-    __kw_op121_agentic_connector_id = uninitialized ::String
-    __kw_op121_activation_status = uninitialized (AgenticConnectorTargetActivationStatus | ::String)
-    __client.update_agentic_connector_activation_status(agentic_connector_id: __kw_op121_agentic_connector_id, activation_status: __kw_op121_activation_status)
+    __kw_op122_agentic_connector_id = uninitialized ::String
+    __kw_op122_activation_status = uninitialized (AgenticConnectorTargetActivationStatus | ::String)
+    __client.update_agentic_connector_activation_status(agentic_connector_id: __kw_op122_agentic_connector_id, activation_status: __kw_op122_activation_status)
     __in_update_connect_client_add_in = uninitialized UpdateConnectClientAddInRequest
     __ret_update_connect_client_add_in : UpdateConnectClientAddInResponse = __client.update_connect_client_add_in(__in_update_connect_client_add_in)
-    __kw_op122_add_in_id = uninitialized ::String
-    __kw_op122_resource_id = uninitialized ::String
-    __client.update_connect_client_add_in(add_in_id: __kw_op122_add_in_id, resource_id: __kw_op122_resource_id)
+    __kw_op123_add_in_id = uninitialized ::String
+    __kw_op123_resource_id = uninitialized ::String
+    __client.update_connect_client_add_in(add_in_id: __kw_op123_add_in_id, resource_id: __kw_op123_resource_id)
     __in_update_connection_alias_permission = uninitialized UpdateConnectionAliasPermissionRequest
     __ret_update_connection_alias_permission : UpdateConnectionAliasPermissionResponse = __client.update_connection_alias_permission(__in_update_connection_alias_permission)
-    __kw_op123_alias_id = uninitialized ::String
-    __kw_op123_connection_alias_permission = uninitialized ConnectionAliasPermission
-    __client.update_connection_alias_permission(alias_id: __kw_op123_alias_id, connection_alias_permission: __kw_op123_connection_alias_permission)
+    __kw_op124_alias_id = uninitialized ::String
+    __kw_op124_connection_alias_permission = uninitialized ConnectionAliasPermission
+    __client.update_connection_alias_permission(alias_id: __kw_op124_alias_id, connection_alias_permission: __kw_op124_connection_alias_permission)
     __in_update_rules_of_ip_group = uninitialized UpdateRulesOfIpGroupRequest
     __ret_update_rules_of_ip_group : UpdateRulesOfIpGroupResponse = __client.update_rules_of_ip_group(__in_update_rules_of_ip_group)
-    __kw_op124_group_id = uninitialized ::String
-    __kw_op124_user_rules = uninitialized ::Array(IpRuleItem)
-    __client.update_rules_of_ip_group(group_id: __kw_op124_group_id, user_rules: __kw_op124_user_rules)
+    __kw_op125_group_id = uninitialized ::String
+    __kw_op125_user_rules = uninitialized ::Array(IpRuleItem)
+    __client.update_rules_of_ip_group(group_id: __kw_op125_group_id, user_rules: __kw_op125_user_rules)
     __in_update_workspace_bundle = uninitialized UpdateWorkspaceBundleRequest
     __ret_update_workspace_bundle : UpdateWorkspaceBundleResponse = __client.update_workspace_bundle(__in_update_workspace_bundle)
     __client.update_workspace_bundle
     __in_update_workspace_image_permission = uninitialized UpdateWorkspaceImagePermissionRequest
     __ret_update_workspace_image_permission : UpdateWorkspaceImagePermissionResponse = __client.update_workspace_image_permission(__in_update_workspace_image_permission)
-    __kw_op126_image_id = uninitialized ::String
-    __kw_op126_allow_copy_image = uninitialized ::Bool
-    __kw_op126_shared_account_id = uninitialized ::String
-    __client.update_workspace_image_permission(image_id: __kw_op126_image_id, allow_copy_image: __kw_op126_allow_copy_image, shared_account_id: __kw_op126_shared_account_id)
+    __kw_op127_image_id = uninitialized ::String
+    __kw_op127_allow_copy_image = uninitialized ::Bool
+    __kw_op127_shared_account_id = uninitialized ::String
+    __client.update_workspace_image_permission(image_id: __kw_op127_image_id, allow_copy_image: __kw_op127_allow_copy_image, shared_account_id: __kw_op127_shared_account_id)
     __in_update_workspaces_pool = uninitialized UpdateWorkspacesPoolRequest
     __ret_update_workspaces_pool : UpdateWorkspacesPoolResponse = __client.update_workspaces_pool(__in_update_workspaces_pool)
-    __kw_op127_pool_id = uninitialized ::String
-    __client.update_workspaces_pool(pool_id: __kw_op127_pool_id)
+    __kw_op128_pool_id = uninitialized ::String
+    __client.update_workspaces_pool(pool_id: __kw_op128_pool_id)
   end
 end
