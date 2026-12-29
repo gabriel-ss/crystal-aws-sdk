@@ -22,3 +22,4 @@
 # (`Client.stub_<op>`, `Client.<op>_calls`, `Client.reset_stubs`) for
 # already-required service.
 require "./aws-sdk/core/*"
+require "./aws-sdk/models_version"

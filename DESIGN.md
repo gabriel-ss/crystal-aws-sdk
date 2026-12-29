@@ -15,6 +15,7 @@ The SDK has two main parts. The **generator** translates AWS service models into
 - [Streaming and checksums](#streaming-and-checksums)
 - [Service customizations](#service-customizations)
 - [Testing and compatibility evidence](#testing-and-compatibility-evidence)
+- [Model refreshes and releases](#model-refreshes-and-releases)
 - [Compilation cost and extension boundaries](#compilation-cost-and-extension-boundaries)
 
 ## Repository boundaries
@@ -408,6 +409,16 @@ Specs stub HTTP with [`StubHTTP`](spec/support/stub_http.cr), which replaces the
 The test macro adds class-wide stubs to real client classes and records typed calls. Unstubbed operations fail by default in an application's test build; the SDK's own [spec helper](spec/spec_helper.cr) explicitly permits fallthrough because its suite mixes stubs with wire-path tests. It also resets registered stubs between examples.
 
 Stubs intercept operation dispatch, so a passing stub test is not evidence that serialization, signing, or transport works. It is evidence about code using the client, including paginator, waiter, and transfer orchestration. Event streams have an in-memory iterator constructor that can interleave events and exceptions without constructing binary frames.
+
+## Model refreshes and releases
+
+The services are generated from the `api-models-aws` submodule, pinned to one upstream commit (`AWS::MODELS_COMMIT`). A [weekly workflow](.github/workflows/refresh-models.yml) runs [`scripts/refresh_models.sh`](scripts/refresh_models.sh), which moves the submodule to upstream's latest commit, regenerates, bumps the patch version and saves the release notes as a draft release. Once CI and a compile check of the changed services pass, the workflow pushes the result to `main`, which releases that version; nobody has to review it. When something fails, it opens a pull request instead.
+
+Model refreshes are always patch releases, as in the AWS SDKs for Java and Python. The notes' "Removed or changed" section lists the changes that `smithy diff` reports as backward-incompatible and that also change the generated Crystal API, such as removed operations, members or enum values, changed member types, and newly required members. Wire-only changes, which a regenerated client follows, aren't listed.
+
+Changes to the runtime or the generator are minor releases: write the notes in a draft GitHub release named `v<version>`, then commit the new version in `shard.yml`, the only place it is written. The refresh refuses to run while `src/` has changes since the last release, because its notes wouldn't mention them.
+
+A release commit changes only `shard.yml`, and its message is the version. Once CI passes on `main`, its [`release` job](.github/workflows/ci.yml) publishes the version's draft release, which creates the `v<version>` tag. Without a draft, or with an empty one, nothing is released.
 
 ## Compilation cost and extension boundaries
 

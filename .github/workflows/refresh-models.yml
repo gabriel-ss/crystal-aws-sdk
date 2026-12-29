@@ -1,0 +1,134 @@
+# Weekly: moves api-models-aws to upstream's latest commit, regenerates
+# the SDK and bumps the patch version (scripts/refresh_models.sh). Once CI
+# and a compile check of the changed services pass, the result goes to
+# main, where ci.yml publishes the release. The release notes wait in a
+# draft release until then. When anything fails, a pull request is opened
+# instead.
+#
+# Pushes made with GITHUB_TOKEN don't trigger workflows, so ci.yml is
+# dispatched explicitly, for the branch and then for main.
+name: Refresh models
+
+on:
+  schedule:
+    # Mondays; upstream publishes model updates on weekdays.
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-models
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+env:
+  CRYSTAL_VERSION: "1.22.3"
+  BRANCH: automation/refresh-models
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ env.CRYSTAL_VERSION }}
+      # The Smithy CLI the script pins (for `smithy diff`).
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/smithy-cli
+          key: smithy-cli-${{ hashFiles('scripts/refresh_models.sh') }}
+      - name: Refresh the models
+        env:
+          REFRESH_NOTES: ${{ runner.temp }}/notes.md
+        run: scripts/refresh_models.sh
+      - name: Push the result to a branch and start CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "The models are current; nothing to do."
+            exit 0
+          fi
+          version="$(sed -nE 's/^version: *//p' shard.yml)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -A
+          git reset -q -- shard.yml
+          git commit -q -m "Update AWS models"
+          git commit -q -m "$version" -- shard.yml
+          git push --force origin "$BRANCH"
+          echo "HEAD_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+          notes="$RUNNER_TEMP/notes.md"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            gh release edit "v$version" --notes-file "$notes"
+          else
+            gh release create "v$version" --draft --target main --title "v$version" --notes-file "$notes"
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"
+      # Specs don't compile every operation; three at a time fit the runner's
+      # memory, as in compile-check.yml.
+      - name: Compile the services that changed
+        if: env.HEAD_SHA != ''
+        run: |
+          services=()
+          for name in $(git diff --name-only "$GITHUB_SHA" HEAD -- src/aws-sdk | cut -d/ -f3 | grep -v '\.cr$' | sort -u); do
+            # Removed services have no check left.
+            [ -f "src/aws-sdk/compile_check/$name.cr" ] && services+=("$name")
+          done
+          if [ ${#services[@]} -gt 0 ]; then
+            scripts/compile_check_fleet.sh -j 3 "${services[@]}"
+          fi
+      - name: Wait for CI
+        if: env.HEAD_SHA != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=""
+          for _ in $(seq 30); do
+            run="$(gh run list --workflow ci.yml --event workflow_dispatch --commit "$HEAD_SHA" --json databaseId --jq '.[0].databaseId // empty')"
+            [ -n "$run" ] && break
+            sleep 10
+          done
+          [ -n "$run" ] || { echo "::error::CI didn't start on $BRANCH."; exit 1; }
+          echo "CI: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+          until [ "$(gh run view "$run" --json status --jq .status)" = completed ]; do sleep 20; done
+          conclusion="$(gh run view "$run" --json conclusion --jq .conclusion)"
+          [ "$conclusion" = success ] || { echo "::error::CI ended with $conclusion."; exit 1; }
+      # Not forced: refused if main has moved since the refresh started.
+      - name: Push it to main and release it
+        if: env.HEAD_SHA != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push origin "$HEAD_SHA:refs/heads/main"
+          gh workflow run ci.yml --ref main
+          git push origin --delete "$BRANCH"
+      - name: Open a pull request when something failed
+        if: failure() && env.HEAD_SHA != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git fetch -q origin main && git merge-base --is-ancestor "$HEAD_SHA" FETCH_HEAD; then
+            echo "The refresh is already on main."
+            exit 0
+          fi
+          title="Update AWS models ($VERSION)"
+          {
+            echo "The weekly model refresh couldn't be released: see [the failed run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Merging this releases $VERSION with the notes below. The next refresh replaces this branch."
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } > "$RUNNER_TEMP/body.md"
+          if [ "$(gh pr view "$BRANCH" --json state --jq .state 2> /dev/null)" = OPEN ]; then
+            gh pr edit "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi

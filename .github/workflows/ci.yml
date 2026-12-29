@@ -3,6 +3,9 @@
 # fits a standard runner (it peaks at about 7 GB). Only the
 # `generated` job needs the api-models-aws submodule: the specs read
 # the committed generated code.
+#
+# When all of it passes on main, the `release` job releases the version in
+# shard.yml, unless it is already tagged.
 name: CI
 
 on:
@@ -12,7 +15,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Every commit on main gets its own run: a newer push must not cancel a
+  # release.
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -87,3 +92,30 @@ jobs:
           path: ~/.cache/aws-emulator
           key: aws-emulator-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/aws_emulator_version') }}
       - run: scripts/emulator_test.sh
+
+  # Shards resolves versions from the `v<version>` tags. Publishing the
+  # version's draft release creates its tag; a version without a draft, or
+  # with an empty one, isn't released.
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [format, generated, specs, integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(sed -nE 's/^version: *//p' shard.yml)"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "$tag is already released."
+            exit 0
+          fi
+          if ! gh release view "$tag" --json body --jq .body | grep -q '[^[:space:]]'; then
+            echo "::error::$tag has no draft release with notes. Write one, then re-run this job."
+            exit 1
+          fi
+          gh release edit "$tag" --draft=false --target "$GITHUB_SHA"
